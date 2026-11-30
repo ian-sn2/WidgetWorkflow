@@ -17,6 +17,7 @@ description: Make the Balanced and Concise editions of a chapter from its Full e
 - **The Concise keeps the Full's `<h1>`/`<h2>` headings exactly**: same wording, same order, none merged or dropped. Add Glossary and Key Takeaways at the end, and `<h3>` subheads where they help; **every `<h3>` ends in a colon** ("Prezygotic Barriers:"; Ian, 2026-11-16). **Assert it in the build**: `headings(concise) == headings(full) + ["Glossary", "Key Takeaways"]`.
 - **Concise widget test** (Ian, 2026-10-26): keep a widget only if the concept is complex and the text cannot carry it (a CPM pass with its four times, a stepper filling a table, a financial calculator). A simple diagram goes; a figure with data becomes a table.
 - **Never two widgets back to back** with no text between them.
+- **No outro in a Concise**: the centred closing banner ("This is the end of the material…", "…will be added to this page after class") stays in the Full and Balanced only (Ian, 2026-11-30).
 - **Class dates**: Full and Balanced keep every `<p class="date">` (`check_file.py --source` fails a lost one). Concise pages may leave them out (Ian's call).
 - Paraphrase in original wording. Don't name the professor in rewritten Concise text.
 - Every number in a Concise comes from the Full. Recompute and assert the totals in the build.
