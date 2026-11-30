@@ -88,11 +88,12 @@ def concise(src, full):
 
 
 def with_image(t, full_img):
-    """The image version: the spreadsheet picture in place of the table and its side boxes, and no table CSS."""
+    """The image version: the spreadsheet picture in place of the table and its side boxes, and no table CSS.
+    An empty full_img drops the pro forma altogether (the Concise)."""
     i = t.index('<div class="pf-wrap">')
     end = "</table>\n</div>\n</div>\n"
     j = t.index(end, t.index('<div class="pf-side">')) + len(end)
-    t = t[:i] + full_img + "\n" + t[j:]
+    t = t[:i] + (full_img + "\n" if full_img else "") + t[j:]
     while ".pf-wrap {" in t or ".pf-side {" in t:
         k = t.index(".pf-wrap {") if ".pf-wrap {" in t else t.index(".pf-side {")
         a = t.rindex("<style>", 0, k)
@@ -102,8 +103,20 @@ def with_image(t, full_img):
         # strip only the table rules when the block also styles the rest of the page
         rest = re.sub(r"/\* sized to fit[^*]*\*/\n|(?:table\.financial\.proforma|\.pf-wrap|\.pf-side)[^{]*\{[^}]*\}\n?|@media \(max-width: 720px\) \{(?:[^{}]*\{[^}]*\})*\s*\}\n?", "", body)
         t = t[:a] + ("" if re.fullmatch(r"<style>\s*</style>\n?", rest) else rest) + t[b:]
-    assert "financial proforma" not in t and "pf-" not in t and t.count(C.IMG) == 1
+    assert "financial proforma" not in t and "pf-" not in t and t.count(C.IMG) == (1 if full_img else 0)
     return t
+
+
+def concise_no_proforma(t):
+    t = with_image(t, "")
+    t = C.sub1(t, "<h2>Centre Point Example</h2>\n\n",
+               "<h2>Centre Point Example</h2>\n\n<p>Centre Point's pro forma projects NOI for six years; Year 6's NOI sets "
+               "the sale price at the end of the 5-year holding period.</p>\n\n", "cp lead")
+    t = C.sub1(t, "V_5 = \\frac{\\text{NOI}_6}{R_t} = \\frac{\\$103{,}291}{0.0875} = \\$1{,}180{,}469\n\\]\n",
+               "V_5 = \\frac{\\text{NOI}_6}{R_t} = \\frac{\\$103{,}291}{0.0875} = \\$1{,}180{,}469\n\\]\n\n"
+               "<p>Minus 4% selling expenses ($47,219) = <b>net selling proceeds of $1,133,250</b>.</p>\n", "v5")
+    assert round(1180469 * 0.04) == 47219 and 1180469 - 47219 == 1133250
+    return re.sub(r"\n{3,}", "\n\n", t)
 
 
 def main(src_dir, out):
@@ -114,7 +127,10 @@ def main(src_dir, out):
     full = C.with_table(full_image)
     for name, fn, f in (("Balanced", balanced, "API-Balanced-Table.html"), ("Concise", concise, "API-Concise-Table.html")):
         html = fn(open(os.path.join(src_dir, f), encoding="utf-8").read(), full)
-        for suffix, page in (("-Table", html), ("", with_image(html, img))):
+        # the Concise carries no pro forma (Ian, 2026-11-30): it uses only the NOI row, which its own
+        # BTCF table has, and the sale price, which the V5 line and the selling-cost line below give
+        versions = (("-Table", html), ("", with_image(html, img))) if name == "Balanced" else (("", concise_no_proforma(html)),)
+        for suffix, page in versions:
             p = os.path.join(out, "REE3043-263-Exam4-Chapter19-%s%s.html" % (name, suffix))
             open(p, "w", encoding="utf-8").write(page)
             print(os.path.basename(p), len(C.words(page)), "words")
