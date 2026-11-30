@@ -505,6 +505,24 @@ case("toc: the date pill alone above the first h1 is fine", lambda r: C.check_to
     HEAD_SG + '<body><p class="date">Monday, 11/16/26</p><h1>Species</h1><p>Text.</p></body>', r)
     or not r.has("FAIL", "toc", ""))
 
+case("toc: an all-italic intro under the first h1 fails (Ian, 2026-11-30)", lambda r: C.check_toc(
+    HEAD_SG + '<body><p class="date">Monday, 11/30/26</p><h1>Tools</h1>\n\n<p><em>Recall that we left off last class...</em></p><h2>A</h2></body>', r)
+    or r.has("FAIL", "toc", "intro_note.py"))
+case("toc: an ordinary first paragraph with a term in italics passes", lambda r: C.check_toc(
+    HEAD_SG + '<body><h1>Tools</h1><p>The <em>reserve requirement</em> is a ratio.</p></body>', r)
+    or not r.has("FAIL", "toc", ""))
+
+def _intro_fix():
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location("intro_note", os.path.join(os.path.dirname(os.path.abspath(__file__)), "intro_note.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    page = ('<html><head>' + HEAD_SG + '</head><body>\n<p class="date">Monday, 11/30/26</p>\n\n<h1>Tools</h1>\n\n'
+            '<p><em>Recall that we left off last class.</em></p>\n\n<h2>A</h2></body></html>')
+    out = m.fix(page)
+    return (out.index('<p class="date">') < out.index('id="intro-note"') < out.index("<h1>")
+            and "<i>Recall that we left off last class.</i>" in out and "insertBefore" in out)
+case("intro_note.py moves the intro above the h1 and adds the mover", lambda r: _intro_fix())
+
 # ---- the source-word rules, which have been narrowed three times -----------
 
 for txt, tag in [("<p>built from a lecture recording alone.</p>", "a lecture recording"),

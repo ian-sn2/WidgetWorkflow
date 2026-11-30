@@ -61,6 +61,7 @@ scripts/
   doc_headings.py             ← a Word file's headings and their level. Run it BEFORE writing any.
   doc_formulas.py             ← a Word file's MathType equations as text; --check audits a notes file
   add_toc.py                  ← write the TOC in by hand. Only for a file WITHOUT the live script.
+  intro_note.py               ← move an intro from under the first <h1> to above it, as the intro-note
   widget_text.py              ← every renamable string in a file's widgets; --apply writes them back
   test_widget_text.py         ← tests for it. Run after changing it.
   transcript_diff.py          ← does a new term's transcript change this file? Run it BEFORE swapping.
@@ -263,6 +264,12 @@ itself still forbids questions outright.
 
    Do not move the intro under the heading instead. `check_file.py` fails a
    plain paragraph above the first `<h1>`, or an `intro-note` without the line.
+   **And an intro the source puts under the first `<h1>`** -- an all-italic
+   opening paragraph such as "Recall that we left off last class..." -- **moves
+   up into that place, on every formatting pass, without being asked** (Ian,
+   2026-11-30: "start doing that automatically"). `python scripts/intro_note.py
+   PAGE [OUT]` does the move and adds the head line; `check_file.py` fails the
+   page until it is done.
 
    **Glossary and Key Takeaways are `<h2>`s, on purpose.** They are not
    promoted sections and not a heading the source lacks: the house format

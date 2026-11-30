@@ -494,6 +494,18 @@ def check_toc(src, r):
                    else 'wrap it as <p id="intro-note"><i>...</i></p> and add the intro-note script to the head')
             r.fail("toc", "text above the first <h1> renders above the table of contents; %s: %s..." % (how, words))
 
+    # An intro written as an all-italic paragraph directly under the first <h1>
+    # ("Recall that we left off last class...") belongs above it as the
+    # intro-note (Ian, 2026-11-30: "start doing that automatically");
+    # scripts/intro_note.py moves it.
+    h1u = re.search(r"<h1\b[^>]*>.*?</h1>\s*", body, re.S | re.I)
+    if h1u:
+        under = re.match(r"<p>\s*<(em|i)>((?:(?!</?(?:em|i)>).)*?)</\1>\s*</p>", body[h1u.end():], re.S)
+        if under:
+            words = " ".join(re.sub(r"<[^>]+>", " ", under.group(2)).split())[:70]
+            r.fail("toc", "the intro sits under the first <h1>; it goes above it as the intro-note, "
+                          "under the contents (scripts/intro_note.py moves it): %s..." % words)
+
     if not block:
         if hs and not re.search(r"studyguide/sn25-v\d+\.js", src):
             r.warn("toc", "no table of contents; the house script cannot supply "
