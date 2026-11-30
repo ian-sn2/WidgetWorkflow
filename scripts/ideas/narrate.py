@@ -58,7 +58,7 @@ KOKORO = pathlib.Path(os.environ.get('KOKORO_DIR', '~/.cache/kokoro')).expanduse
 ENGINE = os.environ.get('NARRATE_ENGINE', 'kokoro')          # kokoro: offline and free.  google: Chirp 3: HD, see voice_google.py
 VOICE = os.environ.get('NARRATE_VOICE', 'af_heart' if ENGINE == 'kokoro' else 'en-US-Chirp3-HD-Aoede')
 RATE = 24000
-LISTEN_SPEED = 1.1          # a whole chapter is spoken a little faster than a single step is
+LISTEN_SPEED = 1.1          # a little faster than the voice's own pace: chapters always were, steps and samples since 2026-11-30 (Ian: "make it speak slightly faster")
 _kokoro = None
 
 # ---------------------------------------------------------------- text
@@ -319,7 +319,7 @@ def breaths(text):
     return out
 
 
-def speak(text, where='', speed=1.0, beat=0.35):
+def speak(text, where='', speed=LISTEN_SPEED, beat=0.35):
     """a passage -> samples. A line break in the text starts a new take after a short beat; a question, after a longer one."""
     out = []
     for par, asked in breaths(text):
