@@ -52,6 +52,9 @@ check('money sum', say('Total Cost = $0+$28,000+$2,600'), '0 dollars plus twenty
 # a number with a thousands separator goes to the voice in words: in digits, "4,712 units" was said "four, seven twelve"
 check('grouped', say('or 4,712 units, the remaining 1,488; 1,000,000 in all; 1,234.50; a 2016 figure; items 1,2 and 3'), 'four thousand seven hundred twelve units',
       'one thousand four hundred eighty-eight;', 'one million in all', 'one thousand two hundred thirty-four point five zero', 'a 2016 figure', '1,2 and 3')
+check('money in millions', say('lending the buyer $120 million, a $10 million fund, losses of $1.5 billion; £169 million in one year, roughly £1.0 billion more, £50 each'),
+      '120 million dollars,', 'a 10 million dollar fund', '1.5 billion dollars;', '169 million pounds in', '1.0 billion pounds more', '50 pounds each', absent=('$', '£'))
+check('a letter that is a name', narrate.prep(say('The choice of currency: A (administrative). The three As differ. The Three As')), narrate.LETTER + ' (administrative)', "three A's differ", "The Three A's")
 check('signed', say('Monthly Inventory Change: +200, then −150'), 'plus 200', 'minus 150')
 check('cell', say('Layoff Cost: $ 600; # of Workers = 10; Hiring / Layoffs; and/or'), '600 dollars', 'Number of Workers equals 10', 'Hiring or Layoffs', 'and/or')
 # a figure is never read out part by part: one passage, from its note, or just its name
@@ -82,6 +85,45 @@ narrate._voice, narrate.encode = real
 spoken = ' / '.join(t[1] for t in narrate.TAKES); narrate.TAKES.clear()
 check('read mode', spoken, 'Title. / Before. / Below is a table of demand by month. / Below is a table of Option, Cost and Risk. / Below is an interactive figure: Step by Step. / After.',
       absent=('January', '900', 'Hire', 'inside'))
+
+# a chapter's own hand-built figure: declared by a note, then summed up like any other, never read line by line
+OWN = ('<body><h1>Title</h1><p>Before.</p><div id="q" class="cg"><h4>Sort it</h4><p class="cg-lede">Pick a letter.</p><div class="cg-nav"><p>Score</p></div></div>'
+       '<div class="sf-fig"><div class="sf-svgwrap"><svg><text>Step one</text></svg></div></div><div class="sf-fig"><svg><text>Triangle</text></svg></div><p>After.</p></body>')
+narrate._voice = lambda sentence, speed: numpy.zeros(2400, dtype=numpy.float32)
+narrate.encode = lambda samples: {'s': '', 'd': 1}
+with contextlib.redirect_stdout(io.StringIO()):
+    narrate.listen_read(OWN, ('h1',), figures=[['@cg', 'Below is a sorting exercise.'], ['@sf-fig', 'Below is a diagram of the steps.'], ['@sf-fig', 'Below is a triangle.']])
+spoken = ' / '.join(t[1] for t in narrate.TAKES); narrate.TAKES.clear()
+check('own figures', spoken, 'Title. / Before. / Below is a sorting exercise. / Below is a diagram of the steps. / Below is a triangle. / After.', absent=('Sort it', 'Pick a letter', 'Score'))
+with contextlib.redirect_stdout(io.StringIO()):
+    narrate.listen_read(OWN, ('h1',))
+spoken = ' / '.join(t[1] for t in narrate.TAKES); narrate.TAKES.clear()
+check('undeclared figure is read', spoken, 'Sort it', 'Pick a letter')
+
+# one summary for every edition: the Full's script on a page worded differently, with a heading of its own
+SUMMARY = {'Title': [['Before', 'It opens with 3 ideas.'], ['words only the Full has', 'A point the other edition words differently.']], 'Part Two': [['', 'The second part.']]}
+EDITION = '<body><h1>Title</h1><p>Before, briefly.</p><h2>Part Two</h2><p>Shorter.</p><h2>Glossary</h2><p>Term.</p></body>'
+with contextlib.redirect_stdout(io.StringIO()):
+    data, thin, tags = narrate.listen_scripted(EDITION, SUMMARY, summary=True, group=('h1',), loose=True)
+spoken = ' / '.join(t[1] for t in narrate.TAKES); narrate.TAKES.clear()
+check('shared summary', spoken, 'Title.', 'It opens with 3 ideas.', 'A point the other edition words differently.', 'Part Two.', 'The second part.', absent=('Glossary', 'Term'))
+if len(data) != 1 or len(data[0]['seg']) != 5:
+    FAILED.append('shared summary: expected one clip of five passages, got %r' % [len(d['seg']) for d in data])
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        narrate.listen_scripted(EDITION, SUMMARY, summary=True, group=('h1',))
+    FAILED.append('shared summary: without loose, a script whose anchors and headings do not match the page was accepted')
+except AssertionError:
+    pass
+narrate.TAKES.clear()
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        narrate.listen_scripted(EDITION, dict(SUMMARY, Elsewhere=[['', 'x']]), summary=True, group=('h1',), loose=True)
+    FAILED.append('shared summary: a heading this edition does not have was accepted')
+except AssertionError:
+    pass
+narrate.TAKES.clear()
+narrate._voice, narrate.encode = real
 
 # the listener's idea of "the same words"
 for written, heard in (('1 minus point zero six equals 212,766 dollars', '1 minus .06 equals $212,766'), ('fifty plus one hundred fifty equals two hundred', '50 + 150 = 200'),

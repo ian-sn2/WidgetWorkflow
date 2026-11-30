@@ -7,8 +7,8 @@ One JSON file per page, named after the page. The voice speaks the script, not t
   "steps":    { "<widget title>": ["what to say on step 1", "step 2", "..."] },
   "sections": { "<h1 or h2 text>": [["<words found in the block this passage is about>", "what to say"], ["", "a passage about no one block"]] },
   "figures":  [["<words that identify a table, widget or image>", "Below is a ... of ... . The point it makes."]],
-  "keypoints": { "<h1 or h2 text>": [["<words found in the block>", "the one thing to leave this section with"]] },
-  "steps_from": "<another page's file name, no .json>"
+  "steps_from": "<another page's file name, no .json>",
+  "summary_from": "<the Full edition's file name, no .json>"
 }
 ```
 
@@ -34,11 +34,19 @@ the page. An empty note (`["archaeopteryx-illustration", ""]`) declares a pictur
 right for an illustration the next sentence describes anyway. Without a note, a table or a widget is only named
 ("Below is a table of Month, Demand and Days.") and the build lists it as worth a note; an image is passed over.
 
-`keypoints` is the few-minute version (2026-11-30), built beside the summary when the script has it: the same
-shape as `sections`, but only what a student must leave with. Definitions, the one result of each worked example,
-and every exam tip; no examples told at length. A heading it does not name is not spoken. Aim for 350 to 500 words,
-which is about three minutes. It was added after the question "what is the point of a 15-minute listen when they
-can listen to the lecture": whether it stays beside the summary or replaces it is Ian's boss's call.
+A chapter's own hand-built figure is declared the same way. `["@cg", "Below is ..."]` makes every
+`<div class="cg">` on the page one figure, summed up by that note and never read line by line; two diagrams of one
+class take two notes, in page order (the GEB3373 CAGE chapter has a sorting exercise in `cg` and two drawn diagrams
+in `sf-fig`). Without the note the builder does not know the div is a figure and reads the text inside it.
+
+`summary_from` gives a Balanced or Concise edition the Full's summary (Ian, 2026-11-30: "the summary mode can be
+the same for all of them"): the whole script is `{"summary_from": "<the Full's script>"}`. The edition's page then
+carries its own full read and the Full's summary recording, which is recorded once and stored once. The headings
+must match the Full's; a Concise's extra Glossary and Key Takeaways are simply not in the summary. A passage whose
+anchor words are not on that edition's page is tied to its heading instead of a paragraph, so the highlight follows
+by section there. The Full's `figures` notes are borrowed too, where the same table is on the page; an edition with
+tables of its own (most Concise editions) lists its own `figures` beside `summary_from`. On a Concise the summary
+can run longer than the page's own full read, since it was written from the Full.
 
 `"mode": "summary"` declares a condensed narration for a Full edition: a block may go unspoken and not every
 number is said, but what is said must still be on the page. Built with `--sections h1`, a scripted page gets one

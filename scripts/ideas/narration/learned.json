@@ -1,26 +1,45 @@
 {
  "_how": "Written by pronounce.py: what a build looked up, so each word is looked up once. An empty entry means it was asked for and not found. To correct one, put the word in pronounce.json, which wins.",
+ "aggregateplanning": {},
+ "airroi": {},
  "allometric": {},
  "allopolyploidy": {},
  "autopolyploidy": {},
  "backorders": {},
+ "baltika": {},
  "behaviorally": {},
+ "cageandaaaframeworks": {},
+ "carlsberg": {},
  "coevolving": {},
+ "danone": {},
+ "dearer": {},
+ "dollarized": {},
+ "dollarizing": {},
+ "euroization": {},
  "exaptation": {
   "ipa": "ˌɛksæpˈteɪʃən",
   "from": "Wiktionary"
  },
+ "flowchart": {},
  "foremen": {
   "ipa": "ˈfɔɹmən",
   "from": "Wiktionary"
  },
+ "ghemawat": {},
+ "hakuba": {},
  "heterochrony": {},
+ "hofstede": {},
+ "hostless": {},
  "hypoglossal": {
   "ipa": "ˌhaɪpəˈɡlɑsəl",
   "from": "Wiktionary"
  },
+ "jetblue": {},
+ "minpaku": {},
+ "minshuku": {},
  "nectaries": {},
  "nonmonetary": {},
+ "pankaj": {},
  "permease": {},
  "photocopied": {},
  "pizzly": {
@@ -29,6 +48,8 @@
  },
  "postzygotic": {},
  "prezygotic": {},
+ "publix": {},
+ "sainsbury": {},
  "transacetylase": {},
  "trigeminal": {
   "ipa": "tɹaɪˈdʒɛmɪnl",
@@ -37,5 +58,7 @@
  },
  "valen": {},
  "versicolor": {},
+ "wagaya": {},
+ "wahaha": {},
  "yucatan": {}
 }

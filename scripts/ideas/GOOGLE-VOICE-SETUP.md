@@ -116,8 +116,7 @@ A table or widget with no note is only named and the build says so; an image wit
 NARRATE_ENGINE=google python scripts/ideas/narrate.py listen <chapter>.html out/<chapter>.html --sections h1 --voices Aoede,Kore,Charon --also-read Charon
 ```
 
-`--voices` records the page in each voice named (the first is what a listener hears until they choose another),
-and with it the Key Points version where the script has a `keypoints` list.
+`--voices` records the page in each voice named (the first is what a listener hears until they choose another).
 `--also-read` adds, on a page that has a summary script, a read-as-written recording in the voices named. With
 more than one recording the bar gains a reader button beside the skip buttons, listing the versions and the
 voices; changing either keeps the listener's place. The page always opens on the full read where it has one

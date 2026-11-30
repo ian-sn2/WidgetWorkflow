@@ -65,6 +65,7 @@ _kokoro = None
 # reading a page as written (no script): symbols into words
 SAY = [(r'\bES\b', 'early start'), (r'\bEF\b', 'early finish'), (r'\bLS\b', 'late start'), (r'\bLF\b', 'late finish'),
        ('→', ' to '), ('−', ' minus '), ('÷', ' divided by '), ('×', ' times '), ('=', ' equals '), ('≤', ' at most '),
+       (r'£(\d[\d,.]*\d|\d)', r'\1 pounds'),
        (r'\$(\d[\d,]*\d|\d)(?!\.\d|\d)', r'\1 dollars'), (r' \+ ', ' plus '), ('σ', ' sigma '), ('μ', ' mu '), (r'\)\(', ' times '), ('>', ' over '),
        (r'\bwk\b', 'week'), ('--', ' none '), ('&', ' and '), (r'\bvs\.', 'versus'),
        (r'\be\.g\.,?', 'for example,'), (r'\bi\.e\.,?', 'that is,'), ('—', ', '), (r'(?<=\d)–(?=\d)', ' to '), (r'\s–\s', ': '), ('–', ', '),
@@ -73,7 +74,7 @@ SAY = [(r'\bES\b', 'early start'), (r'\bEF\b', 'early finish'), (r'\bLS\b', 'lat
 # the way the voice says the letter. A sentence that opens with A followed by an ordinary word keeps the article.
 AFTER_LETTER = ('finishes|has|is|and|to|now|cannot|can|was|starts|takes|by|at|crashed|runs|had|or|equals|minus|plus|will|must|'
                 'needs|could|would|does|did|were|are|comes|goes|gets|then|with|only|still|also|itself|alone|first|again|\\d')
-LETTER_A = [re.compile(r'(?<![.!?:]\s)(?<!^)\bA\b(?!\'s)(?![a-z])'), re.compile(r'\bA\b(?=[,.;:)]|\s+(?:%s)\b)' % AFTER_LETTER)]
+LETTER_A = [re.compile(r'(?<![.!?:]\s)(?<!^)\bA\b(?!\'s)(?![a-z])'), re.compile(r'\bA\b(?=[,.;:)]|\s\(|\s+(?:%s)\b)' % AFTER_LETTER)]
 BANNED = ('the transcript', 'the lecture', 'the recording', 'on the board', 'the slides', 'his slide', 'the file')
 
 
@@ -176,6 +177,16 @@ def grouped(m):
 GROUPED = re.compile(r'(?<![\d.,])(\d{1,3}(?:,\d{3})+)(?:\.(\d+))?(?![\d,]*\d)')
 
 
+# $120 million is "120 million dollars", and before the thing it prices, "a 10 million dollar fund"
+MONEY = re.compile(r'([$£])(\d[\d,.]*\d|\d)\s+(thousand|million|billion|trillion)\b(?=(\s+(?:%s)\b)?)' % (
+    'fund|loan|budget|investment|deal|contract|project|grant|settlement|stake|program|payment|loss|gain|package|facility|campaign|'
+    'purchase|acquisition|bond|bailout|penalty|write-down|valuation|market|industry|business|company'))
+
+
+def money(m):
+    return '%s %s %s%s' % (m.group(2), m.group(3), {'$': 'dollar', '£': 'pound'}[m.group(1)], '' if m.group(4) else 's')
+
+
 def swaps():
     f = HERE / 'narration' / 'say.json'
     return [(k, v) for k, v in json.loads(f.read_text(encoding='utf8')).items() if not k.startswith('_')] if f.exists() else []
@@ -203,6 +214,7 @@ def say(text):
     text = re.sub(r'(?<=[A-Za-z])\s/\s(?=[A-Za-z])', ' or ', text)                # Hiring / Layoffs
     text = re.sub(r'(?<=\d)\s*lbs?\.(?=\s+[A-Z])', ' pounds.', text)
     text = re.sub(r'(?<=\d)\s*lbs?\b\.?', ' pounds', text)
+    text = MONEY.sub(money, text)
     for a, b in SAY:
         text = re.sub(a, b, text)
     text = GROUPED.sub(grouped, text)
@@ -356,6 +368,11 @@ def script_for(page_name):
     d = json.loads(f.read_text(encoding='utf8'))
     if 'steps_from' in d:                   # another edition of the chapter carries the same widget: use its step scripts
         d['steps'] = json.loads((HERE / 'narration' / (d['steps_from'] + '.json')).read_text(encoding='utf8'))['steps']
+    if 'summary_from' in d:                 # one summary per chapter, written from the Full: this edition plays that one
+        base = json.loads((HERE / 'narration' / (d['summary_from'] + '.json')).read_text(encoding='utf8'))
+        d.update(sections=base['sections'], mode=base.get('mode'), _shared=d['summary_from'])
+        if 'figures' not in d:              # and, where it has none of its own, the Full's notes on the figures they share
+            d.update(figures=base.get('figures'), _figures_borrowed=True)
     return d
 
 
@@ -490,20 +507,28 @@ def coverage(block, said):
     return sum(1 for w in want if any(g.startswith(w[:4]) or w.startswith(g[:4]) for g in got)) / len(want)
 
 
-def listen_scripted(s, written, summary=False, group=None, tags=None):
+def listen_scripted(s, written, summary=False, group=None, tags=None, loose=False):
     """-> (the page with each spoken-about block tagged data-ls, the clips, a list of thin passages to review)
     summary=True is a declared condensed narration ("mode": "summary" in the script), for a Full edition that would run
     45 minutes if everything were spoken: a block may go unspoken and not every number is said. What is said must still
     be on the page.
     group=('h1',) gives one clip per h1 with the h2 sections inside it, and each heading is spoken (and its words
-    highlighted) as the listener reaches it, so someone who is not looking at the page knows where they are."""
+    highlighted) as the listener reaches it, so someone who is not looking at the page knows where they are.
+    loose=True plays a summary written from another edition of the chapter (Ian, 2026-11-30: "the summary mode can be
+    the same for all of them"). The headings are the same across editions, the wording is not: a passage whose words
+    are not on this page is tied to its heading instead of a paragraph, and the page's extra headings are not spoken.
+    The numbers were checked against the edition the script was written from, so they are not checked again here."""
     masked = re.sub(r'<(script|style|noscript)\b.*?</\1>', lambda m: ' ' * len(m.group(0)), s, flags=re.S)
     body = masked.index('<body')
     heads = [h for h in HEAD.finditer(masked) if h.start() > body]
     parts = []          # (index of the heading among those the audio is divided at, title, samples, seg) per narrated heading
     titles = [plain(h.group(2)) for h in heads]
+    if loose:
+        assert set(written) <= set(titles), 'the shared summary speaks under headings this edition does not have: %s' % sorted(set(written) - set(titles))
+        written = {t: written.get(t, []) for t in titles}
     assert set(titles) == set(written), 'headings without a script: %s; scripts without a heading: %s' % (
         sorted(set(titles) - set(written)), sorted(set(written) - set(titles)))
+    tied = total = 0
     tags, data, thin, gap = {} if tags is None else tags, [], [], np.zeros(int(0.15 * RATE), dtype=np.float32)
     spoken = on_page = seen = touched = 0
     for k, h in enumerate(heads):
@@ -516,7 +541,8 @@ def listen_scripted(s, written, summary=False, group=None, tags=None):
                   for m in BLOCK.finditer(masked, h.end(), end) if not WIDGET_PARTS.search(masked[m.start():masked.index('>', m.start())])]
         widgets = {m.group(1): m.start() for m in re.finditer(r'<div class="(tpw|pertw|pmw|sdg)\b', masked[h.end():end])}
         configs = ' '.join(re.findall(r'<script type="application/json">(.*?)</script>', s[h.end():end], flags=re.S))   # a widget's own numbers
-        check(' '.join(p[1] for p in passages), plain(masked[h.end():end]) + ' ' + configs, title)
+        if not loose:
+            check(' '.join(p[1] for p in passages), plain(masked[h.end():end]) + ' ' + configs, title)
         audio, seg, at = [], [], 0
         if group:
             part = np.concatenate([speak(say(title).rstrip(':.') + '.', title, speed=LISTEN_SPEED, beat=0.25), gap])
@@ -527,14 +553,22 @@ def listen_scripted(s, written, summary=False, group=None, tags=None):
             bids = []
             for anchor in ([anchors] if isinstance(anchors, str) else anchors):     # one passage may speak for several blocks
                 if anchor.startswith('@'):                  # a passage about a whole widget: "@pertw"
+                    if loose and anchor[1:] not in widgets:
+                        continue
                     assert anchor[1:] in widgets, '%s: no %s widget in this section' % (title, anchor[1:])
                     bids.append(tags.setdefault(h.end() + widgets[anchor[1:]], len(tags)))
                     on_page += 90                           # a widget's content is not in the page's text, so it earns its own words
                 elif anchor:
                     hit = [b for b in blocks if anchor in b['text']]
+                    if loose and not hit:
+                        continue
                     assert hit, '%s: nothing in this section contains "%s"' % (title, anchor)
                     hit[0]['said'] += ' ' + text
                     bids.append(tags.setdefault(hit[0]['at'], len(tags)))
+            total += 1
+            tied += bool(bids)
+            if loose and not bids:                          # its words are not on this page: it is about this section, so mark the heading
+                bids.append(tags.setdefault(h.start(), len(tags)))
             part = np.concatenate([speak(text, title, speed=LISTEN_SPEED, beat=0.25), gap])
             seg.append([round(at / RATE, 2), bids])
             audio.append(part)
@@ -556,7 +590,9 @@ def listen_scripted(s, written, summary=False, group=None, tags=None):
     # listening must not take longer than reading: the script may not outgrow the text it speaks for
     print('          %d words spoken for %d words on the page (%d%%)' % (spoken, on_page, round(100 * spoken / max(on_page, 1)))
           + ('; condensed narration, %d of %d paragraphs and bullets referenced' % (touched, seen) if summary else ''))
-    assert spoken <= 1.2 * on_page, 'the script is %d words for %d words of page: over the 120%% budget, tighten it' % (spoken, on_page)
+    if loose:
+        print('          shared summary: %d of %d passages tied to a paragraph on this page, the rest to their heading' % (tied, total))
+    assert loose or spoken <= 1.2 * on_page, 'the script is %d words for %d words of page: over the 120%% budget, tighten it' % (spoken, on_page)
     if group:                                               # one clip per heading of the chosen level, the sections under it joined on
         tops = [k for k, h in enumerate(heads) if h.group(1) in group]
         for n, top in enumerate(tops):
@@ -661,7 +697,19 @@ def page_ranges(spoken, page, sents):
     return out
 
 
-FIGURE = re.compile(r'<(table)\b[^>]*>.*?</table>|<div class="((?:tpw|pertw|pmw|sdg|hp10)\b[^"]*)"|<(img)\b[^>]*>', re.S)
+WIDGET_CLASSES = ('tpw', 'pertw', 'pmw', 'sdg', 'hp10')
+
+
+def figure_re(notes=None):
+    """tables, widgets and images. A widget is a <div> of a known class; a chapter with a hand-built figure of its own
+    (a sorting exercise in <div class="cg">, a drawn diagram in <div class="sf-fig">) declares it by giving it a note,
+    ["@cg", "Below is ..."], and that div is then one figure like any other: summed up, never read line by line."""
+    more = [a[1:] for a, _ in notes or [] if a.startswith('@') and a[1:] not in WIDGET_CLASSES + ('table', 'img')]
+    names = '|'.join(re.escape(c) for c in dict.fromkeys(WIDGET_CLASSES + tuple(more)))
+    return re.compile(r'<(table)\b[^>]*>.*?</table>|<div\b[^>]*?\bclass="((?:%s)(?![\w-])[^"]*)"|<(img)\b[^>]*>' % names, re.S)
+
+
+FIGURE = figure_re()
 
 
 def div_end(page, start):
@@ -674,14 +722,17 @@ def div_end(page, start):
     return len(page)
 
 
-def figures_in(masked, notes):
+def figures_in(masked, notes, strict=True):
     """every table, widget and image on the page -> [(where it starts, where it ends, what to say or None)], in page order.
 
     A figure is never read out part by part (Ian's boss, 2026-11-30: "we don't need to describe the whole chart and all
     the columns and rows"). It gets one short passage: what it is a figure of, and the point it makes. That passage is
     a note in the page's script, "figures": [[words that identify the figure, what to say], ...], written by whoever
     prepares the chapter, from the figure itself. An empty note declares a picture that is not narrated (an illustration).
-    Without a note a table or a widget is only named; an image is passed over in silence, as it always was."""
+    Without a note a table or a widget is only named; an image is passed over in silence, as it always was.
+    A table's note may only use numbers the table prints. strict=False is for notes borrowed from another edition of
+    the chapter: one that matches nothing, or whose numbers this edition's table does not print, is left unused."""
+    FIGURE = figure_re(notes)
     notes = [[a, t, False] for a, t in notes or []]
 
     def note(kind, key):
@@ -708,6 +759,9 @@ def figures_in(masked, notes):
         elif m.group(1):
             start, end, body = m.start(), m.end(), plain(m.group(0))
             text = note('table', body)
+            if text and nums(say(text)) - nums(body):
+                assert not strict, 'the note for the table "%s" says %s, which the table does not print' % (body[:40], sorted(nums(say(text)) - nums(body)))
+                text = None
             if text is None:
                 head = re.search(r'<tr\b[^>]*>((?:(?!</tr>).)*<th\b.*?)</tr>', m.group(0), re.S)
                 cols = [c.strip() for c in plain(head.group(1)).split('|') if c.strip()] if head else []
@@ -721,14 +775,14 @@ def figures_in(masked, notes):
             named += bool(text)
             silent += not text
         out.append((start, end, text or None))
-    lost = [n[0] for n in notes if not n[2]]
+    lost = [n[0] for n in notes if not n[2]] if strict else []
     assert not lost, 'a figure note matches no table, widget or image on the page: %s' % lost
     if out:
         print('          figures: %d with a sentence of their own, %d only named%s, %d pictures passed over' % (named, len(bare), ' (worth a note: ' + '; '.join(bare) + ')' if bare else '', silent))
     return out
 
 
-def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None):
+def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None, strict=True):
     """The whole page read as written, with no script: every heading, paragraph and bullet, in page order, each one
     highlighted while it is spoken. For a Full edition, whose text is already in sentences. A table, a widget or an
     image is not read out: it gets the one passage figures_in() gives it."""
@@ -738,7 +792,7 @@ def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None):
     block = BLOCK if 'h2' in levels else BLOCK_H2            # an h2 inside an h1 section is read out as a title, and can be jumped to
     tags, data, gap, spoken = {} if tags is None else tags, [], np.zeros(int(0.15 * RATE), dtype=np.float32), 0
 
-    figs = figures_in(masked, figures)
+    figs = figures_in(masked, figures, strict)
 
     def said(lo, hi):
         out = [(a, say(text), None) for a, b, text in figs if lo <= a < hi and text]
@@ -805,23 +859,19 @@ def narrate_listen(src, out, report_dir=None, read=False, levels=('h1', 'h2'), a
     name_of = pathlib.Path(out).name
     page = pathlib.Path(src).read_text(encoding='utf8')
     script = script_for(pathlib.Path(src).name)
-    learn(page if read or also_read else json.dumps(script, ensure_ascii=False))
+    learn((page if read or also_read else '') + json.dumps(script, ensure_ascii=False))
     written = None if read else script.get('sections')
-    points = script.get('keypoints') if written else None          # the few-minute version: only what a student must leave with
-    plan = ([('full' if not written else 'summary', v) for v in voices or [VOICE]] + [('keypoints', v) for v in (voices or [VOICE]) if points]
-            + [('full', v) for v in (also_read or []) if written])
+    shared = script.get('_shared')                                   # this edition plays another edition's summary
+    plan = [('full' if not written else 'summary', v) for v in voices or [VOICE]] + [('full', v) for v in (also_read or []) if written]
     # the first recording is what a listener hears until they choose: the full read where there is one (Ian, 2026-11-20)
     plan.sort(key=lambda p: p[0] != first)
     tags, thin, built = {}, [], []
     for style, voice in plan:
         VOICE, mark = voice, len(TAKES)
         if style == 'summary':
-            data, thin, _ = listen_scripted(page, written, summary=script.get('mode') == 'summary', group=group, tags=tags)
-        elif style == 'keypoints':                          # a heading it does not name is simply not spoken
-            assert set(points) <= set(written), 'key points under a heading the page does not have: %s' % sorted(set(points) - set(written))
-            data, _, _ = listen_scripted(page, {t: points.get(t, []) for t in written}, summary=True, group=group, tags=tags)
+            data, thin, _ = listen_scripted(page, written, summary=script.get('mode') == 'summary', group=group, tags=tags, loose=bool(shared))
         else:
-            data, _ = listen_read(page, group or levels, tags=tags, figures=script.get('figures'))
+            data, _ = listen_read(page, group or levels, tags=tags, figures=script.get('figures'), strict=not script.get('_figures_borrowed'))
         if len(plan) > 1:                                   # the listening report says which recording a take is from
             TAKES[mark:] = [('%s [%s, %s]' % (w, style, voice.split('-')[-1]), par, take) for w, par, take in TAKES[mark:]]
         built.append((style, voice, data))
@@ -829,14 +879,17 @@ def narrate_listen(src, out, report_dir=None, read=False, levels=('h1', 'h2'), a
     for n, (style, voice, data) in enumerate(built):
         if audio:
             tag = '%s-%s' % (style, voice.split('-')[-1]) if len(built) > 1 else ''
-            files, size = host_audio(data, name_of, *audio, tag=tag, clean=n == 0)
+            if shared and style == 'summary':               # the other edition's own files: one recording, one address, nothing more to upload
+                host_audio(data, shared + '.html', *audio, tag=tag, clean=False)
+                continue
+            files, size = host_audio(data, name_of, *audio, tag=tag, clean=not hosted[0])
             hosted = [hosted[0] + files, hosted[1] + size]
     if len(built) > 1:
         # the menu shows each voice by its name alone. A description beside it ("a woman's voice") was taken off at Ian's
         # ask, 2026-11-20; narration/voices.json, {"Aoede": "words to show"}, puts one back for the voices it names.
         named = HERE / 'narration' / 'voices.json'
         kind = {k: v for k, v in json.loads(named.read_text(encoding='utf8')).items() if not k.startswith('_')} if named.exists() else {}
-        payload = {'tracks': [dict(style=style, styleLabel={'summary': 'Summary', 'full': 'Full read', 'keypoints': 'Key Points'}[style], voice=voice.split('-')[-1],
+        payload = {'tracks': [dict(style=style, styleLabel={'summary': 'Summary', 'full': 'Full read'}[style], voice=voice.split('-')[-1],
                                    note=kind.get(voice.split('-')[-1], ''), clips=data) for style, voice, data in built]}
     else:
         payload = built[0][2]
