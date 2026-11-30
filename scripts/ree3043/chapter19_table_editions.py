@@ -3,6 +3,9 @@
 
     python scripts/ree3043/chapter19_table_editions.py SRC_DIR OUTDIR
 
+Writes both versions of each, as the Full has: -Table with the verified Centre Point table, and the
+plain name with the spreadsheet image in its place.
+
 SRC_DIR holds the Full source and API-Balanced-Table.html / API-Concise-Table.html. Both already carry the
 verified Centre Point table; the build asserts every cell against the Full-Table's. The Concise goes back
 on the Full's own h1/h2 headings, its subheads end in a colon, and no two calculators sit back to back.
@@ -84,14 +87,37 @@ def concise(src, full):
     return t
 
 
+def with_image(t, full_img):
+    """The image version: the spreadsheet picture in place of the table and its side boxes, and no table CSS."""
+    i = t.index('<div class="pf-wrap">')
+    end = "</table>\n</div>\n</div>\n"
+    j = t.index(end, t.index('<div class="pf-side">')) + len(end)
+    t = t[:i] + full_img + "\n" + t[j:]
+    while ".pf-wrap {" in t or ".pf-side {" in t:
+        k = t.index(".pf-wrap {") if ".pf-wrap {" in t else t.index(".pf-side {")
+        a = t.rindex("<style>", 0, k)
+        b = t.index("</style>", k) + len("</style>\n")
+        body = t[a:b]
+        assert "proforma" in body or "pf-side" in body
+        # strip only the table rules when the block also styles the rest of the page
+        rest = re.sub(r"/\* sized to fit[^*]*\*/\n|(?:table\.financial\.proforma|\.pf-wrap|\.pf-side)[^{]*\{[^}]*\}\n?|@media \(max-width: 720px\) \{(?:[^{}]*\{[^}]*\})*\s*\}\n?", "", body)
+        t = t[:a] + ("" if re.fullmatch(r"<style>\s*</style>\n?", rest) else rest) + t[b:]
+    assert "financial proforma" not in t and "pf-" not in t and t.count(C.IMG) == 1
+    return t
+
+
 def main(src_dir, out):
     os.makedirs(out, exist_ok=True)
-    full = C.with_table(C.fix(open(os.path.join(src_dir, "REE3043-Fall26-Exam4-Chapter19-FULL.html"), encoding="utf-8").read()))
+    full_image = C.fix(open(os.path.join(src_dir, "REE3043-Fall26-Exam4-Chapter19-FULL.html"), encoding="utf-8").read())
+    i = full_image.index(C.IMG)
+    img = full_image[i:full_image.index("/>", i) + 2]
+    full = C.with_table(full_image)
     for name, fn, f in (("Balanced", balanced, "API-Balanced-Table.html"), ("Concise", concise, "API-Concise-Table.html")):
         html = fn(open(os.path.join(src_dir, f), encoding="utf-8").read(), full)
-        p = os.path.join(out, "REE3043-263-Exam4-Chapter19-%s-Table.html" % name)
-        open(p, "w", encoding="utf-8").write(html)
-        print(os.path.basename(p), len(C.words(html)), "words")
+        for suffix, page in (("-Table", html), ("", with_image(html, img))):
+            p = os.path.join(out, "REE3043-263-Exam4-Chapter19-%s%s.html" % (name, suffix))
+            open(p, "w", encoding="utf-8").write(page)
+            print(os.path.basename(p), len(C.words(page)), "words")
 
 
 if __name__ == "__main__":

@@ -1,14 +1,9 @@
 {
-  "note": "REE3043 Exam 4, Chapter 19 (NPV and IRR). Two versions of the Full: the Centre Point pro forma as the spreadsheet image, and rebuilt as an HTML table whose every cell the build checks against the sheet's own arithmetic. Both get the house head and MathJax sized to the body text. The Balanced and Concise are the API's (source/API-*.html) fixed to the house rules. The -Table Balanced and Concise are the API's editions of the Full-Table (source/API-*-Table.html), fixed the same way.",
+  "note": "REE3043 Exam 4, Chapter 19 (NPV and IRR). Two versions of every edition: the Centre Point pro forma as the spreadsheet image, and (-Table) rebuilt as an HTML table whose every cell the build checks against the sheet's own arithmetic. The Balanced and Concise are the API's editions of the Full-Table (source/API-*-Table.html) fixed to the house rules, with the image swapped back in for the image versions. source/API-Balanced.html and API-Concise.html are the earlier API editions, superseded.",
   "steps": [
     [
       "scripts/ree3043/chapter19.py",
       "{source}/REE3043-Fall26-Exam4-Chapter19-FULL.html",
-      "{out}"
-    ],
-    [
-      "scripts/ree3043/chapter19_editions.py",
-      "{source}",
       "{out}"
     ],
     [
