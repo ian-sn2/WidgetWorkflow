@@ -296,13 +296,36 @@ TAUGHT = {}       # hard word as written, lower case -> (IPA, where it came from
 UNKNOWN = set()   # rare words no source has a pronunciation for: the voice guessed
 
 
-def speak(text, where='', speed=1.0, beat=0.35):
-    """a passage -> samples. A line break in the text starts a new take after a short beat."""
+ASK_BEAT = 0.7    # the silence after a question, before what answers it
+
+
+def breaths(text):
+    """a passage -> [(take, True if it ends on a question that the next words answer)].
+    A line break starts a new take. So does the end of a question: recorded in one take, "So which number do we use?
+    The bigger one." comes out with the answer on the heels of the question and a knowing lilt on it, which Ian heard
+    as "almost sarcastic or snarky" with the pause too short (2026-11-30). Recorded apart, the answer is said plainly,
+    and the pause between the two is ours to set. A run of questions stays together: only the last one is answered."""
     out = []
     for par in paragraphs(text):
+        cur, sents = '', sentences(par)
+        for n, sent in enumerate(sents):
+            cur = (cur + ' ' + sent).strip()
+            asked = sent.rstrip('"\u201d\')').endswith('?')
+            if asked and n + 1 < len(sents) and not sents[n + 1].rstrip('"\u201d\')').endswith('?'):
+                out.append((cur, True))
+                cur = ''
+        if cur:
+            out.append((cur, False))
+    return out
+
+
+def speak(text, where='', speed=1.0, beat=0.35):
+    """a passage -> samples. A line break in the text starts a new take after a short beat; a question, after a longer one."""
+    out = []
+    for par, asked in breaths(text):
         take = _voice(prep(par), speed)
         TAKES.append((where, par, take))
-        out += [take, np.zeros(int(beat * RATE), dtype=np.float32)]
+        out += [take, np.zeros(int(max(beat, ASK_BEAT if asked else 0) * RATE), dtype=np.float32)]
     return np.concatenate(out) if out else np.zeros(1, dtype=np.float32)
 
 
@@ -818,8 +841,9 @@ def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None, strict=True):
         audio, seg, at = [], [], 0
         for where, text, page in passages:
             bids = [] if where is None else [tags.setdefault(where, len(tags))]
-            start, sents, times, beat = at, [], [], np.zeros(int(0.25 * RATE), dtype=np.float32)
-            for par in paragraphs(takes(text)):                 # one recording per few sentences, timed sentence by sentence
+            start, sents, times = at, [], []
+            for par, asked in breaths(takes(text)):             # one recording per few sentences, timed sentence by sentence
+                beat = np.zeros(int((ASK_BEAT if asked else 0.25) * RATE), dtype=np.float32)
                 take = _voice(prep(par), LISTEN_SPEED)
                 TAKES.append((title, par, take))
                 these = sentences(par)

@@ -1184,8 +1184,12 @@ by transcribing it, `listen.js` + `.css` are the bar); the output so far is `ide
 Nothing here changes a widget engine. What Ian has settled:
 
 * **The voice is Google's Chirp 3: HD** (2026-11-18), inside its free million characters a month; the builder
-  stops itself at 900,000. Which voice is still open: his boss wants a woman's voice and has 14 samples
-  (`ideas/2026-11-18/female-voice-samples/`). The key lives only as the cloud environment's network secret for
+  stops itself at 900,000. **Leda is the default voice and Kore the second option** (Ian, 2026-11-30, from the 14
+  samples in `ideas/2026-11-18/female-voice-samples/`): build with `--voices Leda,Kore --also-read Leda,Kore`.
+  Charon and Aoede were stand-ins before that.
+* **No question answered by a fragment** ("So which number do we use? The bigger one."): Ian heard it as
+  "almost sarcastic or snarky", with too short a pause. Scripts state the point plainly, and the builder gives a
+  question its own take and a longer pause before what follows. The key lives only as the cloud environment's network secret for
   `texttospeech.googleapis.com`: never in chat, a file or a page.
 * **The audio lives in the Google Cloud Storage bucket `sntext2speech`, under `listen-audio/`** (2026-11-19),
   not S3 and not Drive. The builder writes the files; Ian drags the `listen-audio` folder onto the bucket's top
