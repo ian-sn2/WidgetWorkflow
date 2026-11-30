@@ -297,35 +297,57 @@ UNKNOWN = set()   # rare words no source has a pronunciation for: the voice gues
 
 
 ASK_BEAT = 0.7    # the silence after a question, before what answers it
+PAUSE = 0.9       # the silence a script asks for with [pause] between two sentences
 
 
-def breaths(text):
-    """a passage -> [(take, True if it ends on a question that the next words answer)].
-    A line break starts a new take. So does the end of a question: recorded in one take, "So which number do we use?
-    The bigger one." comes out with the answer on the heels of the question and a knowing lilt on it, which Ian heard
-    as "almost sarcastic or snarky" with the pause too short (2026-11-30). Recorded apart, the answer is said plainly,
-    and the pause between the two is ours to set. A run of questions stays together: only the last one is answered."""
-    out = []
-    for par in paragraphs(text):
-        cur, sents = '', sentences(par)
-        for n, sent in enumerate(sents):
-            cur = (cur + ' ' + sent).strip()
-            asked = sent.rstrip('"\u201d\')').endswith('?')
-            if asked and n + 1 < len(sents) and not sents[n + 1].rstrip('"\u201d\')').endswith('?'):
-                out.append((cur, True))
-                cur = ''
-        if cur:
-            out.append((cur, False))
-    return out
+def pauses(par):
+    """one take's text -> (the text without its [pause] marks, its sentences, {sentence number: seconds of silence wanted before it}).
+    Two places get more silence than the voice leaves on its own: where the script says [pause], and after a question
+    that the next sentence answers (Ian, 2026-11-30: "there needs to be a longer pause"). A run of questions is left
+    alone until the last."""
+    sents, want = [], {}
+    for n, part in enumerate(par.split('[pause]')):
+        these = sentences(part.strip()) if part.strip() else []
+        if n and sents and these:
+            want[len(sents)] = PAUSE
+        sents += these
+    asks = [x.rstrip('"\u201d\')').endswith('?') for x in sents]
+    for k in range(1, len(sents)):
+        if asks[k - 1] and not asks[k]:
+            want[k] = max(want.get(k, 0), ASK_BEAT)
+    return ' '.join(sents), sents, want
+
+
+def stretch(samples, sents, want):
+    """the take with its own pauses lengthened to what is wanted. The take is recorded whole and silence is added
+    inside the pause the voice already left: recorded in two pieces instead, the second piece starts afresh at a
+    slower pace ("why did it get slower after the pause? i just want a pause and keep the same talking cadence")."""
+    gaps, out, at = [g for _, g in boundaries(samples, sents)], [], 0
+    for k in sorted(want):
+        if gaps[k - 1] is None:             # no pause found at that sentence break: nothing safe to lengthen
+            continue
+        a, b = gaps[k - 1]
+        extra, cut = want[k] - (b - a), int((a + b) / 2 * RATE)
+        if extra > 0:
+            out += [samples[at:cut], np.zeros(int(extra * RATE), dtype=np.float32)]
+            at = cut
+    return np.concatenate(out + [samples[at:]])
+
+
+def take_of(par, speed):
+    """one take of a script or a page -> (its text, the recording with the wanted pauses in it, its sentences)"""
+    text, sents, want = pauses(par)
+    samples = _voice(prep(text), speed)
+    return text, (stretch(samples, sents, want) if want else samples), sents
 
 
 def speak(text, where='', speed=LISTEN_SPEED, beat=0.35):
-    """a passage -> samples. A line break in the text starts a new take after a short beat; a question, after a longer one."""
+    """a passage -> samples. A line break in the text starts a new take after a short beat; [pause] is a pause inside one."""
     out = []
-    for par, asked in breaths(text):
-        take = _voice(prep(par), speed)
+    for par in paragraphs(text):
+        par, take, _ = take_of(par, speed)
         TAKES.append((where, par, take))
-        out += [take, np.zeros(int(max(beat, ASK_BEAT if asked else 0) * RATE), dtype=np.float32)]
+        out += [take, np.zeros(int(beat * RATE), dtype=np.float32)]
     return np.concatenate(out) if out else np.zeros(1, dtype=np.float32)
 
 
@@ -663,11 +685,11 @@ def sentences(text):
     return out
 
 
-def sentence_starts(samples, sents):
-    """when each sentence of a take begins, in seconds, read from the pauses that are actually in the recording.
+def boundaries(samples, sents):
+    """for each sentence of a take after the first: (when it begins, the pause before it as (from, to) or None).
     Each boundary is first guessed from the share of characters spoken so far, then moved to the nearest real pause."""
     if len(sents) < 2:
-        return [0.0]
+        return []
     dur, fr = len(samples) / RATE, int(0.01 * RATE)
     env = np.sqrt(np.convolve(samples.astype(np.float64) ** 2, np.ones(fr) / fr, 'same'))[::fr]
     quiet, gaps, i = env < 0.035 * env.max(), [], 0
@@ -681,18 +703,24 @@ def sentence_starts(samples, sents):
             i = j
         else:
             i += 1
-    share, out, first = np.cumsum([len(x) for x in sents]) / sum(len(x) for x in sents), [0.0], 0
+    share, out, first, last = np.cumsum([len(x) for x in sents]) / sum(len(x) for x in sents), [], 0, 0.0
     for k in range(len(sents) - 1):
         guess = share[k] * dur
-        best = max(((b - a) - 0.07 * abs((a + b) / 2 - guess), n) for n, (a, b) in enumerate(gaps)
-                   if n >= first and abs((a + b) / 2 - guess) < 3.0 and b > out[-1] + 0.3) if any(
-                   n >= first and abs((a + b) / 2 - guess) < 3.0 and b > out[-1] + 0.3 for n, (a, b) in enumerate(gaps)) else None
-        if best:
-            first = best[1] + 1
-            out.append(round(gaps[best[1]][1], 2))               # the sentence starts where the pause ends
+        near = [((b - a) - 0.07 * abs((a + b) / 2 - guess), n) for n, (a, b) in enumerate(gaps)
+                if n >= first and abs((a + b) / 2 - guess) < 3.0 and b > last + 0.3]
+        if near:
+            n = max(near)[1]
+            first = n + 1
+            out.append((round(gaps[n][1], 2), gaps[n]))          # the sentence starts where the pause ends
         else:
-            out.append(round(max(guess, out[-1] + 0.2), 2))
+            out.append((round(max(guess, last + 0.2), 2), None))
+        last = out[-1][0]
     return out
+
+
+def sentence_starts(samples, sents):
+    """when each sentence of a take begins, in seconds, read from the pauses that are actually in the recording"""
+    return [0.0] + [t for t, _ in boundaries(samples, sents)]
 
 
 def page_ranges(spoken, page, sents):
@@ -841,12 +869,10 @@ def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None, strict=True):
         audio, seg, at = [], [], 0
         for where, text, page in passages:
             bids = [] if where is None else [tags.setdefault(where, len(tags))]
-            start, sents, times = at, [], []
-            for par, asked in breaths(takes(text)):             # one recording per few sentences, timed sentence by sentence
-                beat = np.zeros(int((ASK_BEAT if asked else 0.25) * RATE), dtype=np.float32)
-                take = _voice(prep(par), LISTEN_SPEED)
+            start, sents, times, beat = at, [], [], np.zeros(int(0.25 * RATE), dtype=np.float32)
+            for par in paragraphs(takes(text)):                 # one recording per few sentences, timed sentence by sentence
+                par, take, these = take_of(par, LISTEN_SPEED)
                 TAKES.append((title, par, take))
-                these = sentences(par)
                 sents += these
                 times += [round(at / RATE + t, 2) for t in sentence_starts(take, these)]
                 audio += [take, beat]
