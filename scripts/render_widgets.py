@@ -24,7 +24,7 @@ import pathlib
 import sys
 
 SETTLE_MS = 750          # longer than the .6s shift transition
-CHROMIUM_GLOB = "chromium-*/chrome-linux/chrome"
+CHROMIUM_GLOB = "chromium-*/chrome-linux*/chrome"   # chrome-linux or chrome-linux64, by Playwright version
 
 
 def find_chromium():
