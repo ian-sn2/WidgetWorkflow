@@ -116,13 +116,14 @@ def tex_to_html(s):
     s = re.sub(r"\\text\{([^{}]*)\}_\{\\text\{([^{}]*)\}\}", r"\1<sub>\2</sub>", s)
     s = re.sub(r"\\text\{([^{}]*)\}", r"\1", s)
     s = re.sub(r"\(([\d.]+)\)\^(\d)", r"(\1)<sup>\2</sup>", s)
+    s = re.sub(r"\b([A-Z])_(\d)", r"\1<sub>\2</sub>", s)
     s = s.replace("\\$", "$").replace("{,}", ",").replace("\\%", "%").replace("\\times", "×").replace(" - ", " − ")
     s = re.sub(r"  +", " ", s)
     assert "\\" not in s and "{" not in s and "^" not in s and "_" not in s, s
     return s
 
 
-def plain_math(t):
+def plain_math(t, expect=19, inline=True):
     head, body = t[:t.index("<body")], t[t.index("<body"):]
     n = 0
     def disp(m):
@@ -135,8 +136,9 @@ def plain_math(t):
         defines = not re.search(r"\d", line.split("=", 1)[1])   # nothing but words on the right
         return '<p style="text-align: center;">%s</p>' % ("<strong>%s</strong>" % line if defines else line)
     body = re.sub(r"[ \t]*\\\[(.*?)\\\]", disp, body, flags=re.S)
-    body = sub1(body, "\\(12 \\times \\$5{,}005.98 = \\$60{,}072\\)", "12 × $5,005.98 = $60,072", "inline")
-    assert n == 19, n   # 21 displayed blocks; the V5 fraction and E(R_j) stay MathJax
+    if inline:
+        body = sub1(body, "\\(12 \\times \\$5{,}005.98 = \\$60{,}072\\)", "12 × $5,005.98 = $60,072", "inline")
+    assert expect is None or n == expect, n   # the Full: 21 displayed blocks; the V5 fraction and E(R_j) stay MathJax
     return head + body
 
 
