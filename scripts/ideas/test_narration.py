@@ -55,14 +55,15 @@ check('grouped', say('or 4,712 units, the remaining 1,488; 1,000,000 in all; 1,2
 check('money in millions', say('lending the buyer $120 million, a $10 million fund, losses of $1.5 billion; £169 million in one year, roughly £1.0 billion more, £50 each'),
       '120 million dollars,', 'a 10 million dollar fund', '1.5 billion dollars;', '169 million pounds in', '1.0 billion pounds more', '50 pounds each', absent=('$', '£'))
 check('a letter that is a name', narrate.prep(say('The choice of currency: A (administrative). The three As differ. The Three As')), narrate.LETTER + ' (administrative)', "three A's differ", "The Three A's")
-text, sents, want = narrate.pauses('It cannot start until both are done. [pause] A finishes at 2. So which number do we use? The bigger one. What is different? Why does it matter? Those are two.')
-check('pauses', text + ' ' + repr(want), 'both are done. A finishes at 2. So which', '{1: %s, 3: %s, 6: %s}' % (narrate.PAUSE, narrate.ASK_BEAT, narrate.ASK_BEAT), absent=('[pause]',))
+text, for_voice, sents, marks = narrate.pauses('It cannot start until both are done. [pause] A finishes at 2. So which number do we use? The bigger one. What is different? Why does it matter? Those are two.')
+check('pauses', text + ' ' + repr(marks), 'both are done. A finishes at 2. So which', '[1, 3, 6]', absent=('[pause',))
+check('pauses for the voice', for_voice, 'done. [pause short] A finishes at 2. So which number do we use? [pause short] The bigger one. What is different? Why does it matter? [pause short] Those are two.')
 import numpy as _np
 _tone = lambda sec: (0.3 * _np.sin(_np.arange(int(sec * narrate.RATE)) * 0.05)).astype(_np.float32)
 _quiet = lambda sec: _np.zeros(int(sec * narrate.RATE), dtype=_np.float32)
-_take = _np.concatenate([_tone(1.0), _quiet(0.2), _tone(1.0), _quiet(0.2), _tone(1.0)])
-_longer = narrate.stretch(_take, ['One one one.', 'Two two two.', 'Six six six.'], {1: 0.6})
-check('a pause is lengthened in place', '%.2f %s' % (len(_longer) / narrate.RATE, [round(b - a, 1) for _, (a, b) in narrate.boundaries(_longer, ['One one one.', 'Two two two.', 'Six six six.'])]), '3.8', '[0.6, 0.2]')
+_three = ['One one one.', 'Two two two.', 'Six six six.']
+_take = _np.concatenate([_tone(1.0), _quiet(0.9), _tone(1.0), _quiet(0.2), _tone(1.0)])
+check('a pause is settled in place', repr([round(b - a, 2) for _, (a, b) in narrate.boundaries(narrate.settle(_take, _three, [1, 2]), _three)]), '[%s, %s]' % (narrate.PAUSE[1], narrate.PAUSE[0]))
 check('signed', say('Monthly Inventory Change: +200, then −150'), 'plus 200', 'minus 150')
 check('cell', say('Layoff Cost: $ 600; # of Workers = 10; Hiring / Layoffs; and/or'), '600 dollars', 'Number of Workers equals 10', 'Hiring or Layoffs', 'and/or')
 # a figure is never read out part by part: one passage, from its note, or just its name

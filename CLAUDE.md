@@ -1190,9 +1190,11 @@ Nothing here changes a widget engine. What Ian has settled:
 * **No question answered by a fragment** ("So which number do we use? The bigger one."): Ian heard it as
   "almost sarcastic or snarky", with too short a pause. Scripts state the point plainly, in a sentence that flows
   ("D has to wait for the slower of the two, so it starts at 3", not "the bigger number, 3, because").
-* **A pause is added inside one recording, never by recording in two pieces**: split, the second piece starts
+* **A pause is made inside one recording, never by recording in two pieces**: split, the second piece starts
   at a slower pace ("i just want a pause and keep the same talking cadence"). `[pause]` in a script asks for
-  one; the builder also lengthens the pause after a question. Everything is recorded at 1.1 speed. The key lives only as the cloud environment's network secret for
+  one, and the builder asks for one after a question; the voice makes it with its own pause tag (Ian's pick from
+  the clips in `ideas/2026-11-30/question-samples/`) and the builder keeps it short, 0.45 to 0.62 seconds.
+  Everything is recorded at 1.1 speed. The key lives only as the cloud environment's network secret for
   `texttospeech.googleapis.com`: never in chat, a file or a page.
 * **The audio lives in the Google Cloud Storage bucket `sntext2speech`, under `listen-audio/`** (2026-11-19),
   not S3 and not Drive. The builder writes the files; Ian drags the `listen-audio` folder onto the bucket's top

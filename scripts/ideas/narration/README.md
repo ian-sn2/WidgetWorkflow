@@ -64,11 +64,12 @@ Write for the ear, as a tutor talking one student through the page.
   of the voice sounding "almost sarcastic or snarky" (Ian, 2026-11-30). Say it as a statement that flows: "D has to
   wait for the slower of the two, so it starts at 3." Do not set a number off between commas either ("the bigger
   number, 3, because"): he heard that as robotic. A real question followed by a full sentence is fine,
-  and the builder lengthens the pause after it (`ASK_BEAT` in `narrate.py`).
+  and the builder asks the voice for a short pause after it.
 * **Ask for a pause with `[pause]`** between two sentences: "...until both of them are done. [pause] A finishes at
-  2." The passage is still recorded in one take and the silence is added inside the pause the voice left (`PAUSE`),
-  so the pace does not change. Do not use a line break for this: a line break starts a new take, and the voice
-  begins it at a slower pace ("why did it get slower after the pause?", Ian, 2026-11-30).
+  2." The passage is still recorded in one take: the builder passes the voice its own pause tag, then keeps the
+  pause between 0.45 and 0.62 seconds (`PAUSE` in `narrate.py`; a longer one was "too long"). Do not use a line
+  break for this: a line break starts a new take, and the voice begins it at a slower pace ("why did it get slower
+  after the pause?", Ian, 2026-11-30).
 * **Keep it shorter than reading.** The build stops if a script is more than 120% of the words of the text it
   speaks for. No warm-up ("Here is a worked example"), no restating. A Concise chapter should come to 7 to 9 minutes.
 * **Do not narrate the Glossary.** Give it an empty list (`"Glossary": []`): every term is already defined where

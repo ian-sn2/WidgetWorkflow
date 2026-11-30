@@ -296,49 +296,52 @@ TAUGHT = {}       # hard word as written, lower case -> (IPA, where it came from
 UNKNOWN = set()   # rare words no source has a pronunciation for: the voice guessed
 
 
-ASK_BEAT = 0.7    # the silence after a question, before what answers it
-PAUSE = 0.7       # the silence a script asks for with [pause] between two sentences
+PAUSE = (0.45, 0.62)    # a pause the voice was asked for: at least and at most this long, in seconds
+TAG = '[pause short]'   # Chirp 3: HD's own pause tag (voice_google sends a text that carries one in the markup field)
 
 
 def pauses(par):
-    """one take's text -> (the text without its [pause] marks, its sentences, {sentence number: seconds of silence wanted before it}).
-    Two places get more silence than the voice leaves on its own: where the script says [pause], and after a question
-    that the next sentence answers (Ian, 2026-11-30: "there needs to be a longer pause"). A run of questions is left
-    alone until the last."""
-    sents, want = [], {}
+    """one take's text -> (the text as written, the text for the voice, its sentences, the sentence numbers a pause comes before).
+    A pause is asked for in two places: where a script says [pause], and after a question that the next sentence
+    answers. The voice is asked to make it itself, with its own pause tag, inside the one recording: Ian chose that
+    over silence added afterwards ("i like the pause in 13"), and over recording in two pieces, where the second piece
+    starts afresh at a slower pace ("i just want a pause and keep the same talking cadence"), 2026-11-30.
+    A run of questions is left alone until the last."""
+    sents, marks = [], set()
     for n, part in enumerate(par.split('[pause]')):
         these = sentences(part.strip()) if part.strip() else []
         if n and sents and these:
-            want[len(sents)] = PAUSE
+            marks.add(len(sents))
         sents += these
     asks = [x.rstrip('"\u201d\')').endswith('?') for x in sents]
-    for k in range(1, len(sents)):
-        if asks[k - 1] and not asks[k]:
-            want[k] = max(want.get(k, 0), ASK_BEAT)
-    return ' '.join(sents), sents, want
+    marks |= {k for k in range(1, len(sents)) if asks[k - 1] and not asks[k]}
+    return ' '.join(sents), ' '.join((TAG + ' ' if k in marks else '') + x for k, x in enumerate(sents)), sents, sorted(marks)
 
 
-def stretch(samples, sents, want):
-    """the take with its own pauses lengthened to what is wanted. The take is recorded whole and silence is added
-    inside the pause the voice already left: recorded in two pieces instead, the second piece starts afresh at a
-    slower pace ("why did it get slower after the pause? i just want a pause and keep the same talking cadence")."""
+def settle(samples, sents, marks):
+    """the take with each asked-for pause brought inside PAUSE. The voice decides how long its pause is, and it can
+    run to most of a second ("the pause is too long") or be skipped; the middle of the pause is cut or padded."""
     gaps, out, at = [g for _, g in boundaries(samples, sents)], [], 0
-    for k in sorted(want):
-        if gaps[k - 1] is None:             # no pause found at that sentence break: nothing safe to lengthen
+    for k in marks:
+        if gaps[k - 1] is None:             # no pause found at that sentence break: nothing safe to change
             continue
         a, b = gaps[k - 1]
-        extra, cut = want[k] - (b - a), int((a + b) / 2 * RATE)
-        if extra > 0:
-            out += [samples[at:cut], np.zeros(int(extra * RATE), dtype=np.float32)]
-            at = cut
+        mid, length = int((a + b) / 2 * RATE), b - a
+        if length > PAUSE[1]:
+            drop = int((length - PAUSE[1]) * RATE)
+            out.append(samples[at:mid - drop // 2])
+            at = mid + drop - drop // 2
+        elif length < PAUSE[0]:
+            out += [samples[at:mid], np.zeros(int((PAUSE[0] - length) * RATE), dtype=np.float32)]
+            at = mid
     return np.concatenate(out + [samples[at:]])
 
 
 def take_of(par, speed):
-    """one take of a script or a page -> (its text, the recording with the wanted pauses in it, its sentences)"""
-    text, sents, want = pauses(par)
-    samples = _voice(prep(text), speed)
-    return text, (stretch(samples, sents, want) if want else samples), sents
+    """one take of a script or a page -> (its text, the recording with its pauses settled, its sentences)"""
+    text, for_voice, sents, marks = pauses(par)
+    samples = _voice(prep(for_voice), speed)
+    return text, (settle(samples, sents, marks) if marks else samples), sents
 
 
 def speak(text, where='', speed=LISTEN_SPEED, beat=0.35):
