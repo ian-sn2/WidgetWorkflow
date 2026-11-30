@@ -104,13 +104,20 @@ Free each month (Google's free-tier page, read 2026-11-18): 5 GB stored in a US 
 from North America, which is about 500 chapters stored and 10,000 complete listens. Past that, about $0.02 per
 GB-month stored and $0.12 per GB downloaded.
 
+## Tables, widgets and images
+
+A full read does not read a figure out. Each table, widget or image gets one passage saying what it is and the
+point it makes, taken from the `figures` list in the chapter's script (`narration/README.md` has the format).
+A table or widget with no note is only named and the build says so; an image with no note is passed over.
+
 ## More than one voice, and a summary beside the full read
 
 ```bash
 NARRATE_ENGINE=google python scripts/ideas/narrate.py listen <chapter>.html out/<chapter>.html --sections h1 --voices Aoede,Kore,Charon --also-read Charon
 ```
 
-`--voices` records the page in each voice named (the first is what a listener hears until they choose another).
+`--voices` records the page in each voice named (the first is what a listener hears until they choose another),
+and with it the Key Points version where the script has a `keypoints` list.
 `--also-read` adds, on a page that has a summary script, a read-as-written recording in the voices named. With
 more than one recording the bar gains a reader button beside the skip buttons, listing the versions and the
 voices; changing either keeps the listener's place. The page always opens on the full read where it has one

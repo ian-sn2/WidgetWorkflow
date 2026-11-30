@@ -54,6 +54,35 @@ check('grouped', say('or 4,712 units, the remaining 1,488; 1,000,000 in all; 1,2
       'one thousand four hundred eighty-eight;', 'one million in all', 'one thousand two hundred thirty-four point five zero', 'a 2016 figure', '1,2 and 3')
 check('signed', say('Monthly Inventory Change: +200, then −150'), 'plus 200', 'minus 150')
 check('cell', say('Layoff Cost: $ 600; # of Workers = 10; Hiring / Layoffs; and/or'), '600 dollars', 'Number of Workers equals 10', 'Hiring or Layoffs', 'and/or')
+# a figure is never read out part by part: one passage, from its note, or just its name
+PAGE = ('<body><p>Before.</p><table><tr><th>Month</th><th>Demand</th></tr><tr><td>January</td><td>900</td></tr></table>'
+        '<table><tr><th>Option</th><th>Cost</th><th>Risk</th></tr><tr><td>Hire</td><td>300</td><td>low</td></tr></table>'
+        '<p><img src="a-graph.png" alt="x"/></p><p><img src="a-photo.png" alt="y"></p><img src="untold.png">'
+        '<div class="tpw"><div class="tp-title">Step by Step</div><table><tr><td>inside</td></tr></table><img src="fallback.png"></div><p>After.</p></body>')
+import io, contextlib
+with contextlib.redirect_stdout(io.StringIO()):
+    figs = narrate.figures_in(PAGE, [['Month | Demand', 'Below is a table of demand by month. It peaks in May.'], ['a-graph', 'Below is a graph.'], ['a-photo', '']])
+check('figures', ' / '.join(str(f[2]) for f in figs), 'Below is a table of demand by month. It peaks in May. / Below is a table of Option, Cost and Risk. / Below is a graph. / None / None / '
+      'Below is an interactive figure: Step by Step.')
+if len(figs) != 6:
+    FAILED.append('figures: a table or picture inside a widget was counted, or one outside it was missed: %d' % len(figs))
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        narrate.figures_in(PAGE, [['no such figure', 'x']])
+    FAILED.append('figures: a note that matches nothing was accepted')
+except AssertionError:
+    pass
+import numpy
+real = narrate._voice, narrate.encode
+narrate._voice = lambda sentence, speed: numpy.zeros(2400, dtype=numpy.float32)
+narrate.encode = lambda samples: {'s': '', 'd': 1}
+with contextlib.redirect_stdout(io.StringIO()):
+    data, tags = narrate.listen_read(PAGE.replace('<body>', '<body><h1>Title</h1>'), ('h1',), figures=[['Month | Demand', 'Below is a table of demand by month.']])
+narrate._voice, narrate.encode = real
+spoken = ' / '.join(t[1] for t in narrate.TAKES); narrate.TAKES.clear()
+check('read mode', spoken, 'Title. / Before. / Below is a table of demand by month. / Below is a table of Option, Cost and Risk. / Below is an interactive figure: Step by Step. / After.',
+      absent=('January', '900', 'Hire', 'inside'))
+
 # the listener's idea of "the same words"
 for written, heard in (('1 minus point zero six equals 212,766 dollars', '1 minus .06 equals $212,766'), ('fifty plus one hundred fifty equals two hundred', '50 + 150 = 200'),
                        ('four thousand seven hundred twelve units and nine hundred and five', '4,712 units and 905'), ('the remaining one thousand four hundred eighty-eight', 'the remaining 1,488'), ('two weeks and 0.50', '2 weeks and 0.5'),

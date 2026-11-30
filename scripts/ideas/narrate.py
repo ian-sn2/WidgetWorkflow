@@ -542,19 +542,14 @@ def listen_scripted(s, written, summary=False, group=None, tags=None):
         seen += sum(1 for b in blocks if b['tag'] in ('li', 'p', 'tr') and b['text'].strip(' |'))
         touched += sum(1 for b in blocks if b['said'])
         for b in blocks:                                    # nothing a reader sees goes unspoken
-            if summary or b['tag'] not in ('li', 'p', 'tr') or not b['text'].strip(' |'):
+            if summary or b['tag'] not in ('li', 'p') or not b['text'].strip(' |'):       # a table is spoken for as a whole, never row by row
                 continue
             assert b['said'], '%s: no passage for this %s: "%s"' % (title, b['tag'], b['text'][:90])
             missing = nums(b['text']) - nums(b['said'])
             assert not missing, '%s: the passage for "%s" never says %s' % (title, b['text'][:60], sorted(missing))
-            if b['head']:                                   # a table is introduced by naming its columns
-                cols = [c for c in (x.strip() for x in b['text'].split('|')) if c]
-                unnamed = [c for c in cols if not all(w.lower() in b['said'].lower() for w in re.findall(r'[A-Za-z]{3,}', c))]
-                assert not unnamed, '%s: the table introduction does not name the column(s) %s' % (title, unnamed)
-            else:
-                got = coverage(b['text'], b['said'])
-                if got < 0.5:
-                    thin.append('%s | %d%% of its words | %s' % (title, round(got * 100), b['text'][:80]))
+            got = coverage(b['text'], b['said'])
+            if got < 0.5:
+                thin.append('%s | %d%% of its words | %s' % (title, round(got * 100), b['text'][:80]))
         parts.append((k, title, np.concatenate(audio), seg))
         spoken += sum(len(p[1].split()) for p in passages)
         on_page += len(plain(masked[h.end():end]).split())
@@ -666,47 +661,106 @@ def page_ranges(spoken, page, sents):
     return out
 
 
-def listen_read(s, levels=('h1', 'h2'), tags=None):
-    """The whole page read as written, with no script: every heading, paragraph, bullet and table row, in page order,
-    each one highlighted while it is spoken. For a Full edition, whose text is already in sentences. A table row is read
-    with its column names, so a cell is never heard without knowing what it is."""
+FIGURE = re.compile(r'<(table)\b[^>]*>.*?</table>|<div class="((?:tpw|pertw|pmw|sdg|hp10)\b[^"]*)"|<(img)\b[^>]*>', re.S)
+
+
+def div_end(page, start):
+    """where the <div> opening at start closes"""
+    depth = 0
+    for m in re.finditer(r'<(/?)div\b', page[start:]):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return start + m.end()
+    return len(page)
+
+
+def figures_in(masked, notes):
+    """every table, widget and image on the page -> [(where it starts, where it ends, what to say or None)], in page order.
+
+    A figure is never read out part by part (Ian's boss, 2026-11-30: "we don't need to describe the whole chart and all
+    the columns and rows"). It gets one short passage: what it is a figure of, and the point it makes. That passage is
+    a note in the page's script, "figures": [[words that identify the figure, what to say], ...], written by whoever
+    prepares the chapter, from the figure itself. An empty note declares a picture that is not narrated (an illustration).
+    Without a note a table or a widget is only named; an image is passed over in silence, as it always was."""
+    notes = [[a, t, False] for a, t in notes or []]
+
+    def note(kind, key):
+        for n in notes:
+            if not n[2] and (n[0] == '@' + kind or (not n[0].startswith('@') and n[0].lower() in key.lower())):
+                n[2] = True
+                return n[1]
+        return None
+
+    widgets = [(m.start(), div_end(masked, m.start()), m.group(2).split()[0]) for m in FIGURE.finditer(masked) if m.group(2)]
+    out, named, bare, silent = [], 0, [], 0
+    for m in FIGURE.finditer(masked):
+        if m.group(2):
+            start, end, kind = next(w for w in widgets if w[0] == m.start())
+            text = note(kind, kind + ' ' + plain(masked[start:end]))
+            if text is None:
+                title = re.search(r'class="[^"]*(?:title|-ttl|-h)\b[^"]*"[^>]*>\s*([^<]{4,90})<', masked[start:end])
+                text = 'Below is an interactive figure' + (': ' + title.group(1).strip().rstrip('.') if title else '') + '.'
+                bare.append('widget ' + kind)
+            else:
+                named += 1
+        elif any(a < m.start() < b for a, b, _ in widgets) or 'toc-box' in masked[max(0, m.start() - 300):m.start()]:
+            continue                                    # part of a widget (its own table, its fallback picture)
+        elif m.group(1):
+            start, end, body = m.start(), m.end(), plain(m.group(0))
+            text = note('table', body)
+            if text is None:
+                head = re.search(r'<tr\b[^>]*>((?:(?!</tr>).)*<th\b.*?)</tr>', m.group(0), re.S)
+                cols = [c.strip() for c in plain(head.group(1)).split('|') if c.strip()] if head else []
+                text = 'Below is a table' + (' of ' + ', '.join(cols[:-1]) + ' and ' + cols[-1] if len(cols) > 1 else '') + '.'
+                bare.append('table ' + (body[:40] or '(empty)'))
+            else:
+                named += 1
+        else:
+            start, end = m.start(), m.end()
+            text = note('img', m.group(0))
+            named += bool(text)
+            silent += not text
+        out.append((start, end, text or None))
+    lost = [n[0] for n in notes if not n[2]]
+    assert not lost, 'a figure note matches no table, widget or image on the page: %s' % lost
+    if out:
+        print('          figures: %d with a sentence of their own, %d only named%s, %d pictures passed over' % (named, len(bare), ' (worth a note: ' + '; '.join(bare) + ')' if bare else '', silent))
+    return out
+
+
+def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None):
+    """The whole page read as written, with no script: every heading, paragraph and bullet, in page order, each one
+    highlighted while it is spoken. For a Full edition, whose text is already in sentences. A table, a widget or an
+    image is not read out: it gets the one passage figures_in() gives it."""
     masked = re.sub(r'<(script|style|noscript)\b.*?</\1>', lambda m: ' ' * len(m.group(0)), s, flags=re.S)
     body = masked.index('<body')
     heads = [h for h in HEAD.finditer(masked) if h.start() > body and h.group(1) in levels]
     block = BLOCK if 'h2' in levels else BLOCK_H2            # an h2 inside an h1 section is read out as a title, and can be jumped to
     tags, data, gap, spoken = {} if tags is None else tags, [], np.zeros(int(0.15 * RATE), dtype=np.float32), 0
 
-    def said(blocks):
-        cols, out, last = [], [], 0
-        for m in blocks:
-            if WIDGET_PARTS.search(masked[m.start():masked.index('>', m.start())]):
-                continue
+    figs = figures_in(masked, figures)
+
+    def said(lo, hi):
+        out = [(a, say(text), None) for a, b, text in figs if lo <= a < hi and text]
+        for m in block.finditer(masked, lo, hi):
+            if WIDGET_PARTS.search(masked[m.start():masked.index('>', m.start())]) or any(a < m.start() < b for a, b, _ in figs):
+                continue                                # a row, or anything else inside a figure, is not read out
             tag, text = m.group(1) or m.group(3), plain(m.group(2) or m.group(4) or '')
             if tag == 'tr':
-                if '<table' in masked[last:m.start()]:
-                    cols = []                           # a new table: the last one's column names are not this one's
-                last = m.end()
-                cells = ['none' if re.fullmatch(r'[-–—]+', c.strip()) else c.strip() for c in text.split('|')][:-1]
-                if '<th' in (m.group(2) or ''):
-                    cols = cells
-                    text = 'This table has ' + ('the columns ' + ', '.join(c for c in cols if c) if len([c for c in cols if c]) > 1 else 'one column') + '.'
-                elif not cols and len(cells) == 2 and all(cells):
-                    text = '%s: %s' % tuple(cells)       # no header row, two columns: a name and its value
-                else:
-                    text = '. '.join(('%s: %s' % (cols[i], c) if i < len(cols) and cols[i] and i else c) for i, c in enumerate(cells) if c)
+                continue
             page = text if tag in ('p', 'li', 'h2', 'h3', 'h4') else None      # a block whose words can be followed in the page's own text
             text = say(unmath(text))
             if not re.search(r'[A-Za-z0-9]', text):
                 continue
             out.append((m.start(), text if text.endswith(('.', '?', '!', ':')) else text + '.', page))
-        return out
+        return sorted(out, key=lambda p: p[0])
 
     for k, h in enumerate(heads):
         end = heads[k + 1].start() if k + 1 < len(heads) else masked.index('</body>')
         title = plain(h.group(2))
-        before = said(block.finditer(masked, body, h.start())) if k == 0 else []      # anything above the first heading is read first
+        before = said(body, h.start()) if k == 0 else []      # anything above the first heading is read first
         # the heading is a passage like any other: its words are highlighted while it is read (Ian, 2026-11-18), its box is not restyled
-        passages = before + [(h.start(), say(title).rstrip(':.') + '.', title)] + said(block.finditer(masked, h.end(), end))
+        passages = before + [(h.start(), say(title).rstrip(':.') + '.', title)] + said(h.end(), end)
         audio, seg, at = [], [], 0
         for where, text, page in passages:
             bids = [] if where is None else [tags.setdefault(where, len(tags))]
@@ -727,7 +781,7 @@ def listen_read(s, levels=('h1', 'h2'), tags=None):
             seg.append(entry)
             spoken += len(text)
         data.append(dict(encode(np.concatenate(audio)), h=k, t=title, seg=seg))
-    print('          read as written: %d paragraphs, bullets and rows, %s characters spoken' % (len(tags), format(spoken, ',')))
+    print('          read as written: %d headings, paragraphs, bullets and figures, %s characters spoken' % (len(tags), format(spoken, ',')))
     return data, tags
 
 
@@ -736,7 +790,8 @@ def tag_blocks(s, tags):
     serves every recording of the page, so a summary and a full read can find each other's place."""
     for start in sorted(tags, reverse=True):                 # last first, so the earlier offsets stay true
         close = s.index('>', start)
-        s = s[:close] + ' data-ls="%d"' % tags[start] + s[close:]
+        close -= s[close - 1] == '/'                   # <img ... />: the number goes before the slash
+        s = s[:close].rstrip() + ' data-ls="%d"' % tags[start] + (' ' if s[close] == '/' else '') + s[close:]
     return s
 
 
@@ -752,7 +807,9 @@ def narrate_listen(src, out, report_dir=None, read=False, levels=('h1', 'h2'), a
     script = script_for(pathlib.Path(src).name)
     learn(page if read or also_read else json.dumps(script, ensure_ascii=False))
     written = None if read else script.get('sections')
-    plan = [('full' if not written else 'summary', v) for v in voices or [VOICE]] + [('full', v) for v in (also_read or []) if written]
+    points = script.get('keypoints') if written else None          # the few-minute version: only what a student must leave with
+    plan = ([('full' if not written else 'summary', v) for v in voices or [VOICE]] + [('keypoints', v) for v in (voices or [VOICE]) if points]
+            + [('full', v) for v in (also_read or []) if written])
     # the first recording is what a listener hears until they choose: the full read where there is one (Ian, 2026-11-20)
     plan.sort(key=lambda p: p[0] != first)
     tags, thin, built = {}, [], []
@@ -760,8 +817,11 @@ def narrate_listen(src, out, report_dir=None, read=False, levels=('h1', 'h2'), a
         VOICE, mark = voice, len(TAKES)
         if style == 'summary':
             data, thin, _ = listen_scripted(page, written, summary=script.get('mode') == 'summary', group=group, tags=tags)
+        elif style == 'keypoints':                          # a heading it does not name is simply not spoken
+            assert set(points) <= set(written), 'key points under a heading the page does not have: %s' % sorted(set(points) - set(written))
+            data, _, _ = listen_scripted(page, {t: points.get(t, []) for t in written}, summary=True, group=group, tags=tags)
         else:
-            data, _ = listen_read(page, group or levels, tags=tags)
+            data, _ = listen_read(page, group or levels, tags=tags, figures=script.get('figures'))
         if len(plan) > 1:                                   # the listening report says which recording a take is from
             TAKES[mark:] = [('%s [%s, %s]' % (w, style, voice.split('-')[-1]), par, take) for w, par, take in TAKES[mark:]]
         built.append((style, voice, data))
@@ -776,7 +836,7 @@ def narrate_listen(src, out, report_dir=None, read=False, levels=('h1', 'h2'), a
         # ask, 2026-11-20; narration/voices.json, {"Aoede": "words to show"}, puts one back for the voices it names.
         named = HERE / 'narration' / 'voices.json'
         kind = {k: v for k, v in json.loads(named.read_text(encoding='utf8')).items() if not k.startswith('_')} if named.exists() else {}
-        payload = {'tracks': [dict(style=style, styleLabel={'summary': 'Summary', 'full': 'Full read'}[style], voice=voice.split('-')[-1],
+        payload = {'tracks': [dict(style=style, styleLabel={'summary': 'Summary', 'full': 'Full read', 'keypoints': 'Key Points'}[style], voice=voice.split('-')[-1],
                                    note=kind.get(voice.split('-')[-1], ''), clips=data) for style, voice, data in built]}
     else:
         payload = built[0][2]

@@ -58,7 +58,12 @@
   function follow(e) {            /* e: an element, or a range of text */
     if (!e || Date.now() - userAt < 4000) return;
     var r = e.getBoundingClientRect(), top = 70, bottom = window.innerHeight - (bar.offsetHeight || 60) - 50;
-    if (!r.height || (r.top >= top && r.bottom <= bottom)) return;
+    if (!r.height) {               /* a picture not loaded yet has no height: go to where it sits, and settle on it once it has loaded */
+      if (!r.top && !r.left && !r.width) return;                       /* not on the page at all */
+      if (e.tagName === 'IMG' && !e.complete) e.addEventListener('load', function () { if (lit && lit[0] === e) follow(e); }, { once: true });
+      window.scrollBy({ top: r.top - top, behavior: calm() ? 'auto' : 'smooth' }); return;
+    }
+    if (r.top >= top && r.bottom <= bottom) return;
     var to = r.height > bottom - top ? r.top - top : (r.top + r.bottom) / 2 - (top + bottom) / 2;
     window.scrollBy({ top: to, behavior: calm() ? 'auto' : 'smooth' });
   }

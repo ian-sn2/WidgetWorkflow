@@ -1193,6 +1193,8 @@ Nothing here changes a widget engine. What Ian has settled:
 * **Two versions, chosen on the bar** (2026-11-20): the page read in full, which is what it opens on, and a
   summary written for the ear, which his boss prefers to a straight read. One reader button holds Version and
   Voice. A summary is a script per chapter in `narration/`, written from the Full edition.
+  A third, **Key Points**, about three minutes, was added on 2026-11-30 as a proposal, after his boss asked what a
+  15-minute listen offers that the lecture does not. Whether it stays beside the summary or replaces it is his call.
   The page opens on the full read every time: the voice a listener chose is remembered between visits, the
   version only until the tab closes, because a remembered Summary hid the default from Ian himself.
 * **Sections are the `<h1>`s.** A heading's words are highlighted while it is read; its box is never restyled
@@ -1202,6 +1204,10 @@ Nothing here changes a widget engine. What Ian has settled:
 * **A number with a thousands separator goes to the voice in words**: in digits "4,712 units" was read
   "four, seven twelve". `narrate.say()` and `narration/say.json` hold the other swaps;
   `python scripts/ideas/test_narration.py` checks them (it is not part of `ci_check.py`).
+* **A table, a widget or an image is summed up, never read out** (Ian's boss, 2026-11-30): one passage, "Below is
+  a graph of X against Y", and the main idea it shows. No columns, rows or parts one by one. The sentences are the
+  `figures` notes in a chapter's script, written after looking at the figure; an illustration can be declared
+  silent. This reversed the earlier ask for every column to be named.
 * **Nobody has to listen to a whole chapter.** Each build writes a listening report and a short clip of only
   the sentences the automatic listener doubts. Names entered by hand in `narration/pronounce.json` are marked
   "confirm by ear" until Ian has heard them.
