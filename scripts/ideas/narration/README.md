@@ -61,8 +61,9 @@ Write for the ear, as a tutor talking one student through the page.
   recorded as one continuous take, so a run of two-word sentences sounds choppy; a line break starts a new take
   after a short beat (use one inside any passage longer than about 60 words).
 * **Do not ask a question and answer it with a fragment.** "So which number do we use? The bigger one." came out
-  of the voice sounding "almost sarcastic or snarky" (Ian, 2026-11-30). Say it as a statement: "We use the bigger
-  number, 3, because D has to wait for the slower of the two." A real question followed by a full sentence is fine,
+  of the voice sounding "almost sarcastic or snarky" (Ian, 2026-11-30). Say it as a statement that flows: "D has to
+  wait for the slower of the two, so it starts at 3." Do not set a number off between commas either ("the bigger
+  number, 3, because"): he heard that as robotic. A real question followed by a full sentence is fine,
   and the builder records the question as its own take with a longer pause after it (`ASK_BEAT` in `narrate.py`).
 * **Keep it shorter than reading.** The build stops if a script is more than 120% of the words of the text it
   speaks for. No warm-up ("Here is a worked example"), no restating. A Concise chapter should come to 7 to 9 minutes.

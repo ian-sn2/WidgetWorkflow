@@ -70,7 +70,9 @@ def _tally(chars):
         data = {}
     data[month] = data.get(month, 0) + chars
     USAGE.parent.mkdir(parents=True, exist_ok=True)
-    USAGE.write_text(json.dumps(data, indent=1))
+    tmp = USAGE.with_suffix('.%d.tmp' % os.getpid())          # written whole, then swapped in: a second build never reads half a file
+    tmp.write_text(json.dumps(data, indent=1))
+    os.replace(tmp, USAGE)
     sent_this_run += chars
 
 
