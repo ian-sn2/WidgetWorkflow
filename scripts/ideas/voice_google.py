@@ -18,6 +18,7 @@ import datetime
 import io
 import json
 import os
+import re
 import pathlib
 import subprocess
 import tempfile
@@ -102,7 +103,9 @@ def synthesize(text, voice, speed=1.0, pronunciations=()):
         raise SystemExit('Google voice: %s characters already sent this month and this paragraph is %d more, which passes the limit of %s '
                          '(GOOGLE_TTS_MONTHLY_LIMIT). Nothing was sent. Wait for next month, raise the limit, or record with NARRATE_ENGINE=kokoro.'
                          % (format(month_total, ','), len(text), format(LIMIT, ',')))
-    body = {'input': {'text': text}, 'voice': {'languageCode': '-'.join(voice.split('-')[:2]), 'name': voice},
+    # [pause short], [pause] and [pause long] are the voice's own pause tags; Google reads them only in the markup field
+    field = 'markup' if re.search(r'\[pause(?: short| long)?\]', text) else 'text'
+    body = {'input': {field: text}, 'voice': {'languageCode': '-'.join(voice.split('-')[:2]), 'name': voice},
             'audioConfig': {'audioEncoding': 'LINEAR16', 'sampleRateHertz': RATE}}
     if pronunciations:
         seen = {}

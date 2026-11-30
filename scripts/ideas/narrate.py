@@ -297,7 +297,7 @@ UNKNOWN = set()   # rare words no source has a pronunciation for: the voice gues
 
 
 ASK_BEAT = 0.7    # the silence after a question, before what answers it
-PAUSE = 0.9       # the silence a script asks for with [pause] between two sentences
+PAUSE = 0.7       # the silence a script asks for with [pause] between two sentences
 
 
 def pauses(par):
@@ -703,7 +703,9 @@ def boundaries(samples, sents):
             i = j
         else:
             i += 1
-    share, out, first, last = np.cumsum([len(x) for x in sents]) / sum(len(x) for x in sents), [], 0, 0.0
+    # how long a sentence takes to say: its letters, with each number at the length of its words ("2" is said as "two")
+    said = [len(re.sub(r'\d+', lambda m: in_words(int(m.group(0))) if len(m.group(0)) < 10 else m.group(0), x)) for x in sents]
+    share, out, first, last = np.cumsum(said) / sum(said), [], 0, 0.0
     for k in range(len(sents) - 1):
         guess = share[k] * dur
         near = [((b - a) - 0.07 * abs((a + b) / 2 - guess), n) for n, (a, b) in enumerate(gaps)
