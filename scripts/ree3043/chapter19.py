@@ -99,9 +99,45 @@ def fix(src):
     def tidy(m):
         return re.sub(r"(?<=\d),(?=\d{3})", "{,}", m.group(0))
     t, n1 = re.subn(r"\\\[.*?\\\]|\\\(.*?\\\)", tidy, t, flags=re.S)
+    # wording unchanged apart from the two source citations ("the lecture slides" twice -> "class" once)
+    assert len(words(src)) - len(words(t)) == 6, (len(words(src)), len(words(t)))
+    t = plain_math(t)
     assert "<u>" not in t and "sn25-v5" not in t
     assert not re.search(r"(\\\[|\\\()[^\]\)]*\d,\d{3}", t), "a thousands comma left in math"
     return t
+
+
+# Arithmetic and word formulas set in MathJax mixed two fonts in one line (Ian, 2026-11-30: "remove the odd
+# mathjax"): the words in the page font, every number in TeX's serif. They become plain centred text; a line
+# that defines a term is bold, a worked line under it is not (house rule 7). True formulas stay MathJax:
+# the V5 fraction and E(R_j) = R_f + RP_j, with their inline symbols.
+def tex_to_html(s):
+    s = " ".join(s.split())
+    s = re.sub(r"\\text\{([^{}]*)\}_\{\\text\{([^{}]*)\}\}", r"\1<sub>\2</sub>", s)
+    s = re.sub(r"\\text\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\(([\d.]+)\)\^(\d)", r"(\1)<sup>\2</sup>", s)
+    s = s.replace("\\$", "$").replace("{,}", ",").replace("\\%", "%").replace("\\times", "×").replace(" - ", " − ")
+    s = re.sub(r"  +", " ", s)
+    assert "\\" not in s and "{" not in s and "^" not in s and "_" not in s, s
+    return s
+
+
+def plain_math(t):
+    head, body = t[:t.index("<body")], t[t.index("<body"):]
+    n = 0
+    def disp(m):
+        nonlocal n
+        tex = m.group(1)
+        if "\\frac" in tex or "R_j" in tex:
+            return m.group(0)
+        n += 1
+        line = tex_to_html(tex)
+        defines = not re.search(r"\d", line.split("=", 1)[1])   # nothing but words on the right
+        return '<p style="text-align: center;">%s</p>' % ("<strong>%s</strong>" % line if defines else line)
+    body = re.sub(r"[ \t]*\\\[(.*?)\\\]", disp, body, flags=re.S)
+    body = sub1(body, "\\(12 \\times \\$5{,}005.98 = \\$60{,}072\\)", "12 × $5,005.98 = $60,072", "inline")
+    assert n == 19, n   # 21 displayed blocks; the V5 fraction and E(R_j) stay MathJax
+    return head + body
 
 
 # ---------------------------------------------------------------- the pro forma, verified
@@ -154,27 +190,37 @@ def verify():
 
 
 TABLE_CSS = """<style>
-.pf-wrap { max-width: 100%; overflow-x: auto; margin: 18px 0 22px; -webkit-overflow-scrolling: touch; }
-table.financial.proforma { width: 100%; min-width: 720px; margin: 0; font-family: inherit; font-size: 0.95em; font-variant-numeric: tabular-nums; }
-table.financial.proforma th { text-align: right; padding: 4px 10px; border-bottom: none; white-space: nowrap; }
+/* sized to fit its column at any width: no sideways scroll (Ian, 2026-11-30) */
+.pf-wrap { max-width: 100%; margin: 18px 0 22px; }
+table.financial.proforma { width: 100%; margin: 0; font-family: inherit; font-size: min(0.9em, 1.95vw); font-variant-numeric: tabular-nums; table-layout: auto; }
+table.financial.proforma th { text-align: right; padding: 3px 0.5em; border-bottom: none; white-space: nowrap; }
 table.financial.proforma th:first-child { text-align: left; }
 table.financial.proforma thead tr:first-child th { border-bottom: 1px solid #333; text-align: center; }
 table.financial.proforma thead tr:last-child th { border-bottom: 1px solid #333; }
-table.financial.proforma td { padding: 3px 10px; white-space: nowrap; }
-table.financial.proforma td:first-child { white-space: normal; min-width: 15em; }
-table.financial.proforma .indent { padding-left: 30px; }
+table.financial.proforma td { padding: 2px 0.5em; white-space: nowrap; }
+table.financial.proforma td:first-child { white-space: normal; width: 30%; }
+table.financial.proforma .indent { padding-left: 1.6em; }
 table.financial.proforma .rate { color: #444; }
 table.financial.proforma tr.total { border-top: none; }
 table.financial.proforma tr.total td.v { border-top: 1px solid #333; }
 table.financial.proforma tr.total td:first-child, table.financial.proforma tr.total td { font-weight: 600; }
-table.financial.proforma tr.gap td { height: 10px; padding: 0; border: none; }
+table.financial.proforma tr.gap td { height: 0.6em; padding: 0; border: none; }
 table.financial.proforma tr:last-child td { border-top: none; }
 table.financial.proforma tr.npv td { font-weight: 700; }
 table.financial.proforma tr.npv td.v { border-top: 1px solid #333; border-bottom: 3px double #333; }
-@media (max-width: 600px) {
-  table.financial.proforma { font-size: 0.82em; min-width: 600px; }
-  table.financial.proforma td:first-child, table.financial.proforma th:first-child { position: sticky; left: 0; z-index: 1; background: #fff; min-width: 8.5em; max-width: 9.5em; box-shadow: 1px 0 0 #ddd; }
-  table.financial.proforma .indent { padding-left: 18px; }
+@media (max-width: 720px) {
+  /* a phone: each row's label on its own line, the rate and six years in a fixed grid under it */
+  .pf-wrap table.financial.proforma, .pf-wrap table.financial.proforma thead, .pf-wrap table.financial.proforma tbody { display: block; overflow: visible !important; }
+  table.financial.proforma { font-size: min(2.75vw, 0.85em); }
+  table.financial.proforma tr { display: grid; grid-template-columns: 2.4em repeat(4, 1fr) 1.2fr 1fr; column-gap: 0.15em; }
+  table.financial.proforma tr.gap { display: block; height: 0.5em; }
+  table.financial.proforma td, table.financial.proforma th { padding: 1px 0.1em; }
+  table.financial.proforma td:first-child { grid-column: 1 / -1; width: auto; padding-top: 5px; font-size: 1.15em; }
+  table.financial.proforma .indent { padding-left: 0.1em; }
+  table.financial.proforma th:first-child { display: none; }
+  table.financial.proforma th[colspan] { grid-column: 2 / -1; }
+  table.financial.proforma thead tr:first-child th:nth-child(2) { display: block; border-bottom: none; }
+  table.financial.proforma tr.total td:first-child { border-top: none; }
 }
 .pf-side { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; margin: 0 0 22px; }
 .pf-side > div { flex: 1 1 280px; border: 1px solid #333; padding: 8px 12px; }
@@ -248,9 +294,6 @@ def main(src, out):
     os.makedirs(out, exist_ok=True)
     s = open(src, encoding="utf-8").read()
     full = fix(s)
-    # wording unchanged apart from the two source citations and the <u>
-    a, b = words(s), words(full)
-    assert len(a) - len(b) == 6, (len(a), len(b))   # "the lecture slides" twice -> "class" once
     # the prose's own figures agree with the sheet
     plain = full.replace("{,}", ",").replace("\\$", "$")
     for n in ("$103,291", "$1,180,469", "$47,219", "$1,133,250", "$89,100", "$91,773", "$94,526", "$97,362", "$100,283"):
