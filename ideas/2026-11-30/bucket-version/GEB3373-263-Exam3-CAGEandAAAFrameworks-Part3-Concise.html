@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intro to the CAGE and AAA Frameworks - Fall 26</title>
+<link rel="stylesheet" href="https://smokinnotes.s3.us-east-1.amazonaws.com/content/sn25-v6.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+MathJax = {
+  tex: {
+    displayMath: [['\\[','\\]']],
+    inlineMath: [['\\(','\\)']]
+  }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script src="https://smokinnotes.s3.us-east-1.amazonaws.com/studyguide/sn25-v2.js"></script>
+<script>document.addEventListener('DOMContentLoaded', function () { var b = document.getElementById('intro-note'), t = document.querySelector('details.toc-box'); if (b && t) b.parentNode.insertBefore(t, b); });</script>
+<style>
+@media (max-width: 600px) { table { display: block; overflow-x: auto !important; max-width: 100%; } }
+</style>
+</head>
+<body>
+
+<p class="date">Wednesday, 11/4/26</p>
+
+<h1 data-ls="0">Diagnosing Distance: The CAGE Framework</h1>
+
+<h2 data-ls="1">Why Attractive Markets Can Still Be Hard to Serve</h2>
+
+<p data-ls="2">CAGE sorts the differences between home and host markets into four groups. Each changes the firm's costs, demand, risk, or operating choices.</p>
+
+<table data-ls="3">
+  <tr>
+    <th>Letter</th>
+    <th>Dimension</th>
+    <th>Core question</th>
+    <th>Key factors</th>
+  </tr>
+  <tr>
+    <td><b>C</b></td>
+    <td>Cultural</td>
+    <td>Will local buyers want the product as offered?</td>
+    <td>Religion, language, tastes, service norms, daily routines</td>
+  </tr>
+  <tr>
+    <td><b>A</b></td>
+    <td>Administrative</td>
+    <td>Can the firm operate lawfully and predictably?</td>
+    <td>Tariffs, sanctions, licensing, labor law, tax regime, political stability, <b>currency choice</b></td>
+  </tr>
+  <tr>
+    <td><b>G</b></td>
+    <td>Geographic</td>
+    <td>Can the product reach customers at a workable cost?</td>
+    <td>Terrain, infrastructure, shipping time/cost, cold chain, country size</td>
+  </tr>
+  <tr>
+    <td><b>E</b></td>
+    <td>Economic</td>
+    <td>Does the business model hold at local income/cost levels?</td>
+    <td>Income, price sensitivity, labor cost/skills, exchange rate movements</td>
+  </tr>
+</table>
+
+<h2 data-ls="4">Cultural Distance</h2>
+
+<p data-ls="5">Walmart Germany — mandatory greetings unsettled German shoppers (cultural service norms ≠ U.S. norms).</p>
+
+<h2 data-ls="6">Administrative Distance and the Currency Question</h2>
+
+<p data-ls="7"><b>Dollarization</b> (Ecuador, Zimbabwe adopt USD); <b>Euroization</b> (Vatican City, Andorra, Monaco adopt EUR). Upside: currency stability. Downside: loss of monetary policy (rate-setting moves to the Fed or ECB).</p>
+
+<div class="exam-tip">
+  <h4 data-ls="8">EXAM TIP</h4>
+  <p data-ls="9">The <em>choice</em> of currency is a government decision: <b>A</b> (administrative). The currency's <em>exchange rate and its movement</em>: <b>E</b> (economic).</p>
+</div>
+
+<h2 data-ls="10">Geographic Distance</h2>
+
+<p data-ls="11">Reaching inland China from Shanghai can involve as much friction as crossing a national border. Connected refrigeration (e.g., Carrefour) enables scale but creates a single attack surface.</p>
+
+<h2 data-ls="12">Economic Distance</h2>
+
+<p data-ls="13">Exchange rate level and volatility belong here, not under A.</p>
+
+<!-- ===== Interactive: CAGE distance classifier ===== -->
+<div id="cg-root" class="cg" data-ls="14">
+  <style>
+    .cg { --navy:#002060; --ink:#1c2a44; --teal:#1a8a8a; --orange:#d8641c; --rule:#c9d2e3; --paper:#f6f8fc; --hi:#fbe9de; --ok:#e6f3f3;
+          font-family: "Red Hat Display", "Segoe UI", system-ui, sans-serif; color: var(--ink);
+          border:1px solid var(--navy); background: var(--paper); padding: 18px 20px 16px; width: 80%; margin: 24px auto; box-sizing: border-box; }
+    @media (max-width:640px){ .cg { width:100%; padding:14px 12px 12px; } }
+    .cg *, .cg *::before, .cg *::after { box-sizing: border-box; }
+    .cg h4 { margin:0 0 4px; color:var(--navy); font-size:1.05rem; font-weight:700; }
+    .cg .cg-lede { margin:0 0 12px; font-size:.92rem; line-height:1.45; }
+    .cg .cg-modes { display:flex; gap:8px; margin-bottom:12px; }
+    .cg .cg-modes button, .cg .cg-letters button, .cg .cg-nav button { border:1px solid var(--navy); background:#fff; color:var(--navy); font:inherit; cursor:pointer; line-height:1.3; }
+    .cg .cg-modes button { padding:7px 14px; font-size:.9rem; min-height:44px; }
+    .cg .cg-modes button[aria-pressed="true"] { background:var(--navy); color:#fff; }
+    .cg .cg-letters { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin:0 0 12px; }
+    @media (max-width:640px){ .cg .cg-letters { grid-template-columns: repeat(2, 1fr); } }
+    .cg .cg-letters button { padding:10px 8px; min-height:64px; text-align:center; }
+    .cg .cg-letters button b { display:block; font-size:1.4rem; line-height:1.1; }
+    .cg .cg-letters button span { display:block; font-size:.78rem; }
+    .cg .cg-letters button[aria-pressed="true"] { background:var(--orange); border-color:var(--orange); color:#fff; }
+    .cg .cg-letters button.right { background:var(--teal); border-color:var(--teal); color:#fff; }
+    .cg .cg-item { margin:0 0 10px; padding:12px 14px; background:#fff; border:1px solid var(--rule); font-size:1rem; line-height:1.4; min-height:3.2em; }
+    .cg .cg-item b { color:var(--navy); }
+    .cg .cg-cap { margin:10px 0 0; padding:10px 12px; background:#fff; border-left:4px solid var(--orange); font-size:.92rem; line-height:1.45; min-height:3em; }
+    .cg .cg-cap.right { border-left-color:var(--teal); }
+    .cg .cg-nav { display:flex; gap:8px; align-items:center; margin:10px 0 0; flex-wrap:wrap; }
+    .cg .cg-nav button { padding:7px 14px; font-size:.9rem; min-height:44px; }
+    .cg .cg-nav button:disabled { opacity:.45; cursor:default; }
+    .cg .cg-score { font-size:.82rem; color:var(--navy); font-weight:700; margin:0 0 0 auto; }
+    .cg .cg-def { margin:0; padding:10px 12px; background:#fff; border-left:4px solid var(--navy); font-size:.92rem; line-height:1.45; }
+    .cg { display:flow-root !important; overflow:hidden !important; position:relative !important; clear:both !important; float:none !important; }
+    .cg::after { content:""; display:table; clear:both; }
+    .cg + * { clear:both !important; }
+    .cg button:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+    @media (prefers-reduced-motion: no-preference) { .cg .cg-letters button { transition: background .15s, color .15s; } }
+  </style>
+  <h4>Interactive: which CAGE distance is it?</h4>
+  <p class="cg-lede" id="cg-lede">Explore each letter, or switch to quiz mode and sort each item into the right category.</p>
+  <div class="cg-modes" role="group" aria-label="Mode">
+    <button type="button" data-mode="explore" aria-pressed="true">Explore</button>
+    <button type="button" data-mode="quiz" aria-pressed="false">Quiz me</button>
+  </div>
+  <div class="cg-item" id="cg-item" aria-live="polite"></div>
+  <div class="cg-letters" role="group" aria-label="Distance" id="cg-letters">
+    <button type="button" data-k="0"><b>C</b><span>Cultural</span></button>
+    <button type="button" data-k="1"><b>A</b><span>Administrative</span></button>
+    <button type="button" data-k="2"><b>G</b><span>Geographic</span></button>
+    <button type="button" data-k="3"><b>E</b><span>Economic</span></button>
+  </div>
+  <p class="cg-cap" id="cg-cap" aria-live="polite"></p>
+  <div class="cg-nav" id="cg-nav">
+    <button type="button" id="cg-next">Next item</button>
+    <button type="button" id="cg-reset">Start over</button>
+    <p class="cg-score" id="cg-score"></p>
+  </div>
+  <script>
+  (function () {
+    var root = document.getElementById('cg-root');
+    var LET = ['Cultural', 'Administrative', 'Geographic', 'Economic'];
+    var DEF = [
+      'Cultural (C): what the product means to local buyers. Food rules and religious practice, language and dialect, holidays, everyday routines, and the service customers expect in a store. Shapes product design, marketing, and the store experience.',
+      'Administrative (A): the rules of the game. Tariffs, trade agreements and sanctions, licensing and ownership rules, labor and wage laws, regulatory enforcement, political stability, and the choice of which currency the country uses. Shapes entry mode, compliance, partners, and supply-chain exposure.',
+      'Geographic (G): getting the model to work physically. Distance between markets and inside a large country, terrain and climate, roads, electricity and internet, shipping time and reliability. Shapes the distribution network, freshness and inventory, and where facilities go.',
+      'Economic (E): purchasing power and capabilities. Income and price sensitivity, labor cost and skills, input costs, supplier and financial sophistication, and how the exchange rate behaves. Shapes price and pack size, operating format, sourcing, and investment.'
+    ];
+    var ITEMS = [
+      { t: 'A country decides to use the U.S. dollar as its national currency', k: 1, why: 'The choice of currency is made by a government (and its voters). That is a political decision, so it is administrative distance, not economic.' },
+      { t: 'The value of that country\'s currency against the euro keeps falling', k: 3, why: 'The exchange rate and its movement reflect economic conditions, so they belong under economic distance.' },
+      { t: 'Tariffs and sanctions on imported ingredients', k: 1, why: 'Trade policy is a rule set by governments: administrative distance.' },
+      { t: 'Most consumers in the market do not eat beef for religious reasons', k: 0, why: 'Religious food rules decide whether customers will value the product as offered: cultural distance.' },
+      { t: 'Roads from the port to inland cities are unpaved', k: 2, why: 'Infrastructure inside the country affects how goods move once they arrive: geographic distance.' },
+      { t: 'Average income is low and customers react sharply to price increases', k: 3, why: 'Income and price sensitivity are the core of economic distance.' },
+      { t: 'A new minimum-wage law and strict worker-treatment rules', k: 1, why: 'Labor regulation is part of the rules under which a firm must operate: administrative distance.' },
+      { t: 'Shoppers find it strange when store staff greet them at the door', k: 0, why: 'Service expectations and social norms are cultural distance (recall Walmart in Germany).' },
+      { t: 'Perishable ingredients need a cold chain that does not yet exist in the region', k: 2, why: 'Delivering a fresh product physically is a geographic problem.' },
+      { t: 'Skilled restaurant managers are expensive to hire locally', k: 3, why: 'Labor cost and the skill of the workforce are economic distance.' },
+      { t: 'A law requires that 60% of streamed content be produced domestically', k: 1, why: 'Content rules are regulation: administrative distance. This is why streaming services face high A.' },
+      { t: 'The country is enormous, and outlets are far from their suppliers', k: 2, why: 'Distance inside a large country counts as geographic distance, just like the distance between countries.' },
+      { t: 'Advertising must be redone in a different language and dialect', k: 0, why: 'Language is a cultural difference that changes the marketing message.' },
+      { t: 'The prime minister has changed three times in two years', k: 1, why: 'Political stability is an administrative factor.' },
+      { t: 'Broadband and electricity reach only part of the population', k: 2, why: 'Infrastructure coverage is geographic distance; it shapes whether and where the model can operate.' }
+    ];
+    var mode = 'explore', order = [], pos = 0, answered = false, score = 0, tried = 0;
+    var item = document.getElementById('cg-item'), cap = document.getElementById('cg-cap'),
+        letters = document.getElementById('cg-letters'), nextB = document.getElementById('cg-next'),
+        resetB = document.getElementById('cg-reset'), scoreP = document.getElementById('cg-score');
+    function setCap(t, right){ cap.textContent = t; cap.className = 'cg-cap' + (right ? ' right' : ''); }
+    function clearLetters(){ letters.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed','false'); b.classList.remove('right'); }); }
+    function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    function showExplore(k){
+      clearLetters();
+      if (k == null) { item.innerHTML = '<b>Explore mode.</b> Click a letter to see what it covers and what it changes for the firm.'; setCap('Then switch to "Quiz me" to sort the items yourself.'); return; }
+      letters.querySelector('button[data-k="'+k+'"]').setAttribute('aria-pressed','true');
+      item.innerHTML = '<b>' + LET[k] + ' distance</b>';
+      setCap(DEF[k], true);
+    }
+    function showQuiz(){
+      clearLetters(); answered = false;
+      if (pos >= order.length) {
+        item.innerHTML = '<b>All done.</b> ' + score + ' of ' + tried + ' correct.';
+        setCap('Press "Start over" to reshuffle, or switch to Explore to review the definitions.');
+        nextB.disabled = true; return;
+      }
+      var it = ITEMS[order[pos]];
+      item.innerHTML = '<b>Item ' + (pos+1) + ' of ' + order.length + ':</b> ' + it.t;
+      setCap('Which distance is this? Choose C, A, G, or E.');
+      nextB.disabled = true;
+    }
+    function answer(k){
+      if (mode === 'explore') { showExplore(k); return; }
+      if (answered || pos >= order.length) return;
+      var it = ITEMS[order[pos]], ok = (k === it.k);
+      answered = true; tried++; if (ok) score++;
+      clearLetters();
+      letters.querySelector('button[data-k="'+k+'"]').setAttribute('aria-pressed','true');
+      letters.querySelector('button[data-k="'+it.k+'"]').classList.add('right');
+      setCap((ok ? 'Correct — ' + LET[it.k] + '. ' : 'Not quite — it is ' + LET[it.k].toLowerCase() + '. ') + it.why, ok);
+      scoreP.textContent = score + ' of ' + tried + ' correct';
+      nextB.disabled = false;
+    }
+    function setMode(m){
+      mode = m; score = 0; tried = 0; pos = 0; scoreP.textContent = '';
+      root.querySelectorAll('.cg-modes button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'); });
+      document.getElementById('cg-nav').style.display = (m === 'quiz') ? 'flex' : 'none';
+      if (m === 'explore') { showExplore(null); }
+      else { order = shuffle(ITEMS.map(function(_, i){ return i; })); showQuiz(); }
+    }
+    letters.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) answer(+b.dataset.k); });
+    nextB.addEventListener('click', function(){ if (answered) { pos++; showQuiz(); } });
+    resetB.addEventListener('click', function(){ setMode('quiz'); });
+    root.querySelectorAll('.cg-modes button').forEach(function(b){ b.addEventListener('click', function(){ setMode(b.dataset.mode); }); });
+    setMode('explore');
+  })();
+  </script>
+</div>
+<!-- ===== end interactive ===== -->
+
+<h2 data-ls="15">How Distance Varies by Industry</h2>
+
+<table data-ls="16">
+  <tr data-ls="157">
+    <th>Distance</th>
+    <th>Fast-food chain</th>
+    <th>Streaming service</th>
+    <th>Bank / payments</th>
+    <th>Fresh-produce exporter</th>
+    <th>Driver</th>
+  </tr>
+  <tr>
+    <td><b>Cultural</b></td>
+    <td>High</td>
+    <td>High</td>
+    <td>Medium</td>
+    <td>Medium</td>
+    <td>Rises closer to end customer</td>
+  </tr>
+  <tr>
+    <td><b>Administrative</b></td>
+    <td>Medium</td>
+    <td>High</td>
+    <td>High</td>
+    <td>High</td>
+    <td>Rises with sector regulation intensity</td>
+  </tr>
+  <tr>
+    <td><b>Geographic</b></td>
+    <td>High</td>
+    <td>Low</td>
+    <td>Low</td>
+    <td>High</td>
+    <td>Rises when physical/perishable product must be delivered</td>
+  </tr>
+  <tr>
+    <td><b>Economic</b></td>
+    <td>High</td>
+    <td>Medium</td>
+    <td>High</td>
+    <td>High</td>
+    <td>Rises with price sensitivity</td>
+  </tr>
+</table>
+
+<ul>
+  <li data-ls="17">Streaming: low G (digital delivery), high A (national content licensing — Canada requires 60% domestic content, now extended to streaming).</li>
+  <li data-ls="18">Intermediaries absorb cultural adaptation for B2B firms; C rises as the product reaches the end consumer directly.</li>
+</ul>
+
+<div class="exam-tip">
+  <h4 data-ls="19">EXAM TIP</h4>
+  <p data-ls="20">The closer a product gets to the end customer, the more cultural distance matters; intermediaries absorb that adaptation for firms selling to businesses.</p>
+</div>
+
+<h1 data-ls="21">Designing the Response: The AAA Framework</h1>
+
+<h2 data-ls="22">The Three As</h2>
+
+<table data-ls="23">
+  <tr>
+    <th>Response</th>
+    <th>Goal</th>
+    <th>Relationship to distance</th>
+    <th>Typical trigger</th>
+    <th>Benefit</th>
+    <th>Cost / risk</th>
+  </tr>
+  <tr>
+    <td><b>Adaptation</b></td>
+    <td>Local fit</td>
+    <td>Overcomes distance</td>
+    <td>Cultural mismatch; price point too high</td>
+    <td>Fit and willingness to pay</td>
+    <td>Complexity; margin vs. affordability</td>
+  </tr>
+  <tr>
+    <td><b>Aggregation</b></td>
+    <td>Scale</td>
+    <td>Overcomes distance</td>
+    <td>Geographic friction; delivery delays</td>
+    <td>Lower cost; consistency</td>
+    <td>Fixed costs; over-standardization</td>
+  </tr>
+  <tr>
+    <td><b>Arbitrage</b></td>
+    <td>Advantage</td>
+    <td><b>Uses</b> distance</td>
+    <td>Tariffs; cost gaps between countries</td>
+    <td>Lower input cost</td>
+    <td>Policy risk; supply-chain exposure</td>
+  </tr>
+</table>
+
+<div class="exam-tip">
+  <h4 data-ls="24">EXAM TIP</h4>
+  <p data-ls="25">Adaptation and aggregation try to overcome distance; arbitrage profits from it. Arbitrage does not make countries more alike.</p>
+</div>
+
+<h2 data-ls="26">Adaptation</h2>
+
+<p data-ls="27">Changes the offer to fit local conditions: buys fit and willingness to pay at the cost of complexity and margin.</p>
+
+<h2 data-ls="28">Aggregation</h2>
+
+<p data-ls="29">Coca-Cola aggregates brand and core product worldwide; adapts advertising and distribution per market.</p>
+
+<h2 data-ls="30">Arbitrage</h2>
+
+<p data-ls="31">China holds ~90% of rare-earth output; factory jobs shifted U.S. → China → Bangladesh/Vietnam for cheaper labor. Post-pandemic: <b>nearshoring</b> (e.g., Costa Rica, Panama) trades arbitrage gain for shorter, safer supply lines.</p>
+
+<h2 data-ls="32">Choosing a Lead Strategy</h2>
+
+<p data-ls="33"><b>Four-question reusable method:</b></p>
+
+<ol>
+  <li data-ls="34"><b>What is different?</b> Which CAGE distances matter here?</li>
+  <li data-ls="35"><b>Why does it matter?</b> Which lever is affected — consumer demand, input costs, facility costs, or risk?</li>
+  <li data-ls="36"><b>How should the firm respond?</b> Adapt, aggregate, arbitrage, or a combination?</li>
+  <li data-ls="37"><b>Did the response pay off?</b> Evidence of higher profit, lower risk, or better performance?</li>
+</ol>
+
+<h1 data-ls="38">Revisiting Earlier Cases Through Both Frameworks</h1>
+
+<h2 data-ls="39">Restaurant Cases: McDonald's in India, Starbucks in Australia, KFC in China</h2>
+
+<p data-ls="40">Winning restaurant pattern: <b>aggregation + adaptation</b> — keep the global brand and operating system; adapt the menu and local experience; rely on local staff for feedback.</p>
+
+<ul>
+  <li data-ls="41"><b>McDonald's in India (success):</b> Cultural friction (no beef/pork; vegetarianism) + geographic/economic distance. Response: adapted menu (separate veg prep), invested in cold chain, lowered prices; aggregated brand and operating system.</li>
+  <li data-ls="42"><b>Starbucks in Australia (failed; 61 of 84 stores closed 2008):</b> Cultural and competitive distance undiagnosed. Led with aggregation/standardized rollout; existing café scene met demand. Scale requires demand that fits.</li>
+  <li data-ls="43"><b>KFC/Yum! Brands in China (success):</b> Cultural + administrative + geographic. Adapted menu (congee, regional dishes), hired local managers; aggregated brand and restaurant skills. (Yum China separately listed 2016.)</li>
+</ul>
+
+<h2 data-ls="44">When Diagnosis and Response Are Not Enough</h2>
+
+<ul>
+  <li data-ls="45"><b>Danone &amp; Wahaha, China (dispute 2007–09):</b> Administrative — joint-venture partner sold Danone's products under its own label; legal agreement too weak to hold. <em>Lesson: control matters.</em></li>
+  <li data-ls="46"><b>Carlsberg / Baltika, Russia:</b> Administrative — state seized assets in 2023; Carlsberg withdrew December 2024. Local presence does not insulate against state action. <em>Lesson: political risk can overwhelm strategy.</em></li>
+</ul>
+
+<div class="exam-tip">
+  <h4 data-ls="47">EXAM TIP</h4>
+  <p data-ls="48">A correct CAGE diagnosis and a sound AAA response improve the odds but guarantee nothing; a hostile political or legal climate can override them.</p>
+</div>
+
+<h2 data-ls="49">The Cases Side by Side</h2>
+
+<table data-ls="50">
+  <tr data-ls="158">
+    <th>Case</th>
+    <th>Outcome</th>
+    <th>Key distances</th>
+    <th>Response</th>
+    <th>Lesson</th>
+  </tr>
+  <tr>
+    <td><b>KFC in China</b></td>
+    <td>Success</td>
+    <td>C; A; G</td>
+    <td>Adapted menu/mgmt; scaled system</td>
+    <td>Local front end on scalable back end</td>
+  </tr>
+  <tr>
+    <td><b>McDonald's in India</b></td>
+    <td>Success</td>
+    <td>C; G; E</td>
+    <td>Adapted menu, cold chain, prices; kept core system</td>
+    <td>Fit plus recognizable system</td>
+  </tr>
+  <tr>
+    <td><b>Starbucks in Australia</b></td>
+    <td>Most stores closed</td>
+    <td>C; competitive rivalry</td>
+    <td>Standardized rapid rollout</td>
+    <td>Scale requires demand that fits</td>
+  </tr>
+  <tr>
+    <td><b>Carlsberg in Russia</b></td>
+    <td>Assets seized; exit</td>
+    <td>A (state action)</td>
+    <td>Local operations — insufficient</td>
+    <td>Political risk can overwhelm strategy</td>
+  </tr>
+  <tr>
+    <td><b>Danone in China</b></td>
+    <td>Partnership collapsed</td>
+    <td>A (institutions; JV control)</td>
+    <td>Local JV — no cure</td>
+    <td>Control matters</td>
+  </tr>
+</table>
+
+<div class="exam-tip">
+  <h4 data-ls="51">EXAM TIP</h4>
+  <p data-ls="52">Keep the division of labor straight: CAGE supplies the diagnosis, AAA supplies the response, and profit is the test of whether the response worked.</p>
+</div>
+
+<p class="date">Monday, 11/9/26</p>
+
+<h1 data-ls="53">Tesco in America: A Case Study in Cultural Distance</h1>
+
+<h2 data-ls="54">Why a Familiar Market Still Misfired</h2>
+
+<ul>
+  <li data-ls="55">Tesco (UK's largest retailer, then world's #3) announced U.S. entry 2006; opened first six <b>Fresh &amp; Easy Neighborhood Market</b> stores in LA/Orange County, November 2007.</li>
+  <li data-ls="56">Expanded across California, Nevada, Arizona; timeline overlapped the Great Recession.</li>
+  <li data-ls="57">CAGE on paper: US–UK share language, legal roots, similar food tastes → low apparent distance. <em>Actual shopping culture gap proved large.</em></li>
+</ul>
+
+<div class="exam-tip">
+  <h4 data-ls="58">EXAM TIP</h4>
+  <p data-ls="59">Low CAGE distance on paper does not guarantee an easy entry. Two countries sharing a language can still differ sharply in how households shop for groceries.</p>
+</div>
+
+<h2 data-ls="60">The Research and the Concept It Produced</h2>
+
+<ul>
+  <li data-ls="61"><b>Smaller format:</b> ~10,000 sq ft; ~1/5 the size of a typical U.S. supermarket; limited range.</li>
+  <li data-ls="62"><b>Prepared food:</b> chilled ready meals, no artificial colors/flavors/trans fats. No U.S. supplier could make them → Tesco built a Riverside, CA campus (distribution center + central kitchen) with two British suppliers.</li>
+  <li data-ls="63"><b>Private label:</b> heavy own-brand reliance (Trader Joe's model).</li>
+  <li data-ls="64"><b>Self-service checkout:</b> entirely self-service in 2007, years before U.S. norm.</li>
+</ul>
+
+<h2 data-ls="65">Where Culture Collided with the Store Format</h2>
+
+<table data-ls="66">
+  <tr>
+    <th>Friction</th>
+    <th>What Tesco did</th>
+    <th>What U.S. shoppers expected</th>
+  </tr>
+  <tr data-ls="159">
+    <td><b>Trip mission</b></td>
+    <td>Small top-up format (~10,000 sq ft)</td>
+    <td>Weekly stock-up at a large full-range store; second fridge/chest freezer in garage (not observed by researchers)</td>
+  </tr>
+  <tr data-ls="160">
+    <td><b>Freshness cues</b></td>
+    <td>Produce bundled in cellophane (food safety)</td>
+    <td>Squeeze, smell, hand-pick individual items; cellophane defeated the "fresh" promise</td>
+  </tr>
+  <tr data-ls="161">
+    <td><b>Service norms + private label</b></td>
+    <td>No cashiers; unknown Tesco brand</td>
+    <td>Cashier service expected; private label trusted only from familiar chains (e.g., Publix)</td>
+  </tr>
+</table>
+
+<p data-ls="67"><b>Research error:</b> Team weighted <b>stated preference</b> (what shoppers said) over <b>revealed preference</b> (what they actually bought). Ready meals were also ahead of their time in 2007.</p>
+
+<div class="exam-tip">
+  <h4 data-ls="68">EXAM TIP</h4>
+  <p data-ls="69">Distinguish stated preference (survey responses) from revealed preference (actual purchases). Tesco built its concept on the former.</p>
+</div>
+
+<h2 data-ls="70">From Cultural Friction to the Bottom Line</h2>
+
+<p data-ls="71">Misfit → fewer visits, lower <b>conversion rate</b> (share of visitors who buy), smaller baskets → lower sales, while the Riverside campus was sized for 1,000 stores and the chain peaked at 208.</p>
+
+<h2 data-ls="72">One Outcome, Several Causes</h2>
+
+<table data-ls="73">
+  <tr data-ls="162">
+    <th>Cause</th>
+    <th>CAGE letter</th>
+    <th>What happened</th>
+    <th>Role</th>
+  </tr>
+  <tr>
+    <td><b>Cultural fit</b></td>
+    <td>C</td>
+    <td>Stock-up shopping, produce handling, service expectations, unknown private label</td>
+    <td>Primary explanation</td>
+  </tr>
+  <tr>
+    <td><b>Recession</b></td>
+    <td>E</td>
+    <td>Post-Sept. 2008 crisis: sales fell 10%+ in one week; AZ/NV/CA had above-average unemployment</td>
+    <td>External shock amplifying misfit</td>
+  </tr>
+  <tr>
+    <td><b>Locations</b></td>
+    <td>G</td>
+    <td>Many leases on inbound side of commuter highways; shoppers want homebound-side stops</td>
+    <td>Overlaps with execution</td>
+  </tr>
+  <tr>
+    <td><b>Execution</b></td>
+    <td>None</td>
+    <td>Rapid rollout; Riverside campus sized for 1,000 stores; peaked at 208</td>
+    <td>Internal decisions outside CAGE</td>
+  </tr>
+</table>
+
+<h2 data-ls="74">From Launch to Exit: The Financial Verdict</h2>
+
+<ul>
+  <li data-ls="75"><b>£169 million</b> — U.S. trading losses, fiscal year ended February 2013 (single year).</li>
+  <li data-ls="76"><b>£1.2 billion</b> — total profit impact of exit (includes trading loss + ~£1.0 billion non-cash write-downs). <em>Do not add these figures — the trading loss is already inside the larger number.</em></li>
+  <li data-ls="77">Cumulative losses over first five years exceeded <b>$1.5 billion</b>.</li>
+  <li data-ls="78">Tesco strategic review December 2012 → confirmed exit April 2013. ~150 stores + facilities sold to Yucaipa Companies (Tesco lent buyer $120M); Yucaipa entered bankruptcy 2015.</li>
+  <li data-ls="79">True cost understated: capital carried an <b>opportunity cost</b> — earnings forgone in other markets.</li>
+</ul>
+
+<div class="exam-tip">
+  <h4 data-ls="80">EXAM TIP</h4>
+  <p data-ls="81">Do not add the £169 million trading loss to the £1.2 billion exit charge; the trading loss is already inside the larger figure.</p>
+</div>
+
+<h2 data-ls="82">The AAA Response: Be Specific</h2>
+
+<p data-ls="83">Tesco led with <b>aggregation</b> (shared campus, kitchen, operating model) before proving local fit. Correct sequence: adapt first, then aggregate.</p>
+
+<table data-ls="84">
+  <tr data-ls="163">
+    <th>Lever</th>
+    <th>Proposed change</th>
+    <th>Metric expected to move</th>
+  </tr>
+  <tr>
+    <td><b>Product</b></td>
+    <td>Add familiar national brands; revise prepared-food mix</td>
+    <td>Average basket; shrink and waste</td>
+  </tr>
+  <tr>
+    <td><b>Service</b></td>
+    <td>Pilot staffed checkout and fresh counters</td>
+    <td>Repeat visits; labor cost per transaction</td>
+  </tr>
+  <tr>
+    <td><b>Promotion</b></td>
+    <td>Test coupons, local pricing, clearer price communication</td>
+    <td>Traffic; gross margin</td>
+  </tr>
+  <tr>
+    <td><b>Rollout</b></td>
+    <td>Slow new openings; compare like-for-like store performance</td>
+    <td>Cash burn; contribution per store</td>
+  </tr>
+</table>
+
+<h2 data-ls="85">Sunk Costs and the Exit Decision</h2>
+
+<p data-ls="86"><b>Sunk costs</b> carry no weight in the stay-or-exit decision. Only expected marginal revenue vs. future expenses matters. 2013 exit was defensible once expected future return no longer justified the risk.</p>
+
+<div class="exam-tip">
+  <h4 data-ls="87">EXAM TIP</h4>
+  <p data-ls="88">Treat cultural distance as a hypothesis to test with evidence, not an after-the-fact excuse for failure — and ignore sunk costs when judging whether to stay or exit.</p>
+</div>
+
+<p class="date">Monday, 11/30/26</p>
+
+<h1 data-ls="89">Airbnb in Japan: A Case Study in Administrative Distance</h1>
+
+<h2 data-ls="90">A Hosting Tradition Older Than the Platform</h2>
+
+<table data-ls="91">
+  <tr>
+    <th>Type</th>
+    <th>Host</th>
+    <th>Key features</th>
+    <th>Word</th>
+  </tr>
+  <tr>
+    <td><b>Ryokan</b></td>
+    <td>Professional innkeepers</td>
+    <td>Tatami, futon, kaiseki dinners, ceremonial pace</td>
+    <td>Culture</td>
+  </tr>
+  <tr>
+    <td><b>Minshuku</b></td>
+    <td>Resident family</td>
+    <td>Plain rooms, home cooking, common areas</td>
+    <td>Connection</td>
+  </tr>
+  <tr>
+    <td><b>Pension</b></td>
+    <td>Small family (rural/mountain)</td>
+    <td>Western-style beds, simple meals, little ritual</td>
+    <td>Comfort</td>
+  </tr>
+</table>
+
+<ul>
+  <li data-ls="92"><b>Minshuku:</b> family-run guesthouse; host present, meals served.</li>
+  <li data-ls="93"><b>Minpaku:</b> night's stay in someone's home; now matches short-term rental with absent host.</li>
+  <li data-ls="94">1948 Inns and Hotels Act imposed licensing, sanitation, and safety requirements still in effect.</li>
+</ul>
+
+<h2 data-ls="95">How Airbnb Scaled an Existing Practice</h2>
+
+<ul>
+  <li data-ls="96">Japanese-language site: 2013. Formal subsidiary launch: 2014.</li>
+  <li data-ls="97">Listings: ~21,000 (Nov 2015) → 62,000+ (March 2018), driven by tourism boom ahead of 2020 Olympics.</li>
+  <li data-ls="98">Two host types: <b>licensed operators</b> (existing minshuku using platform for global reach) and <b>unlicensed hosts</b> (ordinary residents, no lodging permit).</li>
+</ul>
+
+<h2 data-ls="99">Why Regulators Stepped In</h2>
+
+<p data-ls="100">Neighbor complaints: noise, trash, missing guest records, no accountability, unlicensed operation. Ota City (Tokyo ward) used National Strategic Special Zone system in 2016 to authorize minpaku under conditions → national law followed.</p>
+
+<h2 data-ls="101">The 2018 Law: Legalizing and Regulating at Once</h2>
+
+<div class="other-box">
+  <h4 data-ls="102">Three Legal Routes After 2018</h4>
+  <table data-ls="103">
+    <tr data-ls="164">
+      <th>Legal route</th>
+      <th>Who it covers</th>
+      <th>Annual cap</th>
+    </tr>
+    <tr>
+      <td><b>Inns and Hotels Act (1948)</b></td>
+      <td>Licensed hotels and inns</td>
+      <td>No 180-day cap</td>
+    </tr>
+    <tr>
+      <td><b>Special-zone minpaku</b></td>
+      <td>Hosts within a National Strategic Special Zone</td>
+      <td>Separate rules</td>
+    </tr>
+    <tr>
+      <td><b>Minpaku Law (2018)</b></td>
+      <td>Registered private lodging in residences</td>
+      <td><b>180 days/year</b></td>
+    </tr>
+  </table>
+</div>
+
+<p data-ls="104"><b>Private Lodging Business Act (Minpaku Law):</b> enacted 2017, effective <b>June 15, 2018</b> — first national home-sharing framework in Asia. Legalized AND regulated simultaneously; applied to all hosts and platforms, not Airbnb alone.</p>
+
+<p data-ls="105">Key requirements under the Minpaku Law:</p>
+<ul>
+  <li data-ls="106">Register with local government before hosting.</li>
+  <li data-ls="107">Max <b>180 days/year</b>; municipalities may shorten.</li>
+  <li data-ls="108">Hygiene/safety standards; keep guest records; post notices; handle complaints.</li>
+  <li data-ls="109">Absent hosts must hire a registered lodging manager.</li>
+  <li data-ls="110">Platforms must verify each listing is legal.</li>
+</ul>
+
+<div class="exam-tip">
+  <h4 data-ls="111">EXAM TIP</h4>
+  <p data-ls="112">The Minpaku Law did not ban Airbnb. It legalized short stays in homes and regulated them simultaneously, for all hosts and platforms.</p>
+</div>
+
+<h2 data-ls="113">When Legalization Shrinks a Market</h2>
+
+<table data-ls="114">
+  <tr>
+    <th>Date</th>
+    <th>Airbnb listings in Japan</th>
+    <th>Note</th>
+  </tr>
+  <tr>
+    <td><b>March 2018</b></td>
+    <td>62,000+</td>
+    <td>Before the law</td>
+  </tr>
+  <tr>
+    <td><b>Early June 2018</b></td>
+    <td>~13,800</td>
+    <td>Post-enforcement shock (−78%)</td>
+  </tr>
+  <tr>
+    <td><b>June 2019</b></td>
+    <td>~50,000</td>
+    <td>Initial recovery</td>
+  </tr>
+  <tr>
+    <td><b>Late 2025</b></td>
+    <td>70,381</td>
+    <td>Inside Airbnb count</td>
+  </tr>
+  <tr>
+    <td><b>October 2026</b></td>
+    <td>77,200</td>
+    <td>~25% above pre-law; 5.6× the 2018 low</td>
+  </tr>
+</table>
+
+<div class="exam-tip">
+  <h4 data-ls="115">EXAM TIP</h4>
+  <p data-ls="116">More legal does not mean more listings: legalization came with enforcement, and unregistered listings — about 78% of the total — had to come down.</p>
+</div>
+
+<h2 data-ls="117">Airbnb's Response and Recovery</h2>
+
+<p data-ls="118">Airbnb complied: verified permits, supported hosts and guests, and diversified supply (details in the AAA table below). Listings recovered to ~50,000 by June 2019 and 77,200 by October 2026.</p>
+
+<h2 data-ls="119">The CAGE Diagnosis: A Binding Administrative Constraint</h2>
+
+<p data-ls="120">All four distances were present, but <b>administrative distance was the binding constraint</b>. Culture, geography, and economics did not change in June 2018 — the formal rules did.</p>
+
+<p data-ls="121">Causal chain: new law imposed registration → many hosts lacked permits → platform pulled unverified properties → less availability, cancellations, uncertainty.</p>
+
+<p data-ls="122"><em>Note:</em> Cultural friction (noise, trash) generated complaints that led regulators to act — converting a cultural problem into an administrative one. The shock still came from rewritten rules.</p>
+
+<div class="exam-tip">
+  <h4 data-ls="123">EXAM TIP</h4>
+  <p data-ls="124">Know which distance was the binding constraint. Culture, geography, and economics were background; only the administrative change forced Airbnb to act.</p>
+</div>
+
+<h2 data-ls="125">The AAA Response and the Four Questions</h2>
+
+<table data-ls="126">
+  <tr>
+    <th>Response</th>
+    <th>Role</th>
+    <th>Evidence</th>
+  </tr>
+  <tr>
+    <td><b>Adaptation</b></td>
+    <td>Primary</td>
+    <td>Verified permits; supported hosts; added licensed hotels and ryokan; refunds and $10M fund for guests; "Wagaya" campaign; Good Guest Guide to Japan (cultural norms for visitors)</td>
+  </tr>
+  <tr>
+    <td><b>Aggregation</b></td>
+    <td>Possible support</td>
+    <td>Worldwide search, reservations, payment, and verification systems reused</td>
+  </tr>
+  <tr>
+    <td><b>Arbitrage</b></td>
+    <td>Not a factor</td>
+    <td>No cross-country cost differences resolved the shock</td>
+  </tr>
+</table>
+
+<div class="exam-tip">
+  <h4 data-ls="127">EXAM TIP</h4>
+  <p data-ls="128">Adaptation led Airbnb's response in Japan. Aggregation was possible support at most, and arbitrage played no clear part.</p>
+</div>
+
+<p data-ls="129"><b>Four-question summary:</b></p>
+
+<ol>
+  <li data-ls="130"><b>What is different?</b> Japan's licensing and lodging rules.</li>
+  <li data-ls="131"><b>Why does it matter?</b> Listings without verified permission cannot legally be offered → 78% came down.</li>
+  <li data-ls="132"><b>How did the firm respond?</b> Complied, supported hosts/guests, diversified supply.</li>
+  <li data-ls="133"><b>Did the response pay off?</b> Supply recovered by 2019 and now exceeds the pre-law level — suggests yes; Japan revenue/profit not disclosed.</li>
+</ol>
+
+<h2 id="glossary" data-ls="134">Glossary</h2>
+
+<table data-ls="135">
+  <tr><th>Term</th><th>Definition</th></tr>
+  <tr><td><b>CAGE Framework</b></td><td>Diagnostic tool sorting foreign-market differences into Cultural, Administrative, Geographic, and Economic distances.</td></tr>
+  <tr><td><b>Cultural distance</b></td><td>Differences in beliefs, language, tastes, and social norms that affect whether buyers will want the product as offered.</td></tr>
+  <tr><td><b>Administrative distance</b></td><td>Differences in laws, policy, institutions, and politics — including currency choice — that govern how a firm can operate.</td></tr>
+  <tr><td><b>Geographic distance</b></td><td>Physical separation, terrain, infrastructure, and logistics factors that affect delivery cost and reliability.</td></tr>
+  <tr><td><b>Economic distance</b></td><td>Differences in income, price sensitivity, labor cost/skills, and exchange-rate behavior that shape pricing and sourcing.</td></tr>
+  <tr><td><b>Dollarization</b></td><td>A country's adoption of the U.S. dollar as its national currency (e.g., Ecuador, Zimbabwe); classified as administrative distance.</td></tr>
+  <tr><td><b>AAA Framework</b></td><td>Pankaj Ghemawat's model of three strategic responses to foreign-market distance: Adaptation, Aggregation, and Arbitrage.</td></tr>
+  <tr><td><b>Adaptation</b></td><td>Altering the product, operations, or marketing to fit local conditions; overcomes distance; trades standardization for local fit.</td></tr>
+  <tr><td><b>Aggregation</b></td><td>Pooling activities across markets to achieve economies of scale; overcomes distance; trades local fit for shared cost savings.</td></tr>
+  <tr><td><b>Arbitrage</b></td><td>Structuring operations to profit from cost or capability differences between countries; uses distance rather than erasing it.</td></tr>
+  <tr><td><b>Nearshoring</b></td><td>Relocating supply-chain activities to a nearby country to trade some arbitrage gain for shorter, lower-risk supply lines.</td></tr>
+  <tr><td><b>Revealed preference</b></td><td>What consumers actually buy with money, as opposed to what they say they want in surveys (stated preference).</td></tr>
+  <tr><td><b>Stated preference</b></td><td>What survey respondents say they want; can diverge significantly from revealed preference.</td></tr>
+  <tr><td><b>Conversion rate</b></td><td>Proportion of store visitors who make a purchase; a key retail metric linking cultural fit to revenue.</td></tr>
+  <tr><td><b>Opportunity cost</b></td><td>Earnings forgone by deploying capital in one use rather than the next-best alternative.</td></tr>
+  <tr><td><b>Sunk cost</b></td><td>Past expenditure that cannot be recovered; irrelevant to forward-looking stay-or-exit decisions.</td></tr>
+  <tr><td><b>Minpaku</b></td><td>Short-term stay in a Japanese private residence; the category regulated by the 2018 Minpaku Law.</td></tr>
+  <tr><td><b>Minshuku</b></td><td>A resident-hosted family guesthouse in Japan; traditionally licensed and meal-serving.</td></tr>
+  <tr><td><b>Minpaku Law (2018)</b></td><td>Japan's Private Lodging Business Act, effective June 15, 2018; legalized and regulated home-sharing with a 180-day annual cap.</td></tr>
+  <tr><td><b>Binding constraint</b></td><td>The single CAGE distance that forces the firm to change — the one that caused the event, not merely background conditions.</td></tr>
+</table>
+
+<h2 id="key-takeaways" data-ls="136">Key Takeaways</h2>
+
+<ul>
+  <li data-ls="137">Currency <em>choice</em> is administrative (A); exchange rate <em>movements</em> are economic (E).</li>
+  <li data-ls="138">Cultural distance rises the closer the product reaches the end consumer; intermediaries absorb adaptation for B2B firms.</li>
+  <li data-ls="139">Adaptation and aggregation overcome distance; arbitrage profits from it and does not make countries more alike.</li>
+  <li data-ls="140">Winning restaurant formula: aggregate the brand and operating system; adapt the menu and local experience.</li>
+  <li data-ls="141">A correct CAGE diagnosis and sound AAA response improve odds but do not guarantee success — a hostile political/legal climate can override them (Carlsberg, Danone).</li>
+  <li data-ls="142">CAGE supplies the diagnosis; AAA supplies the response; operating profit is the test.</li>
+  <li data-ls="143">Low CAGE distance on paper does not guarantee easy entry — the US–UK grocery shopping culture gap proved large despite shared language.</li>
+  <li data-ls="144">Distinguish stated preference (surveys) from revealed preference (actual purchases); Tesco built its concept on stated preferences.</li>
+  <li data-ls="145">Do not add Tesco's £169M trading loss to its £1.2B exit charge — the trading loss is already inside the larger figure.</li>
+  <li data-ls="146">Sunk costs are irrelevant to stay-or-exit decisions; only expected marginal revenue vs. future costs matters.</li>
+  <li data-ls="147">Tesco led with aggregation before proving local fit; correct sequence is adapt first, then aggregate for scale.</li>
+  <li data-ls="148">The Minpaku Law (June 15, 2018) legalized AND regulated home-sharing simultaneously — it did not ban Airbnb.</li>
+  <li data-ls="149">Legalization with enforcement shrank listings by ~78% (62,000+ → ~13,800) almost overnight.</li>
+  <li data-ls="150">Administrative distance was the binding constraint in Japan; cultural/geographic/economic conditions were background.</li>
+  <li data-ls="151">Cultural friction (neighbor complaints) generated the pressure that converted into an administrative shock — CAGE letters can interact.</li>
+  <li data-ls="152">Adaptation was Airbnb's primary response in Japan; aggregation was possible support; arbitrage played no part.</li>
+  <li data-ls="153">An administrative shock can be severe yet survivable: Japan listings exceeded pre-law levels by October 2026.</li>
+  <li data-ls="154">Identify the binding constraint — the distance that forced the firm to act — not merely every distance present.</li>
+  <li data-ls="155">Treat cultural distance as a hypothesis to test with evidence, not a post-hoc excuse for failure.</li>
+  <li data-ls="156">The four-question method (What is different? Why does it matter? How did the firm respond? Did it pay off?) applies to any globally focused case.</li>
+</ul>
+
+<script type="application/json" id="ls-audio" data-heads="h1">{"tracks": [{"style": "full", "styleLabel": "Full read", "voice": "Leda", "note": "", "clips": [{"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Leda-1-ed1a44c1.mp3", "d": 165.76, "h": 0, "t": "Diagnosing Distance: The CAGE Framework", "seg": [[0.0, [0], [[0.0, 0, 39]], 39], [2.83, [1], [[2.83, 0, 49]], 49], [5.39, [2], [[5.39, 0, 74], [10.41, 75, 141]], 141], [14.75, [3]], [37.93, [4], [[37.93, 0, 17]], 17], [39.53, [5], [[39.53, 0, 102]], 102], [46.78, [6], [[46.78, 0, 49]], 49], [50.05, [7], [[50.05, 0, 99], [60.38, 100, 127], [61.23, 128, 201]], 201], [69.71, [8], [[69.71, 0, 8]], 8], [71.38, [9], [[71.38, 0, 68], [74.57, 69, 129]], 129], [81.57, [10], [[81.57, 0, 19]], 19], [83.49, [11], [[83.49, 0, 95], [89.51, 96, 188]], 188], [95.98, [12], [[95.98, 0, 17]], 17], [97.79, [13], [[97.79, 0, 60]], 60], [102.27, [14]], [113.93, [15], [[113.93, 0, 31]], 31], [116.25, [16]], [137.05, [17], [[137.05, 0, 139]], 139], [147.11, [18], [[147.11, 0, 114]], 114], [155.19, [19], [[155.19, 0, 8]], 8], [156.86, [20], [[156.86, 0, 153]], 153]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Leda-2-387fecff.mp3", "d": 91.55, "h": 1, "t": "Designing the Response: The AAA Framework", "seg": [[0.0, [21], [[0.0, 0, 41]], 41], [2.7, [22], [[2.7, 0, 12]], 12], [4.11, [23]], [21.15, [24], [[21.15, 0, 8]], 8], [22.82, [25], [[22.82, 0, 79], [28.45, 80, 125]], 125], [30.83, [26], [[30.83, 0, 10]], 10], [32.44, [27], [[32.44, 0, 112]], 112], [39.43, [28], [[39.43, 0, 11]], 11], [40.97, [29], [[40.97, 0, 102]], 102], [47.51, [30], [[47.51, 0, 9]], 9], [49.12, [31], [[49.12, 0, 112], [57.36, 113, 221]], 221], [66.02, [32], [[66.02, 0, 24]], 24], [67.7, [33], [[67.7, 0, 30]], 30], [69.69, [34], [[69.69, 0, 18], [71.38, 19, 52]], 52], [74.24, [35], [[74.24, 0, 19], [76.03, 20, 100]], 100], [81.48, [36], [[81.48, 0, 28], [83.2, 29, 75]], 75], [86.36, [37], [[86.36, 0, 25], [88.27, 26, 87]], 87]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Leda-3-ecf25dfd.mp3", "d": 155.21, "h": 2, "t": "Revisiting Earlier Cases Through Both Frameworks", "seg": [[0.0, [38], [[0.0, 0, 48]], 48], [3.27, [39], [[3.27, 0, 75]], 75], [8.98, [40], [[8.98, 0, 169]], 169], [19.74, [41], [[19.74, 0, 110], [28.54, 111, 233]], 233], [37.86, [42], [[37.86, 0, 108], [46.07, 109, 183], [52.48, 184, 216]], 216], [55.15, [43], [[55.15, 0, 8], [56.95, 9, 75], [61.52, 76, 177], [67.62, 178, 213]], 213], [73.21, [44], [[73.21, 0, 42]], 42], [75.84, [45], [[75.84, 0, 158], [88.74, 159, 183]], 183], [90.95, [46], [[90.95, 0, 108], [100.92, 109, 163], [104.51, 164, 210]], 210], [108.31, [47], [[108.31, 0, 8]], 8], [109.98, [48], [[109.98, 0, 145]], 145], [119.53, [49], [[119.53, 0, 22]], 22], [121.39, [50]], [144.76, [51], [[144.76, 0, 8]], 8], [146.43, [52], [[146.43, 0, 147]], 147]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Leda-4-56576c71.mp3", "d": 277.78, "h": 3, "t": "Tesco in America: A Case Study in Cultural Distance", "seg": [[0.0, [53], [[0.0, 0, 51]], 51], [3.98, [54], [[3.98, 0, 36]], 36], [6.87, [55], [[6.87, 0, 166]], 166], [19.16, [56], [[19.16, 0, 85]], 85], [24.68, [57], [[24.68, 0, 94], [32.16, 95, 136]], 136], [35.05, [58], [[35.05, 0, 8]], 8], [36.73, [59], [[36.73, 0, 60], [41.29, 61, 156]], 156], [47.3, [60], [[47.3, 0, 40]], 40], [49.67, [61], [[49.67, 0, 90]], 90], [57.17, [62], [[57.17, 0, 76], [64.14, 77, 214]], 214], [72.93, [63], [[72.93, 0, 61]], 61], [77.22, [64], [[77.22, 0, 77]], 77], [82.8, [65], [[82.8, 0, 44]], 44], [85.24, [66]], [100.8, [67], [[100.8, 0, 122], [109.26, 123, 173]], 173], [112.97, [68], [[112.97, 0, 8]], 8], [114.65, [69], [[114.65, 0, 93], [120.73, 94, 132]], 132], [123.42, [70], [[123.42, 0, 41]], 41], [125.54, [71], [[125.54, 0, 187]], 187], [138.29, [72], [[138.29, 0, 27]], 27], [140.41, [73]], [158.85, [74], [[158.85, 0, 42]], 42], [161.55, [75], [[161.55, 1, 82]], 82], [168.98, [76], [[168.98, 1, 104], [177.37, 105, 185]], 185], [182.05, [77], [[182.05, 0, 62]], 62], [186.92, [78], [[186.92, 0, 175]], 175], [200.75, [79], [[200.75, 0, 95]], 95], [206.84, [80], [[206.84, 0, 8]], 8], [208.52, [81], [[208.52, 0, 127]], 127], [217.61, [82], [[217.61, 0, 29]], 29], [220.63, [83], [[220.63, 0, 94], [229.24, 95, 141]], 141], [232.61, [84]], [248.62, [85], [[248.62, 0, 32]], 32], [250.87, [86], [[250.87, 0, 56], [255.01, 57, 116], [258.78, 117, 199]], 199], [265.73, [87], [[265.73, 0, 8]], 8], [267.4, [88], [[267.4, 0, 165]], 165]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Leda-5-737ea4d0.mp3", "d": 490.62, "h": 4, "t": "Airbnb in Japan: A Case Study in Administrative Distance", "seg": [[0.0, [89], [[0.0, 0, 56]], 56], [4.62, [90], [[4.62, 0, 43]], 43], [7.25, [91]], [21.47, [92], [[21.47, 0, 60]], 60], [26.79, [93], [[26.79, 0, 88]], 88], [32.49, [94], [[32.49, 0, 96]], 96], [39.1, [95], [[39.1, 0, 38]], 38], [41.92, [96], [[41.92, 0, 29], [44.82, 30, 61]], 61], [47.56, [97], [[47.56, 0, 99]], 99], [59.48, [98], [[59.48, 0, 148]], 148], [70.56, [99], [[70.56, 0, 25]], 25], [72.93, [100], [[72.93, 0, 98], [78.85, 99, 235]], 235], [90.61, [101], [[90.61, 0, 47]], 47], [94.01, [102], [[94.01, 0, 29]], 29], [96.9, [103]], [114.19, [104], [[114.19, 0, 130], [125.64, 131, 224]], 224], [132.44, [105], [[132.44, 0, 39]], 39], [135.45, [106], [[135.45, 0, 46]], 46], [138.34, [107], [[138.34, 0, 46]], 46], [142.39, [108], [[142.39, 0, 78]], 78], [149.43, [109], [[149.43, 0, 52]], 52], [153.48, [110], [[153.48, 0, 44]], 44], [156.75, [111], [[156.75, 0, 8]], 8], [158.42, [112], [[158.42, 0, 35], [161.31, 36, 133]], 133], [167.58, [113], [[167.58, 0, 34]], 34], [170.35, [114]], [189.3, [115], [[189.3, 0, 8]], 8], [190.97, [116], [[190.97, 0, 146]], 146], [200.26, [117], [[200.26, 0, 30]], 30], [202.83, [118], [[202.83, 0, 119], [209.47, 120, 190]], 190], [219.8, [119], [[219.8, 0, 55]], 55], [223.33, [120], [[223.33, 0, 88], [229.29, 89, 174]], 174], [236.07, [121], [[236.07, 0, 159]], 159], [246.64, [122], [[246.64, 0, 146], [253.21, 147, 189]], 189], [258.75, [123], [[258.75, 0, 8]], 8], [260.42, [124], [[260.42, 0, 47], [263.03, 48, 151]], 151], [269.26, [125], [[269.26, 0, 39]], 39], [272.28, [126]], [289.44, [127], [[289.44, 0, 8]], 8], [291.12, [128], [[291.12, 0, 42], [294.21, 43, 120]], 120], [298.61, [129], [[298.61, 0, 22]], 22], [300.86, [130], [[300.86, 0, 18], [302.4, 19, 55]], 55], [304.78, [131], [[304.78, 0, 19], [306.29, 20, 99]], 99], [310.64, [132], [[310.64, 0, 25], [312.64, 26, 79]], 79], [316.36, [133], [[316.36, 0, 25], [318.31, 26, 136]], 136], [325.71, [134], [[325.71, 0, 8]], 8], [327.39, [135]], [331.62, [136], [[331.62, 0, 13]], 13], [333.04, [137], [[333.04, 0, 80]], 80], [338.68, [138], [[338.68, 0, 120]], 120], [346.56, [139], [[346.56, 0, 111]], 111], [353.8, [140], [[353.8, 0, 106]], 106], [360.53, [141], [[360.53, 0, 164]], 164], [371.74, [142], [[371.74, 0, 85]], 85], [378.21, [143], [[378.21, 0, 135]], 135], [387.05, [144], [[387.05, 0, 131]], 131], [395.38, [145], [[395.38, 0, 118]], 118], [405.18, [146], [[405.18, 0, 109]], 109], [412.68, [147], [[412.68, 0, 111]], 111], [420.37, [148], [[420.37, 0, 108]], 108], [428.89, [149], [[428.89, 0, 91]], 91], [437.93, [150], [[437.93, 0, 117]], 117], [445.55, [151], [[445.55, 0, 135]], 135], [452.79, [152], [[452.79, 0, 110]], 110], [461.12, [153], [[461.12, 0, 109]], 109], [468.43, [154], [[468.43, 0, 111]], 111], [475.03, [155], [[475.03, 0, 97]], 97], [481.31, [156], [[481.31, 0, 44], [483.03, 45, 64], [487.84, 65, 90], [488.04, 91, 145]], 145]]}]}, {"style": "full", "styleLabel": "Full read", "voice": "Kore", "note": "", "clips": [{"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Kore-1-dd2afe03.mp3", "d": 159.04, "h": 0, "t": "Diagnosing Distance: The CAGE Framework", "seg": [[0.0, [0], [[0.0, 0, 39]], 39], [3.85, [1], [[3.85, 0, 49]], 49], [7.12, [2], [[7.12, 0, 74], [11.48, 75, 141]], 141], [15.84, [3]], [39.01, [4], [[39.01, 0, 17]], 17], [40.69, [5], [[40.69, 0, 102]], 102], [47.61, [6], [[47.61, 0, 49]], 49], [50.56, [7], [[50.56, 0, 99], [59.81, 100, 127], [62.39, 128, 201]], 201], [67.66, [8], [[67.66, 0, 8]], 8], [69.14, [9], [[69.14, 0, 68], [73.43, 69, 129]], 129], [77.47, [10], [[77.47, 0, 19]], 19], [79.65, [11], [[79.65, 0, 95], [85.73, 96, 188]], 188], [91.89, [12], [[91.89, 0, 17]], 17], [93.69, [13], [[93.69, 0, 60]], 60], [97.79, [14]], [109.52, [15], [[109.52, 0, 31]], 31], [111.64, [16]], [131.17, [17], [[131.17, 0, 139]], 139], [140.9, [18], [[140.9, 0, 114]], 114], [148.59, [19], [[148.59, 0, 8]], 8], [150.07, [20], [[150.07, 0, 153]], 153]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Kore-2-752a2505.mp3", "d": 89.76, "h": 1, "t": "Designing the Response: The AAA Framework", "seg": [[0.0, [21], [[0.0, 0, 41]], 41], [2.89, [22], [[2.89, 0, 12]], 12], [4.95, [23]], [21.02, [24], [[21.02, 0, 8]], 8], [22.5, [25], [[22.5, 0, 79], [27.68, 80, 125]], 125], [30.25, [26], [[30.25, 0, 10]], 10], [31.93, [27], [[31.93, 0, 112]], 112], [38.21, [28], [[38.21, 0, 11]], 11], [39.88, [29], [[39.88, 0, 102]], 102], [45.59, [30], [[45.59, 0, 9]], 9], [46.69, [31], [[46.69, 0, 112], [54.69, 113, 221]], 221], [63.27, [32], [[63.27, 0, 24]], 24], [65.58, [33], [[65.58, 0, 30]], 30], [67.45, [34], [[67.45, 0, 18], [68.65, 19, 52]], 52], [70.72, [35], [[70.72, 0, 19], [72.92, 20, 100]], 100], [78.6, [36], [[78.6, 0, 28], [81.16, 29, 75]], 75], [84.5, [37], [[84.5, 0, 25], [86.2, 26, 87]], 87]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Kore-3-b63ca0a6.mp3", "d": 146.44, "h": 2, "t": "Revisiting Earlier Cases Through Both Frameworks", "seg": [[0.0, [38], [[0.0, 0, 48]], 48], [3.72, [39], [[3.72, 0, 75]], 75], [10.32, [40], [[10.32, 0, 169]], 169], [19.68, [41], [[19.68, 0, 110], [27.89, 111, 233]], 233], [36.39, [42], [[36.39, 0, 108], [44.11, 109, 183], [48.61, 184, 216]], 216], [50.8, [43], [[50.8, 0, 8], [53.84, 9, 75], [57.65, 76, 177], [62.66, 178, 213]], 213], [68.15, [44], [[68.15, 0, 42]], 42], [71.04, [45], [[71.04, 0, 158], [82.68, 159, 183]], 183], [84.81, [46], [[84.81, 0, 108], [94.41, 109, 163], [97.71, 164, 210]], 210], [100.95, [47], [[100.95, 0, 8]], 8], [102.43, [48], [[102.43, 0, 145]], 145], [112.55, [49], [[112.55, 0, 22]], 22], [114.22, [50]], [137.4, [51], [[137.4, 0, 8]], 8], [138.88, [52], [[138.88, 0, 147]], 147]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Kore-4-175b819c.mp3", "d": 271.12, "h": 3, "t": "Tesco in America: A Case Study in Cultural Distance", "seg": [[0.0, [53], [[0.0, 0, 51]], 51], [3.91, [54], [[3.91, 0, 36]], 36], [6.93, [55], [[6.93, 0, 166]], 166], [20.06, [56], [[20.06, 0, 85]], 85], [25.96, [57], [[25.96, 0, 94], [33.23, 95, 136]], 136], [35.63, [58], [[35.63, 0, 8]], 8], [37.11, [59], [[37.11, 0, 60], [42.05, 61, 156]], 156], [47.23, [60], [[47.23, 0, 40]], 40], [49.93, [61], [[49.93, 0, 90]], 90], [58.26, [62], [[58.26, 0, 76], [63.58, 77, 214]], 214], [71.45, [63], [[71.45, 0, 61]], 61], [76.2, [64], [[76.2, 0, 77]], 77], [81.97, [65], [[81.97, 0, 44]], 44], [84.54, [66]], [100.35, [67], [[100.35, 0, 122], [106.7, 123, 173]], 173], [110.16, [68], [[110.16, 0, 8]], 8], [111.64, [69], [[111.64, 0, 93], [118.09, 94, 132]], 132], [120.48, [70], [[120.48, 0, 41]], 41], [123.24, [71], [[123.24, 0, 187]], 187], [134.45, [72], [[134.45, 0, 27]], 27], [137.47, [73]], [157.38, [74], [[157.38, 0, 42]], 42], [160.46, [75], [[160.46, 1, 82]], 82], [167.38, [76], [[167.38, 1, 104], [176.87, 105, 185]], 185], [181.28, [77], [[181.28, 0, 62]], 62], [186.47, [78], [[186.47, 0, 175]], 175], [200.05, [79], [[200.05, 0, 95]], 95], [205.44, [80], [[205.44, 0, 8]], 8], [206.92, [81], [[206.92, 0, 127]], 127], [215.18, [82], [[215.18, 0, 29]], 29], [218.52, [83], [[218.52, 0, 94], [224.53, 95, 141]], 141], [227.87, [84]], [243.75, [85], [[243.75, 0, 32]], 32], [246.13, [86], [[246.13, 0, 56], [249.42, 57, 116], [253.16, 117, 199]], 199], [259.2, [87], [[259.2, 0, 8]], 8], [260.68, [88], [[260.68, 0, 165]], 165]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise-full-Kore-5-813842ad.mp3", "d": 471.22, "h": 4, "t": "Airbnb in Japan: A Case Study in Administrative Distance", "seg": [[0.0, [89], [[0.0, 0, 56]], 56], [4.36, [90], [[4.36, 0, 43]], 43], [6.8, [91]], [19.8, [92], [[19.8, 0, 60]], 60], [24.42, [93], [[24.42, 0, 88]], 88], [30.38, [94], [[30.38, 0, 96]], 96], [37.37, [95], [[37.37, 0, 38]], 38], [40.64, [96], [[40.64, 0, 29], [43.83, 30, 61]], 61], [46.73, [97], [[46.73, 0, 99]], 99], [57.04, [98], [[57.04, 0, 148]], 148], [67.36, [99], [[67.36, 0, 25]], 25], [69.61, [100], [[69.61, 0, 98], [76.02, 99, 235]], 235], [85.36, [101], [[85.36, 0, 47]], 47], [89.02, [102], [[89.02, 0, 29]], 29], [91.78, [103]], [108.88, [104], [[108.88, 0, 130], [119.05, 131, 224]], 224], [125.01, [105], [[125.01, 0, 39]], 39], [127.65, [106], [[127.65, 0, 46]], 46], [130.54, [107], [[130.54, 0, 46]], 46], [135.03, [108], [[135.03, 0, 78]], 78], [140.28, [109], [[140.28, 0, 52]], 52], [144.45, [110], [[144.45, 0, 44]], 44], [147.92, [111], [[147.92, 0, 8]], 8], [149.4, [112], [[149.4, 0, 35], [152.16, 36, 133]], 133], [158.18, [113], [[158.18, 0, 34]], 34], [160.49, [114]], [178.93, [115], [[178.93, 0, 8]], 8], [180.41, [116], [[180.41, 0, 146]], 146], [189.13, [117], [[189.13, 0, 30]], 30], [191.89, [118], [[191.89, 0, 119], [199.93, 120, 190]], 190], [206.62, [119], [[206.62, 0, 55]], 55], [211.04, [120], [[211.04, 0, 88], [215.74, 89, 174]], 174], [220.97, [121], [[220.97, 0, 159]], 159], [231.09, [122], [[231.09, 0, 146], [239.82, 147, 189]], 189], [242.17, [123], [[242.17, 0, 8]], 8], [243.65, [124], [[243.65, 0, 47], [245.96, 48, 151]], 151], [251.6, [125], [[251.6, 0, 39]], 39], [255.45, [126]], [270.88, [127], [[270.88, 0, 8]], 8], [272.36, [128], [[272.36, 0, 42], [275.36, 43, 120]], 120], [279.99, [129], [[279.99, 0, 22]], 22], [281.34, [130], [[281.34, 0, 18], [282.72, 19, 55]], 55], [284.95, [131], [[284.95, 0, 19], [286.44, 20, 99]], 99], [291.75, [132], [[291.75, 0, 25], [293.89, 26, 79]], 79], [298.09, [133], [[298.09, 0, 25], [300.12, 26, 136]], 136], [306.91, [134], [[306.91, 0, 8]], 8], [308.45, [135]], [312.36, [136], [[312.36, 0, 13]], 13], [314.49, [137], [[314.49, 0, 80]], 80], [320.96, [138], [[320.96, 0, 120]], 120], [328.78, [139], [[328.78, 0, 111]], 111], [335.95, [140], [[335.95, 0, 106]], 106], [342.24, [141], [[342.24, 0, 164]], 164], [352.16, [142], [[352.16, 0, 85]], 85], [358.45, [143], [[358.45, 0, 135]], 135], [367.35, [144], [[367.35, 0, 131]], 131], [376.06, [145], [[376.06, 0, 118]], 118], [384.65, [146], [[384.65, 0, 109]], 109], [393.36, [147], [[393.36, 0, 111]], 111], [400.09, [148], [[400.09, 0, 108]], 108], [409.38, [149], [[409.38, 0, 91]], 91], [419.12, [150], [[419.12, 0, 117]], 117], [426.68, [151], [[426.68, 0, 135]], 135], [433.86, [152], [[433.86, 0, 110]], 110], [441.42, [153], [[441.42, 0, 109]], 109], [449.17, [154], [[449.17, 0, 111]], 111], [455.77, [155], [[455.77, 0, 97]], 97], [462.18, [156], [[462.18, 0, 44], [467.62, 45, 64], [468.77, 65, 90], [468.97, 91, 145]], 145]]}]}, {"style": "summary", "styleLabel": "Summary", "voice": "Leda", "note": "", "clips": [{"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Leda-1-ab875be6.mp3", "d": 205.41, "h": 0, "t": "Diagnosing Distance: The CAGE Framework", "seg": [[0.0, [0]], [2.83, [0]], [11.6, [1]], [14.17, [1]], [31.69, [1]], [51.67, [4]], [53.28, [4]], [74.86, [6]], [78.13, [6]], [91.01, [6]], [109.58, [9]], [116.43, [10]], [118.36, [10]], [135.78, [10]], [145.77, [12]], [147.57, [12]], [167.87, [12]], [172.17, [15]], [174.48, [157]], [186.27, [20]]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Leda-2-f58bbcb2.mp3", "d": 151.4, "h": 1, "t": "Designing the Response: The AAA Framework", "seg": [[0.0, [21]], [2.7, [21]], [11.73, [22]], [13.15, [22]], [28.96, [22]], [45.55, [25]], [52.41, [26]], [54.02, [26]], [68.49, [28]], [70.04, [28]], [87.96, [28]], [94.44, [30]], [96.05, [30]], [112.89, [30]], [121.6, [32]], [123.27, [32]], [132.31, [32]], [141.98, [34, 35, 36, 37]]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Leda-3-d431889a.mp3", "d": 100.79, "h": 2, "t": "Revisiting Earlier Cases Through Both Frameworks", "seg": [[0.0, [38]], [3.27, [38]], [9.75, [39]], [15.46, [39]], [25.64, [39]], [37.75, [39]], [50.17, [39]], [57.22, [44]], [59.85, [44]], [75.16, [48]], [84.25, [49]], [86.12, [158]], [94.19, [52]]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Leda-4-30fda4b6.mp3", "d": 195.11, "h": 3, "t": "Tesco in America: A Case Study in Cultural Distance", "seg": [[0.0, [53]], [3.98, [53]], [11.41, [54]], [14.3, [59]], [30.37, [60]], [32.75, [60]], [44.85, [61, 62, 63, 64]], [54.98, [65]], [57.42, [65]], [65.88, [159]], [76.26, [160, 161]], [89.26, [69]], [99.7, [70]], [101.82, [70]], [112.13, [70]], [118.35, [72]], [120.47, [162]], [137.25, [74]], [139.95, [76]], [155.19, [82]], [158.21, [82]], [166.47, [163]], [178.0, [85]], [180.25, [85]], [188.51, [88]]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Leda-5-0c66336d.mp3", "d": 205.79, "h": 4, "t": "Airbnb in Japan: A Case Study in Administrative Distance", "seg": [[0.0, [89]], [4.62, [89]], [10.77, [90]], [13.4, [90]], [26.47, [90]], [36.01, [95]], [38.84, [95]], [53.25, [99]], [55.63, [99]], [67.22, [101]], [70.62, [112]], [89.06, [164]], [96.5, [101]], [106.62, [113]], [109.38, [116]], [130.38, [117]], [132.95, [117]], [147.17, [117]], [159.14, [119]], [162.67, [124]], [176.82, [119]], [184.07, [125]], [187.09, [128]], [198.04, [125]]]}]}, {"style": "summary", "styleLabel": "Summary", "voice": "Kore", "note": "", "clips": [{"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Kore-1-44da6bb7.mp3", "d": 195.07, "h": 0, "t": "Diagnosing Distance: The CAGE Framework", "seg": [[0.0, [0]], [3.85, [0]], [11.99, [1]], [15.26, [1]], [30.5, [1]], [48.81, [4]], [50.48, [4]], [70.4, [6]], [73.35, [6]], [86.1, [6]], [104.16, [9]], [110.69, [10]], [112.88, [10]], [128.37, [10]], [138.18, [12]], [139.98, [12]], [157.46, [12]], [162.01, [15]], [164.13, [157]], [177.39, [20]]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Kore-2-6c194277.mp3", "d": 149.29, "h": 1, "t": "Designing the Response: The AAA Framework", "seg": [[0.0, [21]], [2.89, [21]], [14.55, [22]], [16.61, [22]], [32.17, [22]], [46.9, [25]], [53.5, [26]], [55.17, [26]], [68.17, [28]], [69.84, [28]], [87.2, [28]], [95.78, [30]], [96.88, [30]], [112.25, [30]], [120.19, [32]], [122.5, [32]], [130.64, [32]], [140.57, [34, 35, 36, 37]]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Kore-3-8f5dd037.mp3", "d": 98.94, "h": 2, "t": "Revisiting Earlier Cases Through Both Frameworks", "seg": [[0.0, [38]], [3.72, [38]], [10.0, [39]], [16.6, [39]], [27.23, [39]], [39.4, [39]], [51.51, [39]], [57.73, [44]], [60.62, [44]], [74.96, [48]], [82.78, [49]], [84.45, [158]], [92.01, [52]]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Kore-4-4ee61ad6.mp3", "d": 194.6, "h": 3, "t": "Tesco in America: A Case Study in Cultural Distance", "seg": [[0.0, [53]], [3.91, [53]], [11.73, [54]], [14.75, [59]], [29.54, [60]], [32.24, [60]], [44.53, [61, 62, 63, 64]], [54.85, [65]], [57.42, [65]], [64.92, [159]], [76.38, [160, 161]], [89.51, [69]], [98.74, [70]], [101.5, [70]], [111.17, [70]], [117.0, [72]], [120.02, [162]], [135.33, [74]], [138.41, [76]], [154.99, [82]], [158.33, [82]], [166.08, [163]], [178.64, [85]], [181.02, [85]], [189.22, [88]]]}, {"s": "https://storage.googleapis.com/sntext2speech/listen-audio/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full/GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full-summary-Kore-5-01acd55a.mp3", "d": 195.55, "h": 4, "t": "Airbnb in Japan: A Case Study in Administrative Distance", "seg": [[0.0, [89]], [4.36, [89]], [9.17, [90]], [11.61, [90]], [25.76, [90]], [33.9, [95]], [37.17, [95]], [51.07, [99]], [53.32, [99]], [63.32, [101]], [66.98, [112]], [81.19, [164]], [88.5, [101]], [98.81, [113]], [101.12, [116]], [120.33, [117]], [123.09, [117]], [135.64, [117]], [147.43, [119]], [151.86, [124]], [166.46, [119]], [173.89, [125]], [177.74, [128]], [186.58, [125]]]}]}]}</script>
+<style>
+/* Listen: a pill in the corner until opened, then one bar pinned to the bottom. Neither takes page height. */
+.ls-pill, .ls-bar, .ls-bar button { font-family:"Red Hat Display", system-ui, sans-serif; }
+.ls-pill { position:fixed; right:14px; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); z-index:60; min-height:44px; padding:8px 16px; border:0; border-radius:999px;
+  background:#1c2a44; color:#fff; font-size:.9rem; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(28,42,68,.3); }
+.ls-bar { position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; align-items:center; gap:6px; padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background:#1c2a44; color:#fff; box-shadow:0 -4px 14px rgba(28,42,68,.25); }
+.ls-bar[hidden], .ls-pill[hidden] { display:none; }
+.ls-bar button { flex:none; min-width:44px; min-height:44px; border:0; border-radius:999px; background:rgba(255,255,255,.12); color:#fff; font-size:1rem; font-weight:800; cursor:pointer; }
+.ls-bar button.ls-play { background:#c8302a; }
+.ls-bar button.ls-speed { font-size:.8rem; min-width:52px; }
+.ls-bar button:disabled { opacity:.35; cursor:default; }
+.ls-bar button:focus-visible, .ls-pill:focus-visible { outline:3px solid #7fb2ff; outline-offset:2px; }
+.ls-mid { flex:1; min-width:0; }
+.ls-title { display:flex; gap:10px; align-items:baseline; font-size:.8rem; font-weight:700; white-space:nowrap; margin-bottom:5px; }
+.ls-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }             /* the section's name gives way; the clocks never do */
+.ls-time { flex:none; font-variant-numeric:tabular-nums; font-weight:600; color:#d5dcea; }
+@media (max-width:760px) { .ls-all { display:none; } }      /* on a phone the whole-chapter time is at the top of the section list */
+.ls-track { height:14px; padding:5px 0; cursor:pointer; background:linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)) center / 100% 4px no-repeat; }
+.ls-track i { display:block; height:4px; width:0; background:#fff; border-radius:2px; }
+body.ls-open { padding-bottom:calc(var(--ls-bar, 60px) + 16px); }      /* --ls-bar: the bar's height, measured when it opens */
+/* what is being spoken about: a soft highlight on the bullet, row or paragraph. Headings are never restyled. */
+.ls-hi:not(tr):not(table):not(img):not(h1):not(h2):not(h3):not(h4) { background:#fff3bf; box-shadow:0 0 0 5px #fff3bf; border-radius:3px; }
+tr.ls-hi > td, tr.ls-hi > th { background:#fff3bf !important; }
+/* a figure is spoken for as a whole: the table or picture is ringed while its sentence is read */
+table.ls-hi, img.ls-hi { outline:4px solid #ffd54a; outline-offset:3px; }
+table.ls-hi td { background:#fff9e3 !important; }
+body.ls-open [data-ls] { cursor:pointer; transition:background-color .25s, box-shadow .25s; }
+body.ls-open tr[data-ls] > td { transition:background-color .25s; }
+/* the two lists that open above the bar: sections and speeds */
+.ls-bar button.ls-list { font-size:1.15rem; }
+.ls-bar button.ls-voice { display:inline-flex; align-items:center; justify-content:center; padding:0; }      /* the reader: shown only when a page has more than one voice */
+.ls-menu { box-sizing:border-box; position:fixed; left:10px; bottom:calc(var(--ls-bar, 60px) + 6px); z-index:61; width:min(430px, calc(100vw - 20px)); max-height:60vh; overflow-y:auto;
+  padding:6px; background:#1c2a44; color:#fff; border-radius:12px; box-shadow:0 8px 28px rgba(28,42,68,.4); font-family:"Red Hat Display", system-ui, sans-serif; }
+.ls-menu.ls-speed { left:auto; right:10px; width:min(250px, calc(100vw - 20px)); }
+.ls-menu[hidden] { display:none; }
+.ls-menu-h { padding:6px 10px 4px; font-size:.7rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#b9c4d8; }
+.ls-menu button { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:44px; padding:8px 10px; border:0; border-radius:8px;
+  background:none; color:#fff; font:inherit; font-size:.9rem; text-align:left; cursor:pointer; }
+.ls-menu button b { font-weight:700; } .ls-menu button span { flex:none; font-size:.78rem; color:#b9c4d8; font-variant-numeric:tabular-nums; }
+.ls-menu button:hover { background:rgba(255,255,255,.1); }
+.ls-menu button[aria-checked="true"] { background:#c8302a; } .ls-menu button[aria-checked="true"] span { color:#fff; }
+.ls-menu button:focus-visible { outline:3px solid #7fb2ff; outline-offset:-3px; }
+@media (max-width:600px) { .ls-bar button.ls-skip { display:none; } }     /* on a phone the section list replaces the two skip buttons */
+/* on a phone the title has a line of its own above the buttons: a section's name and its clock do not fit beside five buttons */
+@media (max-width:430px) {
+  .ls-bar { flex-wrap:wrap; row-gap:4px; padding-top:6px; }
+  .ls-bar .ls-mid { order:-1; flex:0 0 100%; }
+  .ls-bar .ls-play { margin-right:auto; }
+}
+/* following the words: the sentence being spoken, and the word inside it. With these on, the paragraph tint is lighter. */
+/* Translucent on purpose: a highlight is painted piece by piece, and a solid one covers the part of an italic letter that leans
+   into the next piece (the a of "Rhogeessa" lost its edge, Ian 2026-11-18). Through a translucent one the letter shows. */
+::highlight(ls-sent) { background-color:rgba(255, 205, 20, .5); color:inherit; }
+::highlight(ls-word) { background-color:rgba(255, 130, 0, .62); color:#1c2a44; }
+html.ls-fine .ls-hi:not(tr):not(table):not(img):not(h1):not(h2):not(h3):not(h4) { background:#fff9e3; box-shadow:0 0 0 5px #fff9e3; }
+</style>
+<script>
+/* Listen: any notes page spoken aloud, section by section, from a bar pinned to the bottom of the screen.
+   While it talks, the bullet, table row or paragraph it is talking about is highlighted, and the page scrolls to keep
+   it in view. Tapping a block that has narration jumps the audio to it. Headings are never restyled.
+   The clips and their timings come from narrate.py: [{s: audio, d: seconds, h: heading index, t: title,
+   seg: [[start second, block numbers], ...]}], and each block carries data-ls="<number>". The bar has a list of the
+   sections to jump between, and a list of speeds from 0.85x to 2x; the speed chosen is remembered.
+   A page with more than one recording carries {tracks: [{style, styleLabel, voice, note, clips}]} instead of one list of
+   clips: a version (a summary, or the page read in full) in a voice. The bar then has a reader button beside the skip
+   buttons, with the versions and the voices to choose from. Changing either keeps the listener's place: the same
+   sentence or passage in another voice, the same paragraph or section in another version. The voice is remembered from
+   visit to visit; the version only while the tab stays open, so a page always opens on its first version. */
+(function () {
+  var src = document.getElementById('ls-audio'), clips, TRACKS = null, ti = 0;
+  try { clips = JSON.parse(src.textContent); } catch (e) { return; }
+  if (clips && clips.tracks) { TRACKS = clips.tracks; clips = TRACKS[0].clips; }
+  if (!clips || !clips.length) return;
+  function trackOf(style, voice) {        /* the recording of this version in this voice, or in the first voice it has */
+    var hit = -1, any = -1;
+    TRACKS.forEach(function (t, j) { if (t.style === style) { if (any < 0) any = j; if (t.voice === voice) hit = j; } });
+    return hit >= 0 ? hit : any;
+  }
+  /* What is remembered. The voice, from visit to visit: it is a preference about who reads. The version, only while this tab
+     stays open: a page opens on its first version (the full read), and a Summary picked last week must not hide that
+     (it did, for Ian, 2026-11-20). */
+  var wantVoice = TRACKS ? TRACKS[0].voice : '', VKEY = 'ls-version:' + location.pathname;
+  try { wantVoice = (TRACKS && localStorage.getItem('ls-reader')) || wantVoice; } catch (e) {}
+  try { if (TRACKS) { var kept = trackOf(sessionStorage.getItem(VKEY) || TRACKS[0].style, wantVoice); if (kept >= 0) { ti = kept; clips = TRACKS[ti].clips; } } } catch (e) {}
+  var HSEL = src.getAttribute('data-heads') || 'h1, h2';     /* which headings the audio is divided at */
+  var RATES = [0.85, 1, 1.25, 1.5, 1.75, 2], rate = 1, i = 0, aud = new Audio(), open = false, lit = null, cur = -2, userAt = 0, where = {};
+  function ids(s) { return [].concat(s[1]).filter(function (b) { return b >= 0; }); }   /* a passage speaks for no block, one, or several */
+  function index() { where = {}; clips.forEach(function (c, ci) { (c.seg || []).forEach(function (s, si) { ids(s).forEach(function (b) { if (!(b in where)) where[b] = [ci, si]; }); }); }); }
+  index();
+  try { i = Math.min(+localStorage.getItem('ls-at:' + location.pathname) || 0, clips.length - 1); } catch (e) {}
+  try { var saved = RATES.indexOf(+localStorage.getItem('ls-rate')); if (saved >= 0) rate = saved; } catch (e) {}
+  function heads() { return Array.prototype.filter.call(document.querySelectorAll(HSEL), function (h) { return !h.closest('.toc-box, .ls-bar'); }); }
+  function el(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
+  function btn(cls, html, label, parent) { var b = el('button', cls, html, parent); b.type = 'button'; b.setAttribute('aria-label', label); return b; }
+
+  var pill = btn('ls-pill', '&#127911; Listen', 'Listen to this chapter', document.body);
+  var bar = el('div', 'ls-bar', null, document.body); bar.hidden = true; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Chapter audio');
+  var list = btn('ls-list', '&#9776;', 'Choose a section', bar);
+  var prev = btn('ls-skip', '&#9198;', 'Previous section', bar), play = btn('ls-play', '&#9654;', 'Play', bar), next = btn('ls-skip', '&#9197;', 'Next section', bar);
+  var PERSON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9" cy="8" r="3.6" fill="currentColor"/><path d="M2.5 20c0-3.9 2.9-6.4 6.5-6.4s6.5 2.5 6.5 6.4z" fill="currentColor"/>'
+    + '<path d="M16.5 6.2a4.6 4.6 0 0 1 0 5.6M19.3 3.9a8.2 8.2 0 0 1 0 10.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var voice = TRACKS && TRACKS.length > 1 ? btn('ls-voice', PERSON, 'Choose the version and the voice', bar) : null;
+  if (voice) bar.classList.add('ls-many');
+  function measure() { if (open) document.documentElement.style.setProperty('--ls-bar', bar.offsetHeight + 'px'); }      /* the page and the pop-up keep clear of the bar, however tall */
+  window.addEventListener('resize', measure);
+  var mid = el('div', 'ls-mid', null, bar), title = el('div', 'ls-title', '', mid), track = el('div', 'ls-track', '<i></i>', mid);
+  var name = el('span', 'ls-name', '', title), clock = el('span', 'ls-time', '', title);      /* which section, and how far through it and the chapter */
+  var speed = btn('ls-speed', RATES[rate] + '×', 'Playback speed', bar), close = btn('', '&#10005;', 'Close the audio bar', bar);
+  var menu = el('div', 'ls-menu', null, document.body); menu.hidden = true; menu.setAttribute('role', 'menu');
+  var total = clips.reduce(function (a, c) { return a + c.d; }, 0);
+
+  function fmt(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function calm() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  /* follow along: bring el into the middle of the screen, unless the reader has just scrolled somewhere themselves */
+  function follow(e) {            /* e: an element, or a range of text */
+    if (!e || Date.now() - userAt < 4000) return;
+    var r = e.getBoundingClientRect(), top = 70, bottom = window.innerHeight - (bar.offsetHeight || 60) - 50;
+    if (!r.height) {               /* a picture not loaded yet has no height: go to where it sits, and settle on it once it has loaded */
+      if (!r.top && !r.left && !r.width) return;                       /* not on the page at all */
+      if (e.tagName === 'IMG' && !e.complete) e.addEventListener('load', function () { if (lit && lit[0] === e) follow(e); }, { once: true });
+      window.scrollBy({ top: r.top - top, behavior: calm() ? 'auto' : 'smooth' }); return;
+    }
+    if (r.top >= top && r.bottom <= bottom) return;
+    var to = r.height > bottom - top ? r.top - top : (r.top + r.bottom) / 2 - (top + bottom) / 2;
+    window.scrollBy({ top: to, behavior: calm() ? 'auto' : 'smooth' });
+  }
+  ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { if (!e.target.closest || !e.target.closest('.ls-bar')) userAt = Date.now(); }, { passive: true });
+  });
+  function light(blocks) {
+    (lit || []).forEach(function (b) { b.classList.remove('ls-hi'); });
+    lit = blocks && blocks.length ? blocks : null;
+    (lit || []).forEach(function (b) { b.classList.add('ls-hi'); });
+  }
+
+  /* ---- following the words: the sentence being spoken is marked, and a marker moves through it word by word ----
+     Marks are drawn with the browser's highlight ranges, so the page's own markup is never touched. Where the browser
+     has no such ranges, or a paragraph's text is not what was recorded (a formula redrawn by MathJax), the paragraph
+     highlight alone is shown. */
+  var HL = (window.CSS && CSS.highlights && window.Highlight) ? { sent: new Highlight(), word: new Highlight() } : null, maps = {}, fine = null, raf = 0;
+  if (HL) { CSS.highlights.set('ls-sent', HL.sent); CSS.highlights.set('ls-word', HL.word); document.documentElement.classList.add('ls-fine'); }
+  function charmap(id, block) {       /* the block's text as the recorder saw it: spaces collapsed, nested lists left out */
+    if (id in maps) return maps[id];
+    var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), n, nodes = [], offs = [], text = '', space = false;
+    while ((n = w.nextNode())) {
+      var inner = n.parentNode.closest('ul, ol');
+      if (inner && inner !== block && block.contains(inner)) continue;
+      for (var k = 0, v = n.nodeValue; k < v.length; k++) {
+        if (/\s/.test(v[k])) { space = text.length > 0; continue; }
+        if (space) { text += ' '; nodes.push(n); offs.push(k - 1 >= 0 ? k - 1 : 0); space = false; }
+        text += v[k]; nodes.push(n); offs.push(k);
+      }
+    }
+    return (maps[id] = { text: text, nodes: nodes, offs: offs });
+  }
+  function span(m, a, b) {
+    a = Math.max(0, Math.min(a, m.text.length - 1)); b = Math.max(a + 1, Math.min(b, m.text.length));
+    var r = document.createRange(); r.setStart(m.nodes[a], m.offs[a]); r.setEnd(m.nodes[b - 1], m.offs[b - 1] + 1); return r;
+  }
+  function unmark() { if (HL) { HL.sent.clear(); HL.word.clear(); } }
+  function words(m, c0, c1) {         /* each word of the sentence with a weight for how long it takes to say */
+    var out = [], re = /[^\s\u2014]+\u2014?/g, x, t = m.text.slice(c0, c1), sum = 0;
+    while ((x = re.exec(t))) {
+      var wd = x[0], wt = wd.replace(/[^A-Za-z]/g, '').length + 2.5 * wd.replace(/\D/g, '').length + (/[,;:)]$/.test(wd) ? 2.5 : 0) + 1;
+      sum += wt; out.push([c0 + x.index, c0 + x.index + wd.length, sum]);
+    }
+    return out;
+  }
+  function tick() {
+    raf = 0; if (!fine) return;
+    var t = aud.currentTime || 0, S = fine.sents, j = 0;
+    for (var q = 0; q < S.length; q++) if (S[q][0] <= t + 0.02) j = q;
+    if (j !== fine.j) {
+      fine.j = j; fine.w = -1; fine.words = words(fine.m, S[j][1], S[j][2]);
+      HL.sent.clear(); var r = span(fine.m, S[j][1], S[j][2]); HL.sent.add(r); follow(r);
+    }
+    var W = fine.words, end = (j + 1 < S.length ? S[j + 1][0] : fine.end) - 0.25, len = Math.max(end - S[j][0], 0.4);
+    if (W.length) {
+      var at = Math.min(Math.max((t - S[j][0]) / len, 0), 0.999) * W[W.length - 1][2], k = 0;
+      while (k < W.length - 1 && W[k][2] <= at) k++;
+      if (k !== fine.w) { fine.w = k; HL.word.clear(); HL.word.add(span(fine.m, W[k][0], W[k][1])); }
+    }
+    if (!aud.paused) raf = requestAnimationFrame(tick);
+  }
+  function passage(force) {            /* which passage of this section is being spoken, and what it is about */
+    var seg = clips[i].seg; if (!seg) return;
+    var t = aud.currentTime || 0, k = 0;
+    for (var j = 0; j < seg.length; j++) if (seg[j][0] <= t + 0.05) k = j;
+    if (k === cur && !force) { if (fine && !raf) tick(); return; }
+    cur = k;
+    var blocks = ids(seg[k]).map(function (b) { return document.querySelector('[data-ls="' + b + '"]'); }).filter(Boolean);
+    light(blocks); unmark(); fine = null;
+    if (HL && seg[k][2] && blocks.length === 1) {
+      var m = charmap(ids(seg[k])[0], blocks[0]);
+      if (m.text.length === seg[k][3]) fine = { m: m, sents: seg[k][2], end: k + 1 < seg.length ? seg[k + 1][0] : clips[i].d, j: -1, w: -1, words: [] };
+    }
+    if (!fine && HL && blocks.length === 1 && /^H[1-4]$/.test(blocks[0].tagName)) {      /* a heading is always marked while it is read: its words, never its box */
+      var all = document.createRange(); all.selectNodeContents(blocks[0]); HL.sent.add(all);
+    }
+    if (fine) tick(); else follow(blocks[0] || (k === 0 ? heads()[clips[i].h] : null));
+  }
+  function status() {
+    var left = clips.slice(i).reduce(function (a, c) { return a + c.d; }, 0) - (aud.currentTime || 0);
+    /* Two clocks, each saying what it measures. "34:52 left" alone, after a section's name, was read as the time left in
+       that section, which made a 35-minute chapter look like two hours (Ian, 2026-11-20). */
+    name.textContent = (styles().length > 1 ? TRACKS[ti].styleLabel + ' · ' : '') + 'Section ' + (i + 1) + ' of ' + clips.length + ' · ' + clips[i].t;
+    clock.innerHTML = fmt((aud.currentTime || 0) / RATES[rate]) + ' / ' + fmt((aud.duration || clips[i].d) / RATES[rate])
+      + '<span class="ls-all"> &middot; Whole Chapter: ' + fmt(Math.max(left, 0) / RATES[rate]) + ' left</span>';
+    prev.disabled = i === 0; next.disabled = i === clips.length - 1;
+  }
+  function load(j, go, at) {
+    i = j; cur = -2; aud.preload = 'metadata'; aud.src = clips[i].s; aud.defaultPlaybackRate = aud.playbackRate = RATES[rate];
+    if (at) {            /* audio fetched from a server is not there yet: ask now, and ask again once its length is known */
+      var want = at, again = function () { aud.removeEventListener('loadedmetadata', again); if (Math.abs(aud.currentTime - want) > 1) aud.currentTime = want; };
+      try { aud.currentTime = at; } catch (e) {}
+      aud.addEventListener('loadedmetadata', again);
+    }
+    status(); measure(); if (!clips[i].seg) follow(heads()[clips[i].h]);
+    try { localStorage.setItem('ls-at:' + location.pathname, i); } catch (e) {}
+    if (go) { var p = aud.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+  function label() { var on = !aud.paused; play.innerHTML = on ? '&#10074;&#10074;' : '&#9654;'; play.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+  aud.addEventListener('play', function () { label(); if (fine && !raf) tick(); }); aud.addEventListener('pause', label);
+  aud.addEventListener('error', function () { name.textContent = 'The audio could not be loaded. Check the connection and press play again.'; clock.textContent = ''; });
+  aud.addEventListener('timeupdate', function () { track.firstChild.style.width = (aud.currentTime / (aud.duration || clips[i].d) * 100) + '%'; status(); passage(false); });
+  aud.addEventListener('ended', function () { if (i < clips.length - 1) load(i + 1, true); else { label(); light(null); unmark(); fine = null; } });
+  play.onclick = function () { if (aud.paused) { var p = aud.play(); if (p && p.catch) p.catch(function () {}); } else aud.pause(); };
+  prev.onclick = function () { userAt = 0; load(Math.max(i - 1, 0), !aud.paused); };
+  next.onclick = function () { userAt = 0; load(Math.min(i + 1, clips.length - 1), !aud.paused); };
+  /* one pop-up above the bar, used for both lists: the sections of the chapter, and the playback speeds */
+  function shut() { menu.hidden = true; menu.dataset.kind = ''; [list, speed, voice].forEach(function (b) { if (b) b.setAttribute('aria-expanded', 'false'); }); }
+  function pop(kind, opener, groups) {           /* groups: [[heading, [row html], which row is chosen, what choosing one does]] */
+    if (!menu.hidden && menu.dataset.kind === kind) { shut(); return; }
+    shut(); menu.textContent = ''; menu.dataset.kind = kind; menu.className = 'ls-menu ls-' + kind;
+    groups.forEach(function (g) {
+      el('div', 'ls-menu-h', g[0], menu);
+      g[1].forEach(function (r, j) {
+        var b = btn('', r, '', menu); b.removeAttribute('aria-label'); b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', j === g[2] ? 'true' : 'false');
+        b.onclick = function () { shut(); g[3](j); };
+      });
+    });
+    measure(); menu.hidden = false; opener.setAttribute('aria-expanded', 'true');
+  }
+  function setRate(j) { rate = j; aud.defaultPlaybackRate = aud.playbackRate = RATES[rate]; speed.textContent = RATES[rate] + '×'; status(); try { localStorage.setItem('ls-rate', RATES[rate]); } catch (e) {} }
+  speed.onclick = function () {
+    pop('speed', speed, [['Speed', RATES.map(function (r) { return '<b>' + r + '×</b><span>' + (r === 1 ? 'normal' : fmt(total / r) + ' in all') + '</span>'; }), rate, setRate]]);
+  };
+  list.onclick = function () {
+    pop('sections', list, [['Sections &middot; Whole Chapter ' + fmt(total / RATES[rate]), clips.map(function (c, j) { return '<b>' + (j + 1) + '. ' + c.t.replace(/</g, '&lt;') + '</b><span>' + fmt(c.d / RATES[rate]) + '</span>'; }), i,
+      function (j) { userAt = 0; load(j, true); }]]);
+  };
+  /* another recording of the same page. Every recording has its own timings, so the place is carried over by what is
+     being said: in another voice, the same sentence (or as far through the same passage); in another version, the
+     paragraph on screen if that version speaks about it, and otherwise the start of the same section. */
+  function styles() { var out = []; (TRACKS || []).forEach(function (t) { if (out.indexOf(t.style) < 0) out.push(t.style); }); return out; }
+  function voicesOf(style) { return (TRACKS || []).filter(function (t) { return t.style === style; }); }
+  function minutes(t) { return Math.max(1, Math.round(t.clips.reduce(function (a, c) { return a + c.d; }, 0) / 60)) + ' min'; }
+  function setTrack(j) {
+    if (j < 0 || j === ti) return;
+    var was = !aud.paused, t = aud.currentTime || 0, seg = clips[i].seg || [], k = Math.max(cur, 0), old = TRACKS[ti], to = TRACKS[j], ni = i, at = 0;
+    if (to.style === old.style) {
+      var nseg = (to.clips[i] || {}).seg || [];
+      if (seg[k] && nseg[k]) {
+        var a0 = seg[k][0], a1 = k + 1 < seg.length ? seg[k + 1][0] : clips[i].d, b0 = nseg[k][0], b1 = k + 1 < nseg.length ? nseg[k + 1][0] : to.clips[i].d;
+        at = b0 + Math.min(Math.max((t - a0) / Math.max(a1 - a0, 0.1), 0), 0.98) * (b1 - b0);
+        if (fine && fine.j >= 0 && nseg[k][2] && nseg[k][2][fine.j]) at = nseg[k][2][fine.j][0];
+      }
+    } else {
+      var here = seg[k] ? ids(seg[k]) : [], found = null;
+      to.clips.forEach(function (c, ci) { (c.seg || []).forEach(function (sg, si) { if (!found && ids(sg).some(function (b) { return here.indexOf(b) >= 0; })) found = [ci, sg[0]]; }); });
+      if (found) { ni = found[0]; at = found[1]; } else ni = Math.min(i, to.clips.length - 1);
+    }
+    ti = j; clips = to.clips; index(); total = clips.reduce(function (a, c) { return a + c.d; }, 0);
+    if (to.style === old.style) { wantVoice = to.voice; try { localStorage.setItem('ls-reader', to.voice); } catch (e) {} }      /* a voice was chosen */
+    try { sessionStorage.setItem(VKEY, to.style); } catch (e) {}
+    userAt = 0; load(ni, was, at); if (!was) passage(true);
+  }
+  if (voice) voice.onclick = function () {
+    var st = styles(), now = TRACKS[ti], vs = voicesOf(now.style), groups = [];
+    if (st.length > 1) groups.push(['Version', st.map(function (x) { var tr = TRACKS[trackOf(x, now.voice)]; return '<b>' + tr.styleLabel + '</b><span>' + minutes(tr) + '</span>'; }),
+      st.indexOf(now.style), function (n) { setTrack(trackOf(st[n], wantVoice)); }]);
+    if (vs.length > 1) groups.push(['Voice', vs.map(function (v) { return '<b>' + v.voice + '</b><span>' + (v.note || '') + '</span>'; }),
+      vs.indexOf(now), function (n) { setTrack(TRACKS.indexOf(vs[n])); }]);
+    else if (st.length > 1) groups.push(['Voice', ['<b>' + now.voice + '</b><span>the only voice for this version</span>'], 0, function () {}]);
+    pop('voice', voice, groups);
+  };
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') shut(); });
+  document.addEventListener('click', function (ev) { if (!menu.hidden && ev.target.closest && !ev.target.closest('.ls-menu, .ls-list, .ls-speed, .ls-voice')) shut(); }, true);
+  track.onclick = function (ev) { var r = track.getBoundingClientRect(); userAt = 0; aud.currentTime = (ev.clientX - r.left) / r.width * (aud.duration || clips[i].d); };
+  /* tap a narrated block to hear it from there */
+  document.addEventListener('click', function (ev) {
+    if (!open || !ev.target.closest) return;
+    if (ev.target.closest('a, button, summary, input, .df-term, .ls-bar, .ls-menu, .pmw, .tpw, .sdg, .pertw')) return;
+    var b = ev.target.closest('[data-ls]'); if (!b) return;
+    var w = where[b.getAttribute('data-ls')]; if (!w) return;
+    userAt = 0;
+    if (w[0] === i) { aud.currentTime = clips[i].seg[w[1]][0]; if (aud.paused) play.onclick(); passage(true); }
+    else load(w[0], true, clips[w[0]].seg[w[1]][0]);
+  });
+  pill.onclick = function () {
+    open = true; bar.hidden = false; pill.hidden = true; document.body.classList.add('ls-open'); measure();
+    /* start from the section on screen, not from the top */
+    var hs = heads(), best = i, y = 1e9;
+    clips.forEach(function (c, j) { var h = hs[c.h]; if (!h) return; var t = h.getBoundingClientRect().top; if (t > -40 && t < y) { y = t; best = j; } });
+    if (y < window.innerHeight) i = best;
+    userAt = 0; load(i, true);
+  };
+  close.onclick = function () { shut(); aud.pause(); open = false; bar.hidden = true; pill.hidden = false; document.body.classList.remove('ls-open'); light(null); unmark(); fine = null; };
+  pill.innerHTML = '&#127911; Listen &middot; Whole Chapter ' + Math.max(1, Math.round(total / 60 / RATES[rate])) + ' min';     /* how long, and of what, before anyone presses it */
+  window.__ls = { get clips() { return clips; }, tracks: TRACKS, track: function () { return ti; }, audio: aud, lit: function () { return lit && lit[0]; }, fine: function () { return fine; }, marks: function () { return HL ? [HL.sent.size, HL.word.size] : null; } };
+})();
+</script>
+</body>
+</html>
