@@ -64,7 +64,7 @@ _kokoro = None
 # ---------------------------------------------------------------- text
 # reading a page as written (no script): symbols into words
 SAY = [(r'\bES\b', 'early start'), (r'\bEF\b', 'early finish'), (r'\bLS\b', 'late start'), (r'\bLF\b', 'late finish'),
-       ('→', ' to '), ('−', ' minus '), ('÷', ' divided by '), ('×', ' times '), ('=', ' equals '), ('≤', ' at most '),
+       ('→', ' to '), ('≠', ' is not the same as '), ('−', ' minus '), ('÷', ' divided by '), ('×', ' times '), ('=', ' equals '), ('≤', ' at most '),
        (r'£(\d[\d,.]*\d|\d)', r'\1 pounds'),
        (r'\$(\d[\d,]*\d|\d)(?!\.\d|\d)', r'\1 dollars'), (r' \+ ', ' plus '), ('σ', ' sigma '), ('μ', ' mu '), (r'\)\(', ' times '), ('>', ' over '),
        (r'\bwk\b', 'week'), ('--', ' none '), ('&', ' and '), (r'\bvs\.', 'versus'),
@@ -214,7 +214,11 @@ def say(text):
     text = re.sub(r'(?<=[A-Za-z])\s/\s(?=[A-Za-z])', ' or ', text)                # Hiring / Layoffs
     text = re.sub(r'(?<=\d)\s*lbs?\.(?=\s+[A-Z])', ' pounds.', text)
     text = re.sub(r'(?<=\d)\s*lbs?\b\.?', ' pounds', text)
+    text = re.sub(r'([$£]\d[\d,.]*)\s?([MB])\b', lambda m: m.group(1) + ' ' + {'M': 'million', 'B': 'billion'}[m.group(2)], text)     # $120M, as a Concise page writes it
     text = MONEY.sub(money, text)
+    text = re.sub(r'[~≈]\s*(?=[\d$£])', 'about ', text)                         # ~13,800 was read "tilde thirteen thousand"
+    text = re.sub(r'(?<=[a-z])/(?=(?:year|month|week|day|hour|unit|person|mile|night)\b)', ' per ', text)      # 180 days/year
+    text = re.sub(r'\b(?!and/or\b)([a-z]{3,})/(?=[a-z]{3,}\b)', r'\1 and ', text)     # hosts/guests, beef/pork: the voice said "slash" or nothing
     for a, b in SAY:
         text = re.sub(a, b, text)
     text = GROUPED.sub(grouped, text)

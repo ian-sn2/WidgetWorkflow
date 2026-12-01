@@ -1,0 +1,164 @@
+Automatic listening check: GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Balanced.html
+
+640 takes recorded (102.0 minutes). 592 were heard exactly as written.
+23 have a word or number that may be wrong. 14 names or technical terms were spelled differently by the listener.
+To listen to: 4.8 minutes, in GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Balanced.listen-to-these.mp3 (one sentence for each item below, in this order).
+
+WORDS OR NUMBERS THAT MAY BE WRONG
+
+1. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: Restaurant Cases: McDonald's in India, Starbucks in Australia, KFC in China.
+   heard:   [static]
+   differs: "restaurant case mcdonald in india starbuck in australia kfc in china" heard as "static"
+
+2. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: Yum! Brands/KFC in China (local front, scalable back): Cultural distance in cuisine and eating habits combined with administrative and geographic distance. KFC adapted the menu with congee and other regional dishes, hired local managers, and relied on local feedback, while aggregating a brand and restaurant skills that transfer across a growing network. (Yum China became a separately listed company in 2016.).
+   heard:   Yum, brand/KFC in China, local front, scalable back, cultural distance in cuisine and eating habits combined with administrative and geographic distance. KFC adapted the menu with Kanji and other regional dishes, hired local managers, and relied on local feedback while aggregating a brand and restaurant skills that transfer across a growing network. Yum China became a separately listed company in 2016.
+   differs: "congee" heard as "kanji"
+
+3. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: Danone and Wahaha (China; dispute 2007 to 09): Danone entered through a joint venture to bridge cultural and institutional distance. The partner then sold Danone's products under its own label, and both sides fought over proceeds. The legal agreement was too weak to hold the venture together.
+   heard:   Denon and Wuhaha, China. Dispute 2007-09, Denon entered through a joint venture to bridge cultural and institutional distance. The partner then sold Denon's products under its own label, and both sides fought over proceeds. The legal agreement was too weak to hold the venture together.
+   differs: "to" heard as "(nothing)"
+
+4. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: The Cases Side by Side.
+   heard:   for cases side by side.
+   differs: "the" heard as "for"
+
+5. Tesco in America: A Case Study in Cultural Distance [full, Leda]
+   written: Self-service: lean staffing and entirely self-service checkout, in 2007, years before self-checkout became common in American stores.
+   heard:   Self Service. Weaned staffing an entirely self-service checkout in 2007, years before self-checkout became common in American stores.
+   differs: "lean" heard as "weaned"; "and" heard as "an"
+
+6. Tesco in America: A Case Study in Cultural Distance [full, Leda]
+   written: 1.2 billion pounds: total profit impact of the exit, including the trading loss plus roughly 1.0 billion pounds of non-cash write-downs and provisions. Over its first five years the venture's cumulative losses exceeded 1.5 billion dollars.
+   heard:   £1.2 billion, total profit impact of the exit, including the trading loss, plus roughly £1.0 billion of non-cash write-downs and provisions. Over its first five years, the venture's cumulative losses exceeded $1.5 billion.
+   differs: "pound" heard as "(nothing)"; "pound" heard as "(nothing)"
+
+7. Airbnb in Japan: A Case Study in Administrative Distance [full, Leda]
+   written: The 2018 Law: Legalizing and Regulating at Once.
+   heard:   the 2018 law legalizing and regulating it once.
+   differs: "at" heard as "it"
+
+8. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: McDonald's in India (successful fit): The dominant friction was cultural: religious dietary norms and widespread vegetarianism ruled out a beef-based menu. Geographic and economic distance compounded it, a vast, low-income subcontinent with limited cold-chain capacity.
+   heard:   McDonald's in India, a successful fit. The dominant friction was cultural. Religious dietary norms and widespread vegetarianism ruled out a beef-based menu. Geographic and economic distance compounded it, a vast low-income subcontinent with limited cold chain capacity.
+   differs: "(nothing)" heard as "a"
+
+9. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: Yum! Brands/KFC in China (local front, scalable back): Cultural distance in cuisine and eating habits combined with administrative and geographic distance. KFC adapted the menu with congee and other regional dishes, hired local managers, and relied on local feedback, while aggregating a brand and restaurant skills that transfer across a growing network. (Yum China became a separately listed company in 2016.).
+   heard:   Yum! Brands/KFC in China, Local Front, Scalable Back. Cultural distance in cuisine and eating habits combined with administrative and geographic distance. KFC adapted the menu with Kanji and other regional dishes, hired local managers, and relied on local feedback, while aggregating a brand and restaurant skills that transfer across a growing network. Yum! China became a separately listed company in 2016.
+   differs: "congee" heard as "kanji"
+
+10. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: Danone and Wahaha (China; dispute 2007 to 09): Danone entered through a joint venture to bridge cultural and institutional distance. The partner then sold Danone's products under its own label, and both sides fought over proceeds. The legal agreement was too weak to hold the venture together.
+   heard:   Dénaune and Wuhaha, China. Dispute 2007-09, Dénaune entered through a joint venture to bridge cultural and institutional distance. The partner then sold Dénaune's products under its own label, and both sides fought over proceeds. The legal agreement was too weak to hold the venture together.
+   differs: "to" heard as "(nothing)"
+
+11. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: Carlsberg and Baltika (Russia): Western brewers had local operations and local staff, yet the state seized their assets. Carlsberg lost control of Baltika in 2023 and finished withdrawing from Russia in December 2024. Local presence does not insulate an investment from state intervention once political risk becomes decisive.
+   heard:   Karlsberg and Baltica, Russia, Western brewers had local operations and local staff, yet the state seized their assets. Karlsberg lost control of Baltica in 2023 and finished withdrawing from Russia in December 2024. Local presence does not insulate an investment from state intervention once political risk becomes decisive.
+   differs: "carlsberg" heard as "karlsberg"; "carlsberg" heard as "karlsberg"
+
+12. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: The Cases Side by Side.
+   heard:   The case is side by side.
+   differs: "(nothing)" heard as "is"
+
+13. Tesco in America: A Case Study in Cultural Distance [full, Kore]
+   written: 1.2 billion pounds: total profit impact of the exit, including the trading loss plus roughly 1.0 billion pounds of non-cash write-downs and provisions. Over its first five years the venture's cumulative losses exceeded 1.5 billion dollars.
+   heard:   £1.2 billion total profit impact of the exit, including the trading loss plus roughly £1.0 billion of non-cash write-downs and provisions. Over its first five years, the venture's cumulative losses exceeded $1.5 billion.
+   differs: "pound" heard as "(nothing)"; "pound" heard as "(nothing)"
+
+14. Tesco in America: A Case Study in Cultural Distance [full, Kore]
+   written: The case fixes the repeatable method: identify the CAGE differences that matter, explain which business lever they affect, choose an AAA response, and test whether it created value. The next case, Airbnb in Japan, applies the method to administrative distance.
+   heard:   The case fixes the repeatable method, identify the cage differences that matter, explain which business lever they affect, choose and triple-A response, and test whether it created value. The next case, Airbnb in Japan, applies the method to administrative distance.
+   differs: "an aaa" heard as "and triple a"
+
+15. Airbnb in Japan: A Case Study in Administrative Distance [full, Kore]
+   written: How Airbnb Scaled an Existing Practice.
+   heard:   How Airbnb Scaled in Existing Practice
+   differs: "an" heard as "in"
+
+16. Airbnb in Japan: A Case Study in Administrative Distance [full, Kore]
+   written: Comply: verify permits and delist any property that could not show it was permitted.
+   heard:   Comply, verify permits, and to list any property that could not show it was permitted.
+   differs: "delist" heard as "to list"
+
+17. Airbnb in Japan: A Case Study in Administrative Distance [full, Kore]
+   written: Administrative distance is the binding constraint. Culture, mileage, and traveler incomes did not change in June 2018; the formal rules did. The causal chain: a new law imposed registration and compliance duties; many hosts lacked permission or paperwork; the platform pulled unverified properties; and the market saw less availability, cancellations, and uncertainty.
+   heard:   Administrative distance is the binding constraint. Culture, mileage, and traveler incomes did not change in June 2018. The formal rules did. The causal chain. A new law imposed registration and compliance duties. The platform pulled unverified properties, and the market saw less availability, cancellations, and uncertainty.
+   differs: "many host lacked permission or paperwork" heard as "(nothing)"
+
+18. Restaurant Cases: McDonald's in India, Starbucks in Australia, KFC in China [summary, Leda]
+   written: Restaurant Cases: McDonald's in India, Starbucks in Australia, KFC in China.
+   heard:   [static]
+   differs: "restaurant case mcdonald in india starbuck in australia kfc in china" heard as "static"
+
+19. The Cases Side by Side [summary, Leda]
+   written: The Cases Side by Side.
+   heard:   for cases side by side.
+   differs: "the" heard as "for"
+
+20. The 2018 Law: Legalizing and Regulating at Once [summary, Leda]
+   written: The 2018 Law: Legalizing and Regulating at Once.
+   heard:   the 2018 law legalizing and regulating it once.
+   differs: "at" heard as "it"
+
+21. Revisiting Earlier Cases Through Both Frameworks [summary, Kore]
+   written: The earlier cases can now be read again, each as a CAGE diagnosis paired with an AAA response.
+   heard:   The earlier cases can now be read again. Each is a CAGE diagnosis paired with an NAAA response.
+   differs: "as" heard as "is"; "aaa" heard as "naaa"
+
+22. The Cases Side by Side [summary, Kore]
+   written: The Cases Side by Side.
+   heard:   The case is side by side.
+   differs: "(nothing)" heard as "is"
+
+23. How Airbnb Scaled an Existing Practice [summary, Kore]
+   written: How Airbnb Scaled an Existing Practice.
+   heard:   How Airbnb Scaled in Existing Practice
+   differs: "an" heard as "in"
+
+NAMES AND TECHNICAL TERMS (the listener cannot spell these; hear each once and judge the pronunciation)
+
+24. pankaj ghemawat: heard as "punkage gemmawat", "punkage gammawatt" (4 times)
+25. procter: heard as "proctor"
+26. danone: heard as "denon", "d naune" (7 times)
+27. wahaha: heard as "wuhaha" (2 times)
+28. baltika: heard as "baltica" (4 times)
+29. distinguish: heard as "distinguished" (2 times)
+30. minshuku: heard as "minjuku", "menshiku", "minxuku", "minchiku" (6 times)
+31. ryokan: heard as "re oken", "ryokin" (4 times)
+32. hofstede: heard as "hofstad" (2 times)
+33. recognized: heard as "recognize"
+34. lodging: heard as "lodge in"
+35. change: heard as "chain"
+36. weight: heard as "wage"
+37. minpaku: heard as "mimpaku"
+
+HARD WORDS: LOOKED UP AND TAUGHT TO THE VOICE
+
+Every rare word was looked up before recording and the voice was told how to say it.
+31 came from the built-in dictionary. 11 came from Wiktionary, were built from a prefix and a known word, or were entered by hand:
+hear those once in GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Balanced.hard-words.mp3 (each word said alone, in this order). A wrong one is corrected in
+scripts/ideas/narration/pronounce.json and is then right in every chapter.
+
+   baltika            BAHL-tih-kuh               /ˈbɑltɪkə/   Russian brewer; entered by hand, 2026-11-30: confirm by ear
+   danone             duh-NOHN                   /dəˈnoʊn/   French company name; entered by hand, 2026-11-30: confirm by ear
+   euroization        yuu-roh-uh-ZAY-shuhn       /ˌjʊɹoʊəˈzeɪʃən/   by analogy with dollarization; entered by hand, 2026-11-30: confirm by ear
+   ghemawat           GEH-muh-waht               /ˈɡɛməwɑt/   surname (Pankaj Ghemawat); entered by hand, 2026-11-30: confirm by ear
+   hakuba             hah-KOO-bah                /hɑˈkubɑ/   Japanese place name; entered by hand, 2026-11-30: confirm by ear
+   hofstede           HAHF-stehd                 /ˈhɑfstɛd/   surname (Geert Hofstede); entered by hand, 2026-11-30: confirm by ear
+   minpaku            MIHN-pah-koo               /ˈmɪnpɑku/   Japanese: private lodging; entered by hand, 2026-11-30: confirm by ear
+   minshuku           MIHN-shoo-koo              /ˈmɪnʃuku/   Japanese: family-run guesthouse; entered by hand, 2026-11-30: confirm by ear
+   pankaj             PUHNG-kuhj                 /ˈpʌŋkədʒ/   given name; entered by hand, 2026-11-30: confirm by ear
+   wagaya             wah-GAH-yah                /wɑˈɡɑjɑ/   Japanese: our home; entered by hand, 2026-11-30: confirm by ear
+   wahaha             wah-HAH-hah                /wɑˈhɑhɑ/   Chinese company name; entered by hand, 2026-11-30: confirm by ear
+
+   from the dictionary: aggregating (A-gruh-gay-tihng), andorra (an-DAW-ruh), carrefour (keh-ruh-FUUR), cellophane (SEH-luh-fayn), classifier (KLA-suh-fy-er), collectivist (kuh-LEHK-tuh-vuhst), congee (KAHN-jee), consolidate (kuhn-SAH-luh-dayt), delist (dee-LIHST), dollarization (dah-ler-uh-ZAY-shuhn), friction (FRIHK-shuhn), homestay (HOHM-stay), innkeeper (IHN-kee-per), misfile (mihs-FYL), misfired (mihs-FY-erd), nearshoring (NIHR-shaw-rihng), overexpansion (oh-ver-ihk-SPAN-shuhn), overwhelm (oh-verh-WEHLM), perishable (PEH-ruh-shuh-buhl), profitably (PRAH-fuh-tuh-blee), recur (ruh-KER), repeatable (ruh-PEE-tuh-buhl), restate (ree-STAYT), rulebook (ROOL-buuk), ryokan (ree-OH-kuhn), shutdown (SHUHT-down), standardize (STAN-der-dyz), survivable (ser-VY-vuh-buhl), understate (uhn-der-STAYT), vegetarianism (veh-juh-TEH-ree-uh-nih-zuhm), yucaipa (yoo-KY-puh)
+
+NO PRONUNCIATION FOUND: the voice guessed these. They are at the end of the same clip. Add the ones it gets wrong to pronounce.json.
+
+   carlsberg, dollarized, dollarizing, hostless, sainsbury

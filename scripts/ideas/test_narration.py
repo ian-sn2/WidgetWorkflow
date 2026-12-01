@@ -64,6 +64,8 @@ _quiet = lambda sec: _np.zeros(int(sec * narrate.RATE), dtype=_np.float32)
 _three = ['One one one.', 'Two two two.', 'Six six six.']
 _take = _np.concatenate([_tone(1.0), _quiet(0.9), _tone(1.0), _quiet(0.2), _tone(1.0)])
 check('a pause is settled in place', repr([round(b - a, 2) for _, (a, b) in narrate.boundaries(narrate.settle(_take, _three, [1, 2]), _three)]), '[%s, %s]' % (narrate.PAUSE[1], narrate.PAUSE[0]))
+check('terse notes', say('~10,000 sq ft; ~1/5 the size; ≈150 stores; lent buyer $120M; £1.2B in all; Max 180 days/year; supported hosts/guests; no beef/pork; and/or; N/A; 24/7; service norms ≠ U.S. norms'),
+      'about ten thousand sq ft', 'about 1/5', 'about 150 stores', '120 million dollars;', '1.2 billion pounds in', '180 days per year', 'hosts and guests', 'beef and pork', 'and/or', 'N/A', '24/7', 'norms is not the same as U.S.', absent=('~', '≈', '≠', '$', '£'))
 check('signed', say('Monthly Inventory Change: +200, then −150'), 'plus 200', 'minus 150')
 check('cell', say('Layoff Cost: $ 600; # of Workers = 10; Hiring / Layoffs; and/or'), '600 dollars', 'Number of Workers equals 10', 'Hiring or Layoffs', 'and/or')
 # a figure is never read out part by part: one passage, from its note, or just its name

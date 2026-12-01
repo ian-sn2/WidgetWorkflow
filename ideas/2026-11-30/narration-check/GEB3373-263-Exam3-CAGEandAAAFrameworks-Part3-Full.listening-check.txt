@@ -1,0 +1,187 @@
+Automatic listening check: GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full.html
+
+662 takes recorded (109.7 minutes). 606 were heard exactly as written.
+27 have a word or number that may be wrong. 17 names or technical terms were spelled differently by the listener.
+To listen to: 6.3 minutes, in GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full.listen-to-these.mp3 (one sentence for each item below, in this order).
+
+WORDS OR NUMBERS THAT MAY BE WRONG
+
+1. Designing the Response: The AAA Framework [full, Leda]
+   written: CAGE supplements the earlier market-attractiveness analysis rather than replacing it. The full sequence has four steps: attractiveness asks whether demand is worth pursuing; CAGE asks what makes entry difficult; AAA asks what the firm should adapt, share, or exploit; and operating results test whether the strategy makes money. Attractiveness answers why enter?; the two frameworks answer how do we compete?
+   heard:   Cage supplements the earlier market attractiveness analysis rather than replacing it. The full sequence has four steps. Attractiveness asks whether demand is worth pursuing. Cage asks what makes entry difficult. AAA, [AUDIO OUT] asks what the firm should adapt, share, or exploit, and operating results test whether the strategy makes money. Attractiveness answers, "Why enter?" The two frameworks answer, "How do we compete?"
+   differs: "(nothing)" heard as "audio out"
+
+2. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: Restaurant Cases: McDonald's in India, Starbucks in Australia, KFC in China.
+   heard:   [static]
+   differs: "restaurant case mcdonald in india starbuck in australia kfc in china" heard as "static"
+
+3. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: Yum! Brands/KFC in China (local front, scalable back): Cultural distance in cuisine and eating habits combined with administrative and geographic distance: local institutions, the food supply, and reach into the interior. KFC adapted the menu with congee and other regional dishes, hired local managers, and relied on local feedback, while aggregating a brand and set of restaurant skills that transfer across a growing network.
+   heard:   YUM! Brands KFC in China, Local Front, Scalable Back, Cultural distance in cuisine and eating habits combined with administrative and geographic distance. local institutions, the food supply, and reach into the interior. KFC adapted the menu with Kanji and other regional dishes, hired local managers, and relied on local feedback, while aggregating a brand and set of restaurant skills that transfer across a growing network.
+   differs: "congee" heard as "kanji"
+
+4. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: Danone and Wahaha (China; dispute 2007 to 09): Danone entered through a joint venture with a local partner to bridge cultural and institutional distance. The partner then sold Danone's products under its own label, and the two sides fought over dividing the proceeds. The partner delivered market access but not control, and the legal agreement was too weak to hold the venture together.
+   heard:   Danone in Wuhaha, China, dispute 2007-09, Danone entered through a joint venture with a local partner to bridge cultural and institutional distance. The partner then sold Danone's products under its own label, and the two sides fought over dividing the proceeds. The partner delivered market access but not control, and the legal agreement was too weak to hold the venture together.
+   differs: "and wahaha" heard as "in wuhaha"
+
+5. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: Carlsberg and Baltika (Russia): Western brewers in Russia had local operations and local staff, yet the state seized their assets and handed them to figures close to the government. Carlsberg lost control of Baltika in 2023 and finished withdrawing from Russia in December 2024. Local presence does not insulate an investment from state intervention once political risk becomes decisive.
+   heard:   Carlsberg in Baltica, Russia. Western brewers in Russia had local operations and local staff, yet the state seized their assets and handed them to figures close to the government. Carlsberg lost control of Baltica in 2023 and finished withdrawing from Russia in December 2024. Local presence does not insulate an investment from state intervention once political risk becomes decisive.
+   differs: "and baltika" heard as "in baltica"
+
+6. Revisiting Earlier Cases Through Both Frameworks [full, Leda]
+   written: The Cases Side by Side.
+   heard:   for cases side by side.
+   differs: "the" heard as "for"
+
+7. Tesco in America: A Case Study in Cultural Distance [full, Leda]
+   written: Second, prepared meals were ahead of their time: Americans in 2007 cooked at home or ordered takeout, though meal kits and supermarket ready meals have since become routine. Past success in markets as distant as Thailand, plus the apparently small cultural gap, also led Tesco to forgo an American research partner that might have caught these errors.
+   heard:   Second, prepared meals were ahead of their time. Americans in 2007 cooked at home or ordered takeout, though meal kits and supermarket-ready meals have since become routine. Past success in markets as distant as Thailand, plus the apparently small cultural gap, also led Tesco to forego an American research partner that might have caught these errors.
+   differs: "forgo" heard as "forego"
+
+8. Tesco in America: A Case Study in Cultural Distance [full, Leda]
+   written: 1.2 billion pounds: total profit impact of the exit, which includes the trading loss plus roughly 1.0 billion pounds of non-cash write-downs and provisions. Over its first five years the venture's cumulative losses exceeded 1.5 billion dollars.
+   heard:   £1.2 billion, total profit impact of the exit, which includes the trading loss, plus roughly £1.0 billion of non-cash write-downs and provisions. Over its first five years, the venture's cumulative losses exceeded $1.5 billion.
+   differs: "pound" heard as "(nothing)"; "pound" heard as "(nothing)"
+
+9. Airbnb in Japan: A Case Study in Administrative Distance [full, Leda]
+   written: Beyond global hotel chains, travelers can choose three traditional lodging types, each requiring a license: a simple-lodging license for a home opening rooms to guests, or a commercial license for a small inn or pension. The table below compares them:
+   heard:   Beyond global hotel chains, travelers can choose three traditional lodging types, each requiring a license. A simple lodging license for a home opening rooms to guests, or a commercial license for a small inner pension. The table below compares them
+   differs: "inn or" heard as "inner"
+
+10. Airbnb in Japan: A Case Study in Administrative Distance [full, Leda]
+   written: The 2018 Law: Legalizing and Regulating at Once.
+   heard:   the 2018 law legalizing and regulating it once.
+   differs: "at" heard as "it"
+
+11. Diagnosing Distance: The CAGE Framework [full, Kore]
+   written: Physical delivery raises geographic distance, especially when freshness is involved. A streaming service's product reaches customers directly but as software, so its geographic distance is low. Shelf-stable food sits between fresh produce and software.
+   heard:   Physical delivery raises geographic distance, especially when freshness is involved. A streaming services product reaches customers directly but has software, so its geographic distance is low. Shuff stable food sits between fresh produce and software.
+   differs: "shelf" heard as "shuff"
+
+12. Designing the Response: The AAA Framework [full, Kore]
+   written: Aggregation rests on economies of scale: as output rises, the cost of each additional unit falls, the advantage of mass production. A global firm captures those savings by sharing assets across markets: the brand and core technology, and the systems for purchasing, training, IT, and distribution. The central refrigeration-monitoring systems at grocers such as Carrefour and Aldi are an example, once the system exists for one store, adding thousands more costs little.
+   heard:   Aggregation rests on economies of scale. As output rises, the cost of each additional unit falls, the advantage of mass production. A global firm captures those savings by sharing assets across markets. The brand and core technology and the systems for purchasing, training, IT, and distribution. The central refrigeration monitoring systems at Grocer's such as Care4 and Aldi are an example once the system exists for one store, adding thousands more costs little.
+   differs: "carrefour" heard as "care4"
+
+13. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: Yum! Brands/KFC in China (local front, scalable back): Cultural distance in cuisine and eating habits combined with administrative and geographic distance: local institutions, the food supply, and reach into the interior. KFC adapted the menu with congee and other regional dishes, hired local managers, and relied on local feedback, while aggregating a brand and set of restaurant skills that transfer across a growing network.
+   heard:   Yum. Brands/KFC in China. Local front, scalable back. Cultural distance and cuisine and eating habits combined with administrative and geographic distance. Local institutions, the food supply, and reach into the interior. KFC adapted the menu with Kanji and other regional dishes, hired local managers, and relied on local feedback while aggregating a brand and set of restaurant skills that transfer across a growing network.
+   differs: "congee" heard as "kanji"
+
+14. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: Danone and Wahaha (China; dispute 2007 to 09): Danone entered through a joint venture with a local partner to bridge cultural and institutional distance. The partner then sold Danone's products under its own label, and the two sides fought over dividing the proceeds. The partner delivered market access but not control, and the legal agreement was too weak to hold the venture together.
+   heard:   Denon in Wuhaha, China. Dispute 2007-09. Denon entered through a joint venture with a local partner to bridge cultural and institutional distance. The partner then sold Denon's products under its own label, and the two sides fought over dividing the proceeds. The partner delivered market access but not control, and the legal agreement was too weak to hold the venture together.
+   differs: "to" heard as "(nothing)"
+
+15. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: Carlsberg and Baltika (Russia): Western brewers in Russia had local operations and local staff, yet the state seized their assets and handed them to figures close to the government. Carlsberg lost control of Baltika in 2023 and finished withdrawing from Russia in December 2024. Local presence does not insulate an investment from state intervention once political risk becomes decisive.
+   heard:   Karlsberg and Baltica, Russia Western brewers in Russia had local operations and local staff, yet the state seized their assets and handed them to figures close to the government. Karlsberg lost control of Baltica in 2023 and finished withdrawing from Russia in December 2024. Local presence does not insulate an investment from state intervention once political risk becomes decisive.
+   differs: "carlsberg" heard as "karlsberg"; "carlsberg" heard as "karlsberg"
+
+16. Revisiting Earlier Cases Through Both Frameworks [full, Kore]
+   written: The Cases Side by Side.
+   heard:   The case is side by side.
+   differs: "(nothing)" heard as "is"
+
+17. Tesco in America: A Case Study in Cultural Distance [full, Kore]
+   written: Second, prepared meals were ahead of their time: Americans in 2007 cooked at home or ordered takeout, though meal kits and supermarket ready meals have since become routine. Past success in markets as distant as Thailand, plus the apparently small cultural gap, also led Tesco to forgo an American research partner that might have caught these errors.
+   heard:   Second, prepared meals were ahead of their time. Americans in 2007 cooked at home or ordered takeout, though meal kits and supermarket-ready meals have since become routine. Past success in markets as distant as Thailand, plus the apparently small cultural gap, also led Tesco to forego an American research partner that might have caught these errors.
+   differs: "forgo" heard as "forego"
+
+18. Tesco in America: A Case Study in Cultural Distance [full, Kore]
+   written: 1.2 billion pounds: total profit impact of the exit, which includes the trading loss plus roughly 1.0 billion pounds of non-cash write-downs and provisions. Over its first five years the venture's cumulative losses exceeded 1.5 billion dollars.
+   heard:   £1.2 billion total profit impact of the exit, which includes the trading loss, plus roughly £1.0 billion of non-cash write-downs and provisions. Over its first five years, the venture's cumulative losses exceeded $1.5 billion.
+   differs: "pound" heard as "(nothing)"; "pound" heard as "(nothing)"
+
+19. Airbnb in Japan: A Case Study in Administrative Distance [full, Kore]
+   written: How Airbnb Scaled an Existing Practice.
+   heard:   How Airbnb Scaled in Existing Practice
+   differs: "an" heard as "in"
+
+20. Airbnb in Japan: A Case Study in Administrative Distance [full, Kore]
+   written: Comply: verify permits and delist any property that could not show it was permitted.
+   heard:   Comply, verify permits, and to list any property that could not show it was permitted.
+   differs: "delist" heard as "to list"
+
+21. Airbnb in Japan: A Case Study in Administrative Distance [full, Kore]
+   written: Two communications efforts supported the rebuilding. The Japanese-language Wagaya (our home) campaign of September 2018 aimed to restore the brand's image with Japanese consumers; an ad signals how a brand positions itself, not whether its listings are legal.
+   heard:   Two communications efforts supported the rebuilding. The Japanese-language Wagaya Our Home campaign of September 2018 aimed to restore the brand's image with Japanese consumers and add signals how a brand positions itself, not whether its listings are legal.
+   differs: "an ad" heard as "and add"
+
+22. Restaurant Cases: McDonald's in India, Starbucks in Australia, KFC in China [summary, Leda]
+   written: Restaurant Cases: McDonald's in India, Starbucks in Australia, KFC in China.
+   heard:   [static]
+   differs: "restaurant case mcdonald in india starbuck in australia kfc in china" heard as "static"
+
+23. The Cases Side by Side [summary, Leda]
+   written: The Cases Side by Side.
+   heard:   for cases side by side.
+   differs: "the" heard as "for"
+
+24. The 2018 Law: Legalizing and Regulating at Once [summary, Leda]
+   written: The 2018 Law: Legalizing and Regulating at Once.
+   heard:   the 2018 law legalizing and regulating it once.
+   differs: "at" heard as "it"
+
+25. Revisiting Earlier Cases Through Both Frameworks [summary, Kore]
+   written: The earlier cases can now be read again, each as a CAGE diagnosis paired with an AAA response.
+   heard:   The earlier cases can now be read again. Each is a CAGE diagnosis paired with an NAAA response.
+   differs: "as" heard as "is"; "aaa" heard as "naaa"
+
+26. The Cases Side by Side [summary, Kore]
+   written: The Cases Side by Side.
+   heard:   The case is side by side.
+   differs: "(nothing)" heard as "is"
+
+27. How Airbnb Scaled an Existing Practice [summary, Kore]
+   written: How Airbnb Scaled an Existing Practice.
+   heard:   How Airbnb Scaled in Existing Practice
+   differs: "an" heard as "in"
+
+NAMES AND TECHNICAL TERMS (the listener cannot spell these; hear each once and judge the pronunciation)
+
+28. embarrassed: heard as "embarras" (2 times)
+29. pankaj ghemawat: heard as "punkage gemmawat", "punkage gammawatt" (4 times)
+30. baltika: heard as "baltica" (3 times)
+31. publix: heard as "public" (4 times)
+32. distinguish: heard as "distinguished" (2 times)
+33. minshuku: heard as "minjuku", "menshiku", "minxuku", "minchiku" (6 times)
+34. ryokan: heard as "re oken", "ryokin" (4 times)
+35. hofstede: heard as "hofstad" (2 times)
+36. procter: heard as "proctor"
+37. arbitrage in: heard as "arbitration"
+38. culture alone: heard as "cultural loan"
+39. danone and wahaha: heard as "denon in wuhaha"
+40. danone: heard as "denon" (3 times)
+41. lodging: heard as "lodge in"
+42. change: heard as "chain"
+43. weight: heard as "wage"
+44. minpaku: heard as "mimpaku"
+
+HARD WORDS: LOOKED UP AND TAUGHT TO THE VOICE
+
+Every rare word was looked up before recording and the voice was told how to say it.
+30 came from the built-in dictionary. 11 came from Wiktionary, were built from a prefix and a known word, or were entered by hand:
+hear those once in GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Full.hard-words.mp3 (each word said alone, in this order). A wrong one is corrected in
+scripts/ideas/narration/pronounce.json and is then right in every chapter.
+
+   baltika            BAHL-tih-kuh               /ˈbɑltɪkə/   Russian brewer; entered by hand, 2026-11-30: confirm by ear
+   danone             duh-NOHN                   /dəˈnoʊn/   French company name; entered by hand, 2026-11-30: confirm by ear
+   euroization        yuu-roh-uh-ZAY-shuhn       /ˌjʊɹoʊəˈzeɪʃən/   by analogy with dollarization; entered by hand, 2026-11-30: confirm by ear
+   ghemawat           GEH-muh-waht               /ˈɡɛməwɑt/   surname (Pankaj Ghemawat); entered by hand, 2026-11-30: confirm by ear
+   hakuba             hah-KOO-bah                /hɑˈkubɑ/   Japanese place name; entered by hand, 2026-11-30: confirm by ear
+   hofstede           HAHF-stehd                 /ˈhɑfstɛd/   surname (Geert Hofstede); entered by hand, 2026-11-30: confirm by ear
+   minpaku            MIHN-pah-koo               /ˈmɪnpɑku/   Japanese: private lodging; entered by hand, 2026-11-30: confirm by ear
+   minshuku           MIHN-shoo-koo              /ˈmɪnʃuku/   Japanese: family-run guesthouse; entered by hand, 2026-11-30: confirm by ear
+   pankaj             PUHNG-kuhj                 /ˈpʌŋkədʒ/   given name; entered by hand, 2026-11-30: confirm by ear
+   wagaya             wah-GAH-yah                /wɑˈɡɑjɑ/   Japanese: our home; entered by hand, 2026-11-30: confirm by ear
+   wahaha             wah-HAH-hah                /wɑˈhɑhɑ/   Chinese company name; entered by hand, 2026-11-30: confirm by ear
+
+   from the dictionary: aggregating (A-gruh-gay-tihng), andorra (an-DAW-ruh), carrefour (keh-ruh-FUUR), cellophane (SEH-luh-fayn), classifier (KLA-suh-fy-er), collectivist (kuh-LEHK-tuh-vuhst), congee (KAHN-jee), consolidate (kuhn-SAH-luh-dayt), delist (dee-LIHST), dollarization (dah-ler-uh-ZAY-shuhn), friction (FRIHK-shuhn), homestay (HOHM-stay), innkeeper (IHN-kee-per), misfile (mihs-FYL), misfired (mihs-FY-erd), nearshoring (NIHR-shaw-rihng), overexpansion (oh-ver-ihk-SPAN-shuhn), overwhelm (oh-verh-WEHLM), perishable (PEH-ruh-shuh-buhl), recur (ruh-KER), repeatable (ruh-PEE-tuh-buhl), restate (ree-STAYT), rulebook (ROOL-buuk), ryokan (ree-OH-kuhn), shutdown (SHUHT-down), standardize (STAN-der-dyz), survivable (ser-VY-vuh-buhl), understate (uhn-der-STAYT), vegetarianism (veh-juh-TEH-ree-uh-nih-zuhm), yucaipa (yoo-KY-puh)
+
+NO PRONUNCIATION FOUND: the voice guessed these. They are at the end of the same clip. Add the ones it gets wrong to pronounce.json.
+
+   carlsberg, dollarized, dollarizing, hostless, jetblue, publix, sainsbury
