@@ -1,13 +1,13 @@
 """GEB3373 Case Studies: one interactive timeline per case (Ian, 2026-12-02: "i want an actual timeline thats
-interactive ... unique, novel"). Preview only: the delivered files are left as they are.
+interactive ... unique, novel"), in all three editions (Ian, same day: "create balanced and concise versions too").
 
-    python scripts/geb3373/case_studies_timelines.py PAGE OUT
+    python scripts/geb3373/case_studies_timelines.py PAGE OUT     # PAGE: the Full, Balanced or Concise
 
 Uses engine/sn-timeline.css + .js, inlined once into the head. Each timeline goes after the passage or table it
 tells as a story, so the page keeps its own text either way. Every date and number comes from the page itself;
 a date inside a year (Nov = .9, early Jun = .42) only places a marker, and the card prints the date as written.
 """
-import json, os, sys
+import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -54,7 +54,7 @@ TESCO = {
         ev(2007.9, "November 2007", "The first six stores open",
            "Fresh & Easy opens in Los Angeles and Orange County: about 10,000 sq ft, prepared meals, own brands and "
            "checkout that is entirely self-service.", "store", fig="≈10,000 sq ft, ⅕ a typical supermarket",
-           stores=st(6, "6", "Plan: 200 by end-2008; peak reached: 208")),
+           stores=st(6, "6", "Plan: 200 by end-2008; peak 208")),
         ev(2008.7, "September 2008", "The financial crisis hits",
            "Sales drop more than 10% in a single week. Arizona, Nevada and California, where the stores are, are "
            "among the hardest hit.", "down", fig="Sales −10%+ in one week"),
@@ -230,11 +230,12 @@ PG = {
 }
 
 TL = [
-    # (anchor text, what it ends with, config)
-    ("<h4>EXAM TIP</h4>\n\n  <p>Do not add the £169 million", "</div>", TESCO),
-    ("<th>Airbnb listings in Japan</th>", "</table>", AIRBNB),
-    ("<th>Milestone</th>", "</table>", MCD),
-    ("<th>Nominal revenue (billions of pesos)</th>", "</table>", PG),
+    # (candidate anchors: Full, Balanced, Concise wording; what the passage ends with; config)
+    (["<h4>EXAM TIP</h4>\n\n  <p>Do not add the £169 million", "<h4>EXAM TIP</h4>\n  <p>Do not add the £169 million",
+      "<h4>EXAM TIP</h4>\n  <p>Do <b>not</b> add the £169M"], "</div>", TESCO),
+    (["<th>Airbnb listings in Japan</th>", "<tr><th>Date</th><th>Listings</th>"], "</table>", AIRBNB),
+    (["<th>Milestone</th>"], "</table>", MCD),
+    (["<th>Nominal revenue (billions of pesos)</th>", "<th>Nominal (B pesos)</th>"], "</table>", PG),
 ]
 
 
@@ -248,14 +249,19 @@ def main(page, out):
     js = open(os.path.join(ROOT, "engine/sn-timeline.js"), encoding="utf-8").read()
     assert t.count("</head>") == 1
     t = t.replace("</head>", "<style>\n%s</style>\n<script>\n%s</script>\n</head>" % (css, js), 1)
-    for anchor, end, cfg in TL:
-        assert t.count(anchor) == 1, anchor
+    for anchors, end, cfg in TL:
+        found = [a for a in anchors if t.count(a) == 1]
+        assert len(found) == 1, (cfg["title"], [t.count(a) for a in anchors])
+        anchor = found[0]
         for e in cfg["events"]:
             assert cfg["start"] <= e["t"] <= cfg["end"], (cfg["title"], e["date"])
         i = t.index(anchor)
         j = t.index(end, i) + len(end)
         t = t[:j] + "\n\n" + block(cfg) + t[j:]
     assert t.count('<div class="sntl"><script') == 4 and "</script" not in js
+    # never two figures back to back: what follows each timeline is text, a tip or a heading
+    for m in re.finditer(r'<div class="sntl"><script.*?</script></div>\s*(<[a-z0-9]+[^>]*>)', t, re.S):
+        assert not m.group(1).startswith(('<div class="sntl"', '<div class="sdg"', '<table', '<img')), m.group(1)
     open(out, "w", encoding="utf-8").write(t)
 
 

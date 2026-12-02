@@ -1,4 +1,4 @@
-/* sn-timeline v1.0 -- an interactive timeline for Smokin' Notes pages (Ian, 2026-12-02).
+/* sn-timeline v1.1 -- an interactive timeline for Smokin' Notes pages (Ian, 2026-12-02).
 
    Markup:  a div of class "sntl" holding one JSON script block (type application/json) with the config.
    Config:
@@ -10,7 +10,9 @@
      eras: [{from, to, label, tone}]  tone: grey | blue | teal | gold | orange | red
      stats: [{key, label, max}]     the running panel; each event may set stats: {key: {v, text, note}}
      events: [{t, date, title, text, icon, fig, stats}]
-   Wide containers get the horizontal track; under 600px the same events run down a vertical rail.
+   The track is horizontal at every width; where the box cannot hold every marker it scrolls sideways
+   inside the box and keeps the chosen event in view. Date names are placed only where a measured test
+   shows they clear every marker, stem, era band and other name.
    Markers are spread so none overlap, each joined by a dashed stem to its true date on the track. */
 (function () {
   "use strict";
@@ -56,39 +58,43 @@
     this.cur = 0; this.timer = null; this.dwell = cfg.dwell || 4200; this.mode = null;
     root.style.setProperty("--tl-dwell", this.dwell + "ms");
     var self = this;
-    // heading and stats
-    var head = h("div", "sntl-head"), titles = h("div", "sntl-titles");
-    if (cfg.kicker) titles.appendChild(h("div", "sntl-kicker", cfg.kicker));
-    titles.appendChild(h("div", "sntl-title", cfg.title || ""));
-    if (cfg.lede) titles.appendChild(h("div", "sntl-lede", cfg.lede));
-    head.appendChild(titles);
+    // heading: the title, then one line carrying the kicker and the lede
+    var head = h("div", "sntl-head");
+    head.appendChild(h("div", "sntl-title", cfg.title || ""));
+    var sub = h("div", "sntl-lede");
+    if (cfg.kicker) sub.appendChild(h("span", "sntl-kicker", cfg.kicker));
+    if (cfg.lede) sub.appendChild(document.createTextNode(cfg.lede));
+    head.appendChild(sub);
+    root.appendChild(head);
+    this.body = h("div", "sntl-body"); root.appendChild(this.body);
+    // the foot: the card beside a side column of running stats and controls
+    this.foot = h("div", "sntl-foot");
+    this.card = h("div", "sntl-card"); this.card.setAttribute("aria-live", "polite");
+    this.side = h("div", "sntl-side");
     this.statsBox = h("div", "sntl-stats"); this.statEls = {};
     (cfg.stats || []).forEach(function (st) {
-      var row = h("div"), top = h("div", "sntl-stat-top"), lab = h("span", "sntl-stat-label", st.label), val = h("span", "sntl-stat-val", "—");
+      var row = h("div", "sntl-stat"), top = h("div", "sntl-stat-top"), lab = h("span", "sntl-stat-label", st.label), val = h("span", "sntl-stat-val", "—");
       var bar = h("div", "sntl-stat-bar"), fill = h("div", "sntl-stat-fill"), note = h("div", "sntl-stat-note", "");
       if (st.color) fill.style.background = st.color;
       top.appendChild(lab); top.appendChild(val); bar.appendChild(fill); row.appendChild(top); row.appendChild(bar); row.appendChild(note);
-      self.statsBox.appendChild(row); self.statEls[st.key] = { val: val, fill: fill, note: note, max: st.max, last: null };
+      self.statsBox.appendChild(row); self.statEls[st.key] = { val: val, fill: fill, note: note, max: st.max };
     });
-    head.appendChild(this.statsBox);
-    root.appendChild(head);
-    this.body = h("div"); root.appendChild(this.body);
-    // card
-    this.card = h("div", "sntl-card"); this.card.setAttribute("aria-live", "polite");
-    // controls
     var ctrl = h("div", "sntl-ctrl");
-    this.prevB = h("button", "", "◀ Back"); this.playB = h("button", "sntl-play", "▶ Play"); this.nextB = h("button", "", "Next ▶");
-    this.count = h("span", "sntl-count", "");
+    this.prevB = h("button", "", "◀"); this.playB = h("button", "sntl-play", "▶ Play"); this.nextB = h("button", "", "▶");
+    this.prevB.setAttribute("aria-label", "Previous event"); this.nextB.setAttribute("aria-label", "Next event");
     [this.prevB, this.playB, this.nextB].forEach(function (b) { b.type = "button"; });
     this.prevB.onclick = function () { self.stop(); self.go(self.cur - 1); };
     this.nextB.onclick = function () { self.stop(); self.go(self.cur + 1); };
     this.playB.onclick = function () { self.timer ? self.stop() : self.play(); };
-    ctrl.appendChild(this.prevB); ctrl.appendChild(this.count); ctrl.appendChild(this.playB); ctrl.appendChild(this.nextB);
-    root.appendChild(ctrl);
-    this.pbar = h("div", "sntl-pbar"); this.pbar.appendChild(h("i")); root.appendChild(this.pbar);
+    ctrl.appendChild(this.prevB); ctrl.appendChild(this.playB); ctrl.appendChild(this.nextB);
+    if (cfg.stats && cfg.stats.length) this.side.appendChild(this.statsBox);
+    this.side.appendChild(ctrl);
+    this.pbar = h("div", "sntl-pbar"); this.pbar.appendChild(h("i"));
     this.layout();
     if (window.ResizeObserver) new ResizeObserver(function () { self.layout(); }).observe(root);
     else window.addEventListener("resize", function () { self.layout(); });
+    // names are measured, so measure again once the web font has arrived
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { self.mode = null; self.layout(); });
   }
 
   Timeline.prototype.frac = function (t) {
@@ -106,102 +112,152 @@
 
   Timeline.prototype.layout = function () {
     var w = this.root.clientWidth;
-    var mode = w < 600 ? "list" : "track";
-    if (mode === this.mode && mode === "list") return;          // the rail does not depend on width
-    if (mode === this.mode && Math.abs(w - this.lastW) < 4) return;
-    this.mode = mode; this.lastW = w;
-    this.body.innerHTML = "";
-    if (mode === "track") this.buildTrack(); else this.buildList();
+    if (!w) return;
+    if (this.mode && Math.abs(w - this.lastW) < 4) return;
+    this.mode = "track"; this.lastW = w;
+    this.body.innerHTML = ""; this.foot.innerHTML = "";
+    this.root.classList.toggle("sntl-narrow", w < 600);
+    this.buildTrack();
+    this.foot.appendChild(this.card); this.foot.appendChild(this.side); this.root.appendChild(this.foot);
     this.go(this.cur, true);
   };
 
+  // geometry helpers for the collision tests
+  function boxHit(a, b, pad) { return !(a.r + pad <= b.l || a.l - pad >= b.r || a.b + pad <= b.t || a.t - pad >= b.b); }
+  function circBox(c, b, pad) {
+    var dx = Math.max(b.l - c.x, 0, c.x - b.r), dy = Math.max(b.t - c.y, 0, c.y - b.b);
+    return dx * dx + dy * dy < (c.r + pad) * (c.r + pad);
+  }
+  function segBox(s, b, pad) {             // does a segment pass through a padded box (sampled every 2px)
+    var n = Math.max(2, Math.ceil(Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / 2));
+    for (var i = 0; i <= n; i++) {
+      var x = s.x1 + (s.x2 - s.x1) * i / n, y = s.y1 + (s.y2 - s.y1) * i / n;
+      if (x > b.l - pad && x < b.r + pad && y > b.t - pad && y < b.b + pad) return true;
+    }
+    return false;
+  }
+  // a stem is an elbow: down from its marker to just above the track, then to its true date
+  var KNEE = 7;
+  function elbow(x0, y0, tx, axy) { return [{ x1: x0, y1: y0, x2: x0, y2: axy - KNEE }, { x1: x0, y1: axy - KNEE, x2: tx, y2: axy - 2 }]; }
+  function anyHit(segs, f) { for (var i = 0; i < segs.length; i++) if (f(segs[i])) return true; return false; }
+  function segCirc(s, c, pad) {
+    var vx = s.x2 - s.x1, vy = s.y2 - s.y1, L2 = vx * vx + vy * vy || 1;
+    var u = Math.max(0, Math.min(1, ((c.x - s.x1) * vx + (c.y - s.y1) * vy) / L2));
+    return Math.hypot(s.x1 + u * vx - c.x, s.y1 + u * vy - c.y) < c.r + pad;
+  }
+
+  var G = { ERA: 22, NODE_R: 16, CUR_R: 20, LBL_H: 14, UP: 62, LOW: 104, AXY: 148 };
+
   Timeline.prototype.buildTrack = function () {
     var self = this, cfg = this.cfg, ev = this.ev;
-    var stage = h("div", "sntl-stage"); stage.tabIndex = 0;
+    // the track is always horizontal; where the box is too narrow for every marker, it scrolls sideways inside it
+    var wrap = h("div", "sntl-scroll"), stage = h("div", "sntl-stage"); stage.tabIndex = 0;
     stage.setAttribute("role", "group"); stage.setAttribute("aria-label", (cfg.title || "Timeline") + ": use the arrow keys to move between events");
-    this.body.appendChild(stage); this.body.appendChild(this.card);
-    var W = stage.clientWidth, PAD = 24, L = PAD, R = W - PAD, AXY = 184;
+    wrap.appendChild(stage); this.body.appendChild(wrap); this.wrap = wrap;
+    // markers: two lanes, spread so no two overlap and no stem passes behind another marker. Try wider
+    // spacing and the other lane order until that holds; a narrow box widens the track (it scrolls) instead.
+    var n = ev.length, GAP2 = 2 * G.CUR_R + 6, best = null, AXY = G.AXY, PAD = 22, narrow = wrap.clientWidth < 600;
+    for (var GAP1 = 24; GAP1 <= 48 && !(best && best.bad === 0); GAP1 += 4) {
+      var Wt = Math.max(wrap.clientWidth, narrow ? Math.ceil(n * Math.max(GAP1, GAP2 / 1.6)) + 2 * PAD : 0);
+      if (!narrow && n * GAP1 > Wt - 2 * PAD + 10) break;
+      for (var par = 0; par < 2; par++) {
+        var Lt = PAD, Rt = Wt - PAD, Xt = function (t) { return Lt + self.frac(t) * (Rt - Lt); };
+        var x = ev.map(function (e) { return Xt(e.t); });
+        for (var i = 1; i < n; i++) {
+          x[i] = Math.max(x[i], x[i - 1] + GAP1);
+          if (i > 1) x[i] = Math.max(x[i], x[i - 2] + GAP2);
+        }
+        for (i = n - 1; i >= 0; i--) {
+          var lim = Rt - 2;
+          if (i < n - 1) lim = Math.min(lim, x[i + 1] - GAP1);
+          if (i < n - 2) lim = Math.min(lim, x[i + 2] - GAP2);
+          x[i] = Math.min(x[i], lim);
+        }
+        for (i = 0; i < n; i++) x[i] = Math.max(x[i], Lt - 2);
+        var ny = ev.map(function (e, k) { return (k + par) % 2 ? G.UP : G.LOW; }), bad = 0;
+        ev.forEach(function (e, k) {
+          var st = elbow(x[k], ny[k] + G.NODE_R, Xt(e.t), AXY);
+          for (var j = 0; j < n; j++) if (j !== k && anyHit(st, function (g) { return segCirc(g, { x: x[j], y: ny[j], r: G.CUR_R }, 1); })) bad++;
+        });
+        if (!best || bad < best.bad) best = { bad: bad, x: x, ny: ny, W: Wt, par: par };
+        if (bad === 0) break;
+      }
+    }
+    var x = best.x, ny = best.ny, UPPER = function (k) { return ny[k] === G.UP; };
+    if (best.W > wrap.clientWidth) stage.style.width = best.W + "px";
+    var W = stage.offsetWidth, L = PAD, R = W - PAD;
     var X = function (t) { return L + self.frac(t) * (R - L); };
-    // eras
+    // eras: a name that does not fit its band is left off (the card's chip names it)
     (cfg.eras || []).forEach(function (e) {
       var x0 = X(e.from), x1 = X(e.to), d = h("div", "sntl-era"), tn = TONE[e.tone] || TONE.grey;
       d.style.left = (x0 + 1) + "px"; d.style.width = Math.max(4, x1 - x0 - 2) + "px"; d.style.background = tn[0]; d.style.color = tn[1];
       var sp = h("span", "", e.label); d.title = e.label; d.appendChild(sp); stage.appendChild(d); e._el = d;
+      if (sp.offsetWidth > x1 - x0 - 8) sp.style.visibility = "hidden";
     });
-    // markers: two lanes, spread so that none overlap, then pulled back inside the track
-    var n = ev.length, x = ev.map(function (e) { return X(e.t); }), GAP1 = 30, GAP2 = 46;
-    for (var i = 1; i < n; i++) {
-      x[i] = Math.max(x[i], x[i - 1] + GAP1);
-      if (i > 1) x[i] = Math.max(x[i], x[i - 2] + GAP2);
-    }
-    var hi = R - 4;
-    for (i = n - 1; i >= 0; i--) {
-      var lim = hi;
-      if (i < n - 1) lim = Math.min(lim, x[i + 1] - GAP1);
-      if (i < n - 2) lim = Math.min(lim, x[i + 2] - GAP2);
-      x[i] = Math.min(x[i], lim);
-    }
-    for (i = 0; i < n; i++) x[i] = Math.max(x[i], L + 4 + (i ? 0 : 0));
-    var LANE = [122, 72];
     var svg = s("svg", { "class": "sntl-lines" });
     svg.appendChild(s("line", { "class": "sntl-axis", x1: L, y1: AXY, x2: R, y2: AXY }));
     this.prog = s("line", { "class": "sntl-prog", x1: L, y1: AXY, x2: L, y2: AXY });
     svg.appendChild(this.prog);
-    // a zigzag where the scale skips a quiet stretch
     (cfg.breaks || []).forEach(function (yr) {
       var bx = X(yr);
       svg.appendChild(s("line", { "class": "sntl-brk", x1: bx - 6, y1: AXY, x2: bx + 6, y2: AXY }));
       svg.appendChild(s("path", { "class": "sntl-brk2", d: "M" + (bx - 7) + " " + (AXY + 7) + "l4 -14M" + (bx + 1) + " " + (AXY + 7) + "l4 -14" }));
     });
+    // year ticks: each printed only where it clears the one before
+    var lastR = -1e9;
     (cfg.ticks || []).forEach(function (t) {
       var tx = X(t);
-      svg.appendChild(s("line", { "class": "sntl-tick", x1: tx, y1: AXY + 4, x2: tx, y2: AXY + 10 }));
+      svg.appendChild(s("line", { "class": "sntl-tick", x1: tx, y1: AXY + 4, x2: tx, y2: AXY + 9 }));
       var lab = h("div", "sntl-year", String(t)); lab.style.left = tx + "px"; stage.appendChild(lab);
+      var w = lab.offsetWidth;
+      if (tx - w / 2 < lastR + 6) lab.style.visibility = "hidden"; else lastR = tx + w / 2;
     });
-    this.nodes = []; this.stems = []; this.dots = []; this.nlabs = [];
+    // date names: measured, then shown only where they clear every marker, stem, band and other name
+    var circ = ev.map(function (e, k) { return { x: x[k], y: ny[k], r: G.CUR_R }; });
+    var labs = ev.map(function (e, k) {
+      var nl = h("div", "sntl-nlabel", e.short || e.date); stage.appendChild(nl);
+      var w = nl.offsetWidth, top = UPPER(k) ? ny[k] - G.CUR_R - 2 - G.LBL_H : ny[k] + G.CUR_R + 2;
+      nl.style.left = x[k] + "px"; nl.style.top = top + "px";
+      return { el: nl, box: { l: x[k] - w / 2, r: x[k] + w / 2, t: top, b: top + G.LBL_H }, on: false };
+    });
+    // each stem leaves from under its own name when the name sits below the marker
+    var stems = ev.map(function (e, k) { return elbow(x[k], ny[k] + G.NODE_R, X(e.t), AXY); });
+    // order: first, last, then the rest in turn, so the two ends are always named
+    var order = [0, n - 1]; for (i = 1; i < n - 1; i++) order.push(i);
+    var placed = [];
+    order.forEach(function (k) {
+      var b = labs[k].box, ok = b.l >= 0 && b.r <= W && b.t >= G.ERA + 2 && b.b <= AXY - 4;
+      for (var j = 0; ok && j < n; j++) {
+        if (j !== k && circBox(circ[j], b, 2)) ok = false;
+        if (ok && j !== k && anyHit(stems[j], function (g) { return segBox(g, b, 2); })) ok = false;
+      }
+      placed.forEach(function (p) { if (ok && boxHit(p, b, 4)) ok = false; });
+      if (ok) { placed.push(b); labs[k].on = true; } else labs[k].el.style.display = "none";
+    });
+    // a name below its marker: start the stem under the name, so the line never runs through it
+    ev.forEach(function (e, k) { if (labs[k].on && !UPPER(k)) stems[k][0].y1 = labs[k].box.b + 1; });
+    // stems must not cross another marker; report it so a builder can catch it
+    stems.forEach(function (st, k) {
+      for (var j = 0; j < n; j++) if (j !== k && anyHit(st, function (g) { return segCirc(g, circ[j], 1); })) console.warn("sn-timeline: stem " + ev[k].date + " crosses " + ev[j].date);
+    });
+    this.nodes = []; this.stems = []; this.dots = []; this.nlabs = labs.map(function (l) { return l.el; });
     ev.forEach(function (e, k) {
-      var ny = LANE[k % 2], tx = X(e.t);
-      var stem = s("line", { "class": "sntl-stem", x1: x[k], y1: ny + 19, x2: tx, y2: AXY });
-      var dot = s("circle", { "class": "sntl-dot", cx: tx, cy: AXY, r: 4.5 });
+      var st = stems[k];
+      var stem = s("polyline", { "class": "sntl-stem", points: [st[0].x1, st[0].y1, st[0].x2, st[0].y2, st[1].x2, AXY].join(" ") });
+      var dot = s("circle", { "class": "sntl-dot", cx: st[1].x2, cy: AXY, r: 4 });
       svg.appendChild(stem); svg.appendChild(dot); self.stems.push(stem); self.dots.push(dot);
-      var b = h("button", "sntl-node"); b.type = "button"; b.style.left = x[k] + "px"; b.style.top = ny + "px";
+      var b = h("button", "sntl-node"); b.type = "button"; b.style.left = x[k] + "px"; b.style.top = ny[k] + "px";
       b.setAttribute("aria-label", e.date + ": " + e.title); b.title = e.date + " · " + e.title;
       b.appendChild(icon(e.icon)); b.onclick = function () { self.stop(); self.go(k); };
       stage.appendChild(b); self.nodes.push(b);
-      // upper lane: date above the marker; lower lane: under it, above the track
-      var nl = h("div", "sntl-nlabel", e.short || e.date); nl.style.left = x[k] + "px";
-      nl.style.top = (k % 2 ? ny - 40 : ny + 24) + "px";
-      stage.appendChild(nl); self.nlabs.push(nl);
-    });
-    // a name is shown only where it has room, so a crowded stretch shows its dates on the card instead
-    var placed = [];
-    this.nlabs.forEach(function (nl, k) {
-      var wd = nl.offsetWidth, l = x[k] - wd / 2, r = x[k] + wd / 2, top = nl.style.top, ok = l >= 0 && r <= W;
-      placed.forEach(function (p) { if (p.top === top && !(r + 6 < p.l || l - 6 > p.r)) ok = false; });
-      if (ok) placed.push({ l: l, r: r, top: top }); else nl.style.visibility = "hidden";
     });
     stage.insertBefore(svg, stage.firstChild);
-    this.X = X;
+    this.X = X; this.nodeX = x;
+    this.geom = { labels: labs.map(function (l) { return l.on ? l.box : null; }), circles: circ, stems: stems };
     stage.onkeydown = function (k) {
       if (k.key === "ArrowRight") { self.stop(); self.go(self.cur + 1); k.preventDefault(); }
       if (k.key === "ArrowLeft") { self.stop(); self.go(self.cur - 1); k.preventDefault(); }
     };
-  };
-
-  Timeline.prototype.buildList = function () {
-    var self = this, cfg = this.cfg;
-    var ul = h("ul", "sntl-list"), rail = h("div", "sntl-rail"); this.railFill = h("i"); rail.appendChild(this.railFill);
-    ul.appendChild(rail); this.body.appendChild(ul); this.list = ul;
-    this.rows = [];
-    this.ev.forEach(function (e, k) {
-      var li = h("li"), b = h("button", "sntl-row"); b.type = "button";
-      var nd = h("span", "sntl-rnode"); nd.appendChild(icon(e.icon));
-      var tx = h("span", "sntl-rtext"); tx.appendChild(h("span", "sntl-rdate", e.date)); tx.appendChild(h("span", "sntl-rtitle", e.title));
-      b.appendChild(nd); b.appendChild(tx); b.onclick = function () { self.stop(); self.go(k); };
-      li.appendChild(b); ul.appendChild(li); self.rows.push(li);
-      var era = self.eraOf(e.t);
-      if (era) { var bar = h("span", "sntl-rera"); bar.style.background = ACC[era.tone] || ACC.grey; bar.style.top = "14px"; bar.style.height = "34px"; li.appendChild(bar); }
-    });
   };
 
   Timeline.prototype.go = function (k, quiet) {
@@ -209,35 +265,30 @@
     k = Math.max(0, Math.min(n - 1, k)); var moved = k !== this.cur; this.cur = k;
     var e = this.ev[k], era = this.eraOf(e.t), acc = era ? ACC[era.tone] : "#1d4ed8";
     this.root.style.setProperty("--tl-acc", acc);
-    // card
     this.card.innerHTML = "";
     var inner = h("div", quiet ? "" : "sntl-card-in"), top = h("div", "sntl-card-top");
     top.appendChild(h("span", "sntl-date", e.date));
     if (era) { var tn = TONE[era.tone] || TONE.grey, chip = h("span", "sntl-chip", era.label); chip.style.background = tn[0]; chip.style.color = tn[1]; top.appendChild(chip); }
-    inner.appendChild(top); inner.appendChild(h("div", "sntl-etitle", e.title)); inner.appendChild(h("p", "sntl-etext", e.text));
-    if (e.fig) inner.appendChild(h("span", "sntl-fig", e.fig));
-    this.card.appendChild(inner);
-    // track or rail
-    if (this.mode === "track") {
+    top.appendChild(h("span", "sntl-count", (k + 1) + " / " + n));
+    inner.appendChild(top); inner.appendChild(h("div", "sntl-etitle", e.title));
+    var p = h("p", "sntl-etext", e.text);
+    if (e.fig) { p.appendChild(document.createTextNode(" ")); p.appendChild(h("span", "sntl-fig", e.fig)); }
+    inner.appendChild(p);
+    this.card.appendChild(inner); this.card.appendChild(this.pbar);
+    {
       this.nodes.forEach(function (b, i) { b.classList.toggle("cur", i === k); b.classList.toggle("past", i < k); b.setAttribute("aria-pressed", i === k ? "true" : "false"); });
       this.nlabs.forEach(function (l, i) { l.classList.toggle("cur", i === k); });
       this.stems.forEach(function (st, i) { st.setAttribute("class", "sntl-stem" + (i === k ? " cur" : i < k ? " past" : "")); });
       this.dots.forEach(function (d, i) { d.setAttribute("class", "sntl-dot" + (i <= k ? " past" : "")); });
       this.prog.setAttribute("x2", this.X(e.t));
       (this.cfg.eras || []).forEach(function (er) { if (er._el) er._el.classList.toggle("on", er === era); });
-    } else {
-      this.rows.forEach(function (li, i) { var b = li.firstChild; b.classList.toggle("cur", i === k); b.classList.toggle("past", i < k); b.setAttribute("aria-expanded", i === k ? "true" : "false"); });
-      this.rows[k].appendChild(this.card);
-      var row = this.rows[k], ul = this.list;
-      this.railFill.style.height = Math.max(0, row.offsetTop + 26 - 8) + "px";
-      if (moved && !quiet && this.timer == null && row.getBoundingClientRect) {
-        var r = row.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > window.innerHeight) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      var wr = this.wrap;
+      if (wr.scrollWidth > wr.clientWidth + 1) {
+        var target = Math.max(0, this.nodeX[k] - wr.clientWidth / 2);
+        if (wr.scrollTo) wr.scrollTo({ left: target, behavior: quiet ? "auto" : "smooth" }); else wr.scrollLeft = target;
       }
     }
-    // running stats: each shows its latest value at or before this event
-    var keys = Object.keys(this.statEls);
-    keys.forEach(function (key) {
+    Object.keys(this.statEls).forEach(function (key) {
       var se = self.statEls[key], val = null;
       for (var i = k; i >= 0; i--) if (self.ev[i].stats && self.ev[i].stats[key]) { val = self.ev[i].stats[key]; break; }
       var text = val ? val.text : "—";
@@ -248,7 +299,6 @@
       se.fill.style.width = val && se.max && val.v != null ? Math.max(2, Math.min(100, val.v / se.max * 100)) + "%" : "0";
       se.note.textContent = val && val.note ? val.note : "";
     });
-    this.count.textContent = (k + 1) + " / " + n;
     this.prevB.disabled = k === 0; this.nextB.disabled = k === n - 1;
   };
 
@@ -273,7 +323,7 @@
   function init() {
     document.querySelectorAll(".sntl:not([data-tl-ready])").forEach(function (el) {
       el.setAttribute("data-tl-ready", "1");
-      try { new Timeline(el); } catch (e) { console.error("sn-timeline", e); }
+      try { el._tl = new Timeline(el); } catch (e) { console.error("sn-timeline", e); }
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
