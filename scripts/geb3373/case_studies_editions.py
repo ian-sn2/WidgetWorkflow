@@ -40,12 +40,28 @@ def balanced(src, full):
              "Japan also drew on private homes when formal lodging fell short. In 1937, 16 households in the mountain "
              "resort of Hakuba were licensed to host visitors, and homes later added capacity for a 1958 sports festival "
              "and the 1964 Tokyo Olympics, when 229 of them hosted visitors. The 1948")
+    t = date_first(t)
     assert "AUDIT" not in t and "IMAGE NEEDED" not in t
     assert heads(t) == heads(full) and heads(t, "4") == heads(full, "4")
     for k in ('<img', 'class="exam-tip"', 'class="other-box"', 'class="date"', 'id="intro-note"', 'IMAGE POSITION', 'KEEP:'):
         assert t.count(k) == full.count(k), k
     assert nums(full) <= nums(t), nums(full) - nums(t)
     return t
+
+
+DAY_LEADIN = re.compile(r'(<p class="date">[^<]*</p>)\n\n((?:<p>(?:(?!</p>).)*</p>\n\n)+)(<h1>.*?</h1>)\n', re.S)
+
+
+def date_first(t):
+    """A day opening with a new h1 goes date, heading, then lead-in (Ian, 2026-12-02): the floated pill
+    otherwise wraps into the lead-in and reads as sitting mid-text."""
+    t, n = DAY_LEADIN.subn(lambda m: "%s\n\n%s\n\n%s" % (m.group(1), m.group(3), m.group(2).rstrip("\n") + "\n"), t)
+    assert n == 3, n                                               # 11/30, 12/1 and 12/2; 11/9 opens on the intro-note
+    return t
+
+
+def full_fixed(full):
+    return date_first(full)
 
 
 def ul(*items):
@@ -221,6 +237,8 @@ def concise(src, full):
 def main(src, out):
     os.makedirs(out, exist_ok=True)
     full = open(os.path.join(src, STEM + "Full.html"), encoding="utf-8").read()
+    open(os.path.join(out, STEM + "Full.html"), "w", encoding="utf-8").write(full_fixed(full))
+    print(STEM + "Full.html")
     for name, fn in (("Balanced", balanced), ("Concise", concise)):
         t = fn(open(os.path.join(src, "API-%s.html" % name), encoding="utf-8").read(), full)
         open(os.path.join(out, STEM + name + ".html"), "w", encoding="utf-8").write(t)
