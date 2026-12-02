@@ -102,11 +102,14 @@ def place_word(path, images, pngs, out):
 
 
 def aaa_panel(insert2, out):
-    """The right-hand panel of Insert2, trimmed to its own edge."""
+    """The right-hand panel of Insert2, trimmed to its own edge. Two layouts: the first draft (1752 wide)
+    and the corrected one (1920 wide, 2026-12-02), whose AAA panel sits top right above the four-step strip."""
     im = Image.open(insert2).convert("RGBA")
-    a = im.crop((1000, 0, im.width, 556))
+    box, size = {1752: ((1000, 0, im.width, 556), ((700, 760), (500, 560))),
+                 1920: ((1040, 0, im.width, 545), ((780, 860), (480, 545)))}[im.width]
+    a = im.crop(box)
     a = a.crop(a.split()[3].point(lambda v: 255 if v > 8 else 0).getbbox())
-    assert 700 < a.width < 760 and 500 < a.height < 560, a.size
+    assert size[0][0] < a.width < size[0][1] and size[1][0] < a.height < size[1][1], a.size
     a.save(out)
     return out
 
