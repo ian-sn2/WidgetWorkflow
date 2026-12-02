@@ -145,6 +145,15 @@ def clean_edges(src, out):
     from scipy import ndimage
     im = Image.open(src).convert("RGBA")
     a = np.array(im)
+    if im.size == (1672, 941) and a[110, 700:1500, :3].min(axis=1).mean() < 130:
+        # the Airbnb summary: a band of grey and coloured specks between the title box's bottom border
+        # (rows 108-111) and the panels, and noise under the outer card's bottom rule (Ian, 2026-12-02:
+        # "this one is still weird looking"). Paint both white, and the dark blot in each notch where two
+        # panels meet; the borders either side (rows 110-111, and the panels' own outline at 117-118) are kept.
+        a[112:117, :, :3] = 255
+        a[122:127, 547:557, :3] = 255
+        a[121:128, 1131:1141, :3] = 255
+        a[937:, :, :3] = 255
     if a[..., 3].min() > 250:
         im.save(out)
         return out
