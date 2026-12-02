@@ -87,6 +87,12 @@ def place_html(t, images):
 def place_word(path, images, pngs, out):
     d = docx.Document(path)
     before = len(d.inline_shapes)
+    # the highlighted "[IMAGE NEEDED: ...]" paragraphs were suggestions; they come out (Ian's boss, 2026-12-02)
+    drop = [p for p in d.paragraphs if p.text.strip().startswith("[IMAGE NEEDED")]
+    assert drop and all(r.font.highlight_color is not None for p in drop for r in p.runs if r.text.strip())
+    for p in drop:
+        p._p.getparent().remove(p._p)
+    assert not any(r.font.highlight_color is not None for p in d.paragraphs for r in p.runs)
     items = list(d.element.body.iterchildren())
 
     def text(el):
@@ -136,6 +142,19 @@ def aaa_panel(insert2, out):
     return out
 
 
+# a full rectangle on white, the way the P&G image comes (Ian, 2026-12-02: "use that as the template"); the
+# restaurant and Airbnb sources carry the corrected art inside the first versions' own clean edges
+FLAT = {"CaseStudies3", "CaseStudies4", "CaseStudies5", "CaseStudies6"}
+
+
+def on_white(src, out):
+    im = Image.open(src).convert("RGBA")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    bg.alpha_composite(im)
+    bg.convert("RGB").save(out)
+    return out
+
+
 def clean_edges(src, out):
     """A clean, soft edge round the card (Ian, 2026-12-02: "the images have weird cropping"). The AI
     images come with specks, dotted rows and a dark halo outside the card; on a white page they read as a
@@ -145,15 +164,6 @@ def clean_edges(src, out):
     from scipy import ndimage
     im = Image.open(src).convert("RGBA")
     a = np.array(im)
-    if im.size == (1672, 941) and a[110, 700:1500, :3].min(axis=1).mean() < 130:
-        # the Airbnb summary: a band of grey and coloured specks between the title box's bottom border
-        # (rows 108-111) and the panels, and noise under the outer card's bottom rule (Ian, 2026-12-02:
-        # "this one is still weird looking"). Paint both white, and the dark blot in each notch where two
-        # panels meet; the borders either side (rows 110-111, and the panels' own outline at 117-118) are kept.
-        a[112:117, :, :3] = 255
-        a[122:127, 547:557, :3] = 255
-        a[121:128, 1131:1141, :3] = 255
-        a[937:, :, :3] = 255
     if a[..., 3].min() > 250:
         im.save(out)
         return out
@@ -215,7 +225,8 @@ def main(job, src, out):
     assert all(i[0] in pngs for i in imgs), sorted(pngs)
     temps = [os.path.join(out, "_clean_%s.png" % s) for s, *_ in imgs]
     for s, *_ in imgs:
-        pngs[s] = clean_edges(pngs[s], os.path.join(out, "_clean_%s.png" % s))
+        tmp = os.path.join(out, "_clean_%s.png" % s)
+        pngs[s] = on_white(pngs[s], tmp) if s in FLAT else clean_edges(pngs[s], tmp)
     t = place_html(open(os.path.join(src, cfg["html"][0]), encoding="utf-8").read(), imgs)
     if job == "cases":   # the plain intro above the first <h1> becomes the intro-note (Ian, 2026-12-02)
         t = intro_note.fix(t)
