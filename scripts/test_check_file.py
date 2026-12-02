@@ -437,6 +437,15 @@ case("every class date carried over", lambda r: r.take(
     _dates_case(_DATED, _DATED))
     or not r.has("FAIL", "dates", "does not carry it"))
 
+case("a date pill above the day's lead-in rather than its heading", lambda r: r.take(
+    _dates_case('<p class="date">Tuesday, 12/1/26</p><p>The geographic case.</p><h1>McDonald</h1>'))
+    or r.has("WARN", "dates", "lead-in paragraph"))
+
+case("date, heading, then lead-in", lambda r: r.take(
+    _dates_case('<p class="date">Tuesday, 12/1/26</p><h1>McDonald</h1><p>The geographic case.</p>'
+                '<p class="date">Monday, 11/9/26</p><p id="intro-note"><i>Intro.</i></p><h1>Tesco</h1>'))
+    or not r.has("WARN", "dates", "lead-in paragraph"))
+
 case("a file with no class date at all", lambda r: r.take(
     _dates_case('<h1>Culture</h1><p>Body.</p>'))
     or r.has("WARN", "dates", "no <p class=\"date\"> line"))

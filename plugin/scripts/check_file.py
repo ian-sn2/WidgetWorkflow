@@ -2121,6 +2121,13 @@ def check_dates(src, r, source=None):
     not in the output is a defect, and fails.
     """
     mine = [t.strip() for t in DATE_RE.findall(src)]
+    # A day that opens with a new <h1> puts its pill directly before that heading and its lead-in paragraph
+    # under it (Ian, 2026-12-02). The pill floats right, so a lead-in left between pill and heading wraps
+    # round it and the date reads as sitting mid-text. The first day's intro-note is exempt.
+    for m in re.finditer(r'<p class="date">([^<]*)</p>\s*((?:<p(?![^>]*(?:intro-note|class="date"))[^>]*>(?:(?!</p>).)*</p>\s*)+)<h1\b',
+                         src, re.S):
+        r.warn("dates", "%r sits above a lead-in paragraph rather than its <h1>: put the date, then the "
+                        "heading, then the lead-in" % m.group(1).strip())
     if source is None:
         if not mine:
             r.warn("dates", "no <p class=\"date\"> line in this file -- if it "

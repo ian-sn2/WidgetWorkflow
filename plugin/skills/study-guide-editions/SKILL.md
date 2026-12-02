@@ -18,7 +18,7 @@ description: Make the Balanced and Concise editions of a chapter from its Full e
 - **Concise widget test** (Ian, 2026-10-26): keep a widget only if the concept is complex and the text cannot carry it (a CPM pass with its four times, a stepper filling a table, a financial calculator). A simple diagram goes; a figure with data becomes a table.
 - **Never two widgets back to back** with no text between them.
 - **No outro in a Concise**: the centred closing banner ("This is the end of the material…", "…will be added to this page after class") stays in the Full and Balanced only (Ian, 2026-11-30).
-- **Class dates**: Full and Balanced keep every `<p class="date">` (`check_file.py --source` fails a lost one). Concise pages may leave them out (Ian's call).
+- **Class dates**: Full and Balanced keep every `<p class="date">` (`check_file.py --source` fails a lost one). Concise pages may leave them out (Ian's call). A day opening with a new `<h1>` goes date, heading, then lead-in (Ian, 2026-12-02).
 - Paraphrase in original wording. Don't name the professor in rewritten Concise text.
 - Every number in a Concise comes from the Full. Recompute and assert the totals in the build.
 - A Balanced is produced by checked `rep()` cuts on the Full, each asserting it matched once, so the edition rebuilds whenever the Full changes.

@@ -488,6 +488,12 @@ economics instead of label placement.
   goes immediately before the heading or paragraph that day started with, and
   where the output merges two of the source's sections, it anchors to that
   paragraph rather than the merged heading. (Ian, 2026-09-24.)
+  **A day that opens with a new `<h1>` goes date, heading, then lead-in** (Ian,
+  2026-12-02): a lead-in paragraph the source puts above the day's `<h1>` moves
+  under it, because the pill floats right and a paragraph between it and the
+  heading wraps round it, so the date reads as sitting mid-text. The first
+  day's intro-note stays where rule 7 puts it. `check_file.py` warns. New
+  files only: pages delivered before the rule are left as they are.
 * **Copy the source figure's own words, including its capitalisation and its
   subscripts.** A panel the source heads "The Entire Market" is not "The
   entire market", and a curve it labels `S_Market` is not `S`. Write the
