@@ -14,7 +14,7 @@ SRC_DIR holds the delivered Full and API-Balanced.html / API-Concise.html.
 import sys, os, re
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cage_part3_editions import sub1, heads, nums, base  # noqa: E402
+from cage_part3_editions import sub1, heads, nums, base, PHONE_CSS  # noqa: E402
 
 STEM = "GEB3373-263-Exam3-CaseStudies-"
 
@@ -61,7 +61,12 @@ def date_first(t):
 
 
 def full_fixed(full):
-    return date_first(full)
+    # the Balanced and Concise already carry this: on a phone a wide table scrolls inside its own box
+    # instead of pushing the page sideways (Ian, 2026-12-02: "fix the wide tables in the full too")
+    t = date_first(full)
+    if PHONE_CSS not in t:
+        t = sub1(t, "</head>", PHONE_CSS + "</head>")
+    return t
 
 
 def ul(*items):
