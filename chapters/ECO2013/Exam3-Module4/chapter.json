@@ -1,0 +1,7 @@
+{
+  "note": "ECO2013 Exam 3 Module 4 (exchange rates and the balance of payments), Full reformatted: house head, the Part 1 fixes, and the balance-of-payments table rebuilt in the page (the source pasted a whole HTML document there).",
+  "steps": [
+    ["scripts/eco2013/module4.py", "{source}/ECO2013-263-Exam3-Module4-Full.html", "{out}"]
+  ],
+  "outputs": ["ECO2013-263-Exam3-Module4-Full.html"]
+}
