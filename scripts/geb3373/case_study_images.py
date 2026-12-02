@@ -23,7 +23,7 @@ S3 = "https://smokinnotes.s3.us-east-1.amazonaws.com/public/"
 # key: (source png, S3 name, alt, html anchor, "after"/"before", Word paragraph start, "after"/"before", where)
 CASES = {
     "html": ("GEB3373-Exam3-CaseStudies-Full.html", "GEB3373-263-Exam3-CaseStudies-Full.html"),
-    "docx": ("GEB3373-Exam3-Case Studies.docx", "GEB3373-263-Exam3-CaseStudies.docx"),
+    "docx": ("GEB3373-Exam3-Case Studies.docx", "GEB3373-263-Exam3-CaseStudies-Full.docx"),
     "images": [
         ("CaseStudies1", "geb3373-263-exam3-casestudies-01-tesco-stated-vs-revealed-preference.png",
          "Tesco: stated preference (what shoppers say) versus revealed preference (what they buy)",
