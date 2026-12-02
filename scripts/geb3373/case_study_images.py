@@ -149,13 +149,40 @@ def clean_edges(src, out):
         im.save(out)
         return out
     solid = (a[..., 3] > 128) & (a[..., :3].max(axis=2) > 45)
+    # fill the card, then open it with a 6px disk: dotted rows and slivers stuck to the card's edge are
+    # thinner than that and go, while the card's own outline (corners included) survives
+    yy, xx = np.mgrid[-8:9, -8:9]
+    solid = ndimage.binary_opening(ndimage.binary_fill_holes(solid), structure=(xx ** 2 + yy ** 2) <= 64)
     lab, n = ndimage.label(solid)
     sizes = ndimage.sum(solid, lab, range(1, n + 1))
     keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 0.02 * solid.sum()])
     keep = ndimage.binary_fill_holes(keep)
-    keep = ndimage.binary_erosion(keep, iterations=2)
+    keep = ndimage.binary_erosion(keep, iterations=5)
+    # specks drawn on the pale shadow just inside that edge: small inked blobs lying wholly in the
+    # outer 12px of the card are not part of it (the card's own border is a long line, never a blob)
+    band = keep & ~ndimage.binary_erosion(keep, iterations=12)
+    ink = keep & (a[..., :3].min(axis=2) < 215)
+    lab, n = ndimage.label(ink)
+    if n:
+        sizes = ndimage.sum(ink, lab, range(1, n + 1))
+        inband = ndimage.minimum(band, lab, range(1, n + 1))
+        specks = [i + 1 for i in range(n) if sizes[i] < 150 and inband[i]]
+        a[np.isin(lab, specks), :3] = 255
     alpha = np.minimum(a[..., 3], (ndimage.gaussian_filter(keep.astype(float), 0.8) * 255).round()).astype(np.uint8)
     a[..., 3] = alpha
+    # peel off outer rows and columns that are nearly all white: the pale band past a card's border,
+    # where stray dashes and blobs sit, is invisible on the page anyway
+    def pale(line):
+        vis = line[:, 3] > 40
+        return vis.sum() == 0 or (line[vis, :3].min(axis=1) > 232).mean() > 0.85
+    for _ in range(4):
+        for side in range(4):
+            rot = np.rot90(a, side)
+            k = 0
+            while k < rot.shape[0] // 8 and pale(rot[k]):
+                rot[k, :, 3] = 0
+                k += 1
+            a = np.rot90(rot, -side).copy()
     assert 0.7 < (alpha > 128).sum() / max(1, (im.split()[3].point(lambda v: 255 if v > 128 else 0).getbbox() and
                                                (np.array(im)[..., 3] > 128).sum())) <= 1.0
     img = Image.fromarray(a, "RGBA")
