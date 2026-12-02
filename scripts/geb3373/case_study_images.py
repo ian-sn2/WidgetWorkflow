@@ -10,6 +10,8 @@ file changes. The restaurant-cases image came with the Case Studies images but i
 CAGE panel repeats Insert1 and the four-step strip repeats the figure the page already has.
 """
 import sys, os, re, shutil, glob
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import intro_note
 import docx
 from docx.shared import Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -110,7 +112,54 @@ def aaa_panel(insert2, out):
     a = im.crop(box)
     a = a.crop(a.split()[3].point(lambda v: 255 if v > 8 else 0).getbbox())
     assert size[0][0] < a.width < size[0][1] and size[1][0] < a.height < size[1][1], a.size
+    # the card is a plain rounded rectangle: clip to one, inset past the smudged shadow (Ian, 2026-12-02)
+    import numpy as np
+    from scipy import ndimage
+    from PIL import ImageDraw, ImageFilter
+    arr = np.array(a)
+    solid = (arr[..., 3] > 200) & (arr[..., :3].max(axis=2) > 60)
+    lab, n = ndimage.label(solid)
+    big = lab == (1 + int(np.argmax(ndimage.sum(solid, lab, range(1, n + 1)))))
+    rows, cols = np.where(ndimage.binary_fill_holes(big))
+    # the card's edges: the rows and columns that are solid across most of the card
+    full = ndimage.binary_fill_holes(big)
+    ys = np.where(full.sum(axis=1) > 0.6 * full.sum(axis=1).max())[0]
+    xs = np.where(full.sum(axis=0) > 0.6 * full.sum(axis=0).max())[0]
+    x0, x1, y0, y1 = xs.min() + 2, xs.max() - 2, ys.min() + 2, ys.max() - 2
+    mask = Image.new("L", a.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1, y1), radius=18, fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(0.8))
+    a.putalpha(Image.fromarray(np.minimum(np.array(a.split()[3]), np.array(mask))))
+    a = a.crop((x0 - 2, y0 - 2, x1 + 3, y1 + 3))
+    assert a.width > 0.85 * size[0][0] and a.height > 0.85 * size[1][0], a.size
     a.save(out)
+    return out
+
+
+def clean_edges(src, out):
+    """A clean, soft edge round the card (Ian, 2026-12-02: "the images have weird cropping"). The AI
+    images come with specks, dotted rows and a dark halo outside the card; on a white page they read as a
+    ragged crop. Keep the card itself (the large shapes, holes filled), drop everything else, pull the
+    edge in 2px past the halo and feather it 1px. An image with no transparency is left as it is."""
+    import numpy as np
+    from scipy import ndimage
+    im = Image.open(src).convert("RGBA")
+    a = np.array(im)
+    if a[..., 3].min() > 250:
+        im.save(out)
+        return out
+    solid = (a[..., 3] > 128) & (a[..., :3].max(axis=2) > 45)
+    lab, n = ndimage.label(solid)
+    sizes = ndimage.sum(solid, lab, range(1, n + 1))
+    keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 0.02 * solid.sum()])
+    keep = ndimage.binary_fill_holes(keep)
+    keep = ndimage.binary_erosion(keep, iterations=2)
+    alpha = np.minimum(a[..., 3], (ndimage.gaussian_filter(keep.astype(float), 0.8) * 255).round()).astype(np.uint8)
+    a[..., 3] = alpha
+    assert 0.7 < (alpha > 128).sum() / max(1, (im.split()[3].point(lambda v: 255 if v > 128 else 0).getbbox() and
+                                               (np.array(im)[..., 3] > 128).sum())) <= 1.0
+    img = Image.fromarray(a, "RGBA")
+    img.crop(img.split()[3].point(lambda v: 255 if v > 8 else 0).getbbox()).save(out)
     return out
 
 
@@ -128,13 +177,20 @@ def main(job, src, out):
     cfg = {"cases": CASES, "part3": PART3}[job]
     imgs = cfg["images"]
     assert all(i[0] in pngs for i in imgs), sorted(pngs)
+    temps = [os.path.join(out, "_clean_%s.png" % s) for s, *_ in imgs]
+    for s, *_ in imgs:
+        pngs[s] = clean_edges(pngs[s], os.path.join(out, "_clean_%s.png" % s))
     t = place_html(open(os.path.join(src, cfg["html"][0]), encoding="utf-8").read(), imgs)
+    if job == "cases":   # the plain intro above the first <h1> becomes the intro-note (Ian, 2026-12-02)
+        t = intro_note.fix(t)
+        assert t.count('<p id="intro-note"><i>') == 1 and t.count("getElementById('intro-note')") == 1
     open(os.path.join(out, cfg["html"][1]), "w", encoding="utf-8").write(t)
     place_word(os.path.join(src, cfg["docx"][0]), imgs, pngs, os.path.join(out, cfg["docx"][1]))
     for s, name, *_ in imgs:
         shutil.copy(pngs[s], os.path.join(out, name))
-    if os.path.exists(os.path.join(out, "_aaa.png")):
-        os.remove(os.path.join(out, "_aaa.png"))
+    for f in temps + [os.path.join(out, "_aaa.png")]:
+        if os.path.exists(f):
+            os.remove(f)
     print("wrote", out)
 
 
