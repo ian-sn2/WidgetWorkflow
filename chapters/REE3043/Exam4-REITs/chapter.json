@@ -1,0 +1,11 @@
+{
+  "note": "REE3043 Exam 4 REITs (re-done by Ian, 2026-12-02). Full and the API's Balanced/Concise as sent; the build swaps the property-type table for a hoverable pie in each.",
+  "steps": [
+    ["scripts/ree3043/reits.py", "{source}", "{out}"]
+  ],
+  "outputs": [
+    "REE3043-263-Exam4-REITs-Full.html",
+    "REE3043-263-Exam4-REITs-Balanced.html",
+    "REE3043-263-Exam4-REITs-Concise.html"
+  ]
+}
