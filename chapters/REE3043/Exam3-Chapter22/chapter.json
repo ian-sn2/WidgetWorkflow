@@ -1,7 +1,21 @@
 {
-  "note": "REE3043 Fall '26 Chapter 22 (Leases and Property Types), sent 2026-12-02 with a readme: convert the simplified pro forma picture to an HTML financial table and change the head to the house head. The intro e-mail note becomes the intro-note; the calculator widgets are the file's own.",
+  "note": "REE3043 Fall '26 Chapter 22 (Leases and Property Types), sent 2026-12-02 with a readme: convert the simplified pro forma picture to an HTML financial table and change the head to the house head. The intro e-mail note becomes the intro-note; the calculator widgets are the file's own. The API Balanced and Concise (sent the same day) are fixed to the house rules by chapter22_editions.py.",
   "steps": [
-    ["scripts/ree3043/chapter22.py", "{source}/REE3043-Fall26-Exam3-Chapter22-FULL.html", "{out}"]
+    [
+      "scripts/ree3043/chapter22.py",
+      "{source}/REE3043-Fall26-Exam3-Chapter22-FULL.html",
+      "{out}"
+    ],
+    [
+      "scripts/ree3043/chapter22_editions.py",
+      "{source}",
+      "{out}/REE3043-263-Exam3-Chapter22-Full.html",
+      "{out}"
+    ]
   ],
-  "outputs": ["REE3043-263-Exam3-Chapter22-Full.html"]
+  "outputs": [
+    "REE3043-263-Exam3-Chapter22-Full.html",
+    "REE3043-263-Exam3-Chapter22-Balanced.html",
+    "REE3043-263-Exam3-Chapter22-Concise.html"
+  ]
 }
