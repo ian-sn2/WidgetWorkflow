@@ -144,13 +144,16 @@ def aaa_panel(insert2, out):
 
 # a full rectangle on white, the way the P&G image comes (Ian, 2026-12-02: "use that as the template"); the
 # restaurant and Airbnb sources carry the corrected art inside the first versions' own clean edges
-FLAT = {"CaseStudies3", "CaseStudies4", "CaseStudies5", "CaseStudies6"}
+FLAT = {"CaseStudies2", "CaseStudies3", "CaseStudies4", "CaseStudies5", "CaseStudies6"}
+# white added above an image whose title runs into its top edge (Ian, 2026-12-02: the Tesco summary's
+# header "feels cut off a bit at the top")
+PAD_TOP = {"CaseStudies2": 28}
 
 
-def on_white(src, out):
+def on_white(src, out, pad=0):
     im = Image.open(src).convert("RGBA")
-    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
-    bg.alpha_composite(im)
+    bg = Image.new("RGBA", (im.width, im.height + pad), (255, 255, 255, 255))
+    bg.alpha_composite(im, (0, pad))
     bg.convert("RGB").save(out)
     return out
 
@@ -226,7 +229,7 @@ def main(job, src, out):
     temps = [os.path.join(out, "_clean_%s.png" % s) for s, *_ in imgs]
     for s, *_ in imgs:
         tmp = os.path.join(out, "_clean_%s.png" % s)
-        pngs[s] = on_white(pngs[s], tmp) if s in FLAT else clean_edges(pngs[s], tmp)
+        pngs[s] = on_white(pngs[s], tmp, PAD_TOP.get(s, 0)) if s in FLAT else clean_edges(pngs[s], tmp)
     t = place_html(open(os.path.join(src, cfg["html"][0]), encoding="utf-8").read(), imgs)
     if job == "cases":   # the plain intro above the first <h1> becomes the intro-note (Ian, 2026-12-02)
         t = intro_note.fix(t)
