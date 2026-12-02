@@ -1,4 +1,4 @@
-/* sn-timeline v1.1 -- an interactive timeline for Smokin' Notes pages (Ian, 2026-12-02).
+/* sn-timeline v1.2 -- an interactive timeline for Smokin' Notes pages (Ian, 2026-12-02).
 
    Markup:  a div of class "sntl" holding one JSON script block (type application/json) with the config.
    Config:
@@ -187,16 +187,22 @@
     if (best.W > wrap.clientWidth) stage.style.width = best.W + "px";
     var W = stage.offsetWidth, L = PAD, R = W - PAD;
     var X = function (t) { return L + self.frac(t) * (R - L); };
-    // eras: a name that does not fit its band is left off (the card's chip names it)
-    (cfg.eras || []).forEach(function (e) {
-      var x0 = X(e.from), x1 = X(e.to), d = h("div", "sntl-era"), tn = TONE[e.tone] || TONE.grey;
-      d.style.left = (x0 + 1) + "px"; d.style.width = Math.max(4, x1 - x0 - 2) + "px"; d.style.background = tn[0]; d.style.color = tn[1];
-      var sp = h("span", "", e.label); d.title = e.label; d.appendChild(sp); stage.appendChild(d); e._el = d;
-      if (sp.offsetWidth > x1 - x0 - 8) sp.style.visibility = "hidden";
+    // eras: a legend of equal segments across the top, so every name can be read; the current one is
+    // highlighted, and its stretch of the track is shaded so the legend still points at the dates
+    var eras = cfg.eras || [], EG = 4, ew = eras.length ? (R - L - EG * (eras.length - 1)) / eras.length : 0;
+    eras.forEach(function (e, i) {
+      var d = h("div", "sntl-era"), sp = h("span", "", e.label);
+      d.style.left = (L + i * (ew + EG)) + "px"; d.style.width = ew + "px";
+      d.title = e.label; d.appendChild(sp); stage.appendChild(d); e._el = d;
+      if (sp.offsetWidth > ew - 8) sp.style.visibility = "hidden";
     });
     var svg = s("svg", { "class": "sntl-lines" });
     svg.appendChild(s("line", { "class": "sntl-axis", x1: L, y1: AXY, x2: R, y2: AXY }));
     this.prog = s("line", { "class": "sntl-prog", x1: L, y1: AXY, x2: L, y2: AXY });
+    eras.forEach(function (e) {
+      var r = s("rect", { "class": "sntl-espan", x: X(e.from), y: AXY - 7, width: Math.max(2, X(e.to) - X(e.from)), height: 14, rx: 7 });
+      svg.insertBefore(r, svg.firstChild); e._span = r;
+    });
     svg.appendChild(this.prog);
     (cfg.breaks || []).forEach(function (yr) {
       var bx = X(yr);
@@ -281,7 +287,10 @@
       this.stems.forEach(function (st, i) { st.setAttribute("class", "sntl-stem" + (i === k ? " cur" : i < k ? " past" : "")); });
       this.dots.forEach(function (d, i) { d.setAttribute("class", "sntl-dot" + (i <= k ? " past" : "")); });
       this.prog.setAttribute("x2", this.X(e.t));
-      (this.cfg.eras || []).forEach(function (er) { if (er._el) er._el.classList.toggle("on", er === era); });
+      (this.cfg.eras || []).forEach(function (er) {
+        if (er._el) er._el.classList.toggle("on", er === era);
+        if (er._span) er._span.setAttribute("class", "sntl-espan" + (er === era ? " on" : ""));
+      });
       var wr = this.wrap;
       if (wr.scrollWidth > wr.clientWidth + 1) {
         var target = Math.max(0, this.nodeX[k] - wr.clientWidth / 2);

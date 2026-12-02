@@ -1,4 +1,4 @@
-/* sn-timeline v1.1 -- an interactive timeline for Smokin' Notes pages (Ian, 2026-12-02).
+/* sn-timeline v1.2 -- an interactive timeline for Smokin' Notes pages (Ian, 2026-12-02).
    Era bands on a dated track, event markers that can be clicked, stepped or played, a detail card beside a
    running-stats panel. Horizontal at every width. Scoped to .sntl and shielded from the house stylesheet. */
 .sntl { --tl-navy: #13244b; --tl-blue: #1d4ed8; --tl-ink: #1f2937; --tl-mute: #6b7280; --tl-line: #cbd5e1;
@@ -18,9 +18,11 @@
 .sntl .sntl-stage:focus-visible { box-shadow: 0 0 0 3px rgba(29,78,216,.35); border-radius: 10px; }
 .sntl .sntl-era { position: absolute; top: 0; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 700;
   display: flex; align-items: center; justify-content: center; padding: 0 4px; overflow: hidden; white-space: nowrap;
-  transition: opacity .3s, box-shadow .3s; opacity: .55; }
-.sntl .sntl-era.on { opacity: 1; box-shadow: 0 0 0 2px rgba(19,36,75,.18) inset; }
+  background: #e6ebf4; color: #475569; transition: background .3s, color .3s, box-shadow .3s; }
+.sntl .sntl-era.on { background: var(--tl-acc); color: #fff; box-shadow: 0 2px 6px rgba(19,36,75,.2); }
 .sntl .sntl-era span { white-space: nowrap; }
+.sntl .sntl-espan { fill: var(--tl-acc); opacity: 0; transition: opacity .3s, fill .3s; }
+.sntl .sntl-espan.on { opacity: .14; }
 .sntl svg.sntl-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sntl .sntl-axis { stroke: var(--tl-line); stroke-width: 4; stroke-linecap: round; }
 .sntl .sntl-prog { stroke: var(--tl-acc); stroke-width: 4; stroke-linecap: round; transition: all .55s cubic-bezier(.2,.8,.2,1); }
