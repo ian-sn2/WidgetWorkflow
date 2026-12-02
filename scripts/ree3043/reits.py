@@ -3,7 +3,8 @@
     python scripts/ree3043/reits.py SRC_DIR OUTDIR
 
 SRC_DIR holds REE3043-Fall26-REITS-Full.html and the API's API-Balanced.html / API-Concise.html, as Ian
-sent them. Each edition's market-cap table is swapped for the same pie (the table stays inside <noscript>),
+sent them, fixed to the house rules after the check of 2026-12-02 (fix_full / fix_balanced / fix_concise).
+Each edition's market-cap table is swapped for the same pie (the table stays inside <noscript>),
 and the sentence that points at "the table" points at the chart. Nothing else changes.
 
 Each slice's note says what that kind of REIT owns, taken from the Full's own list of sectors.
@@ -34,6 +35,109 @@ SLICES = [
 TOTAL = sum(s for _, s, _, _ in SLICES)
 assert TOTAL == 99 and len(SLICES) == 16
 assert sum(s for _, s, _, _ in SLICES[:4]) == 51   # "the four largest are about half"
+
+
+def sub1(t, a, b):
+    assert t.count(a) == 1, (t.count(a), a[:70])
+    return t.replace(a, b)
+
+
+PHONE = """<style>
+@media (max-width: 600px) {
+  table:not(.financial) { display: block; overflow-x: auto !important; max-width: 100%; }
+  mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+}
+</style>
+"""
+
+
+def house(t):
+    """Doctype, the stylesheet ahead of the font links, no audit comments, the phone table rule."""
+    if not t.lstrip().lower().startswith("<!doctype"):
+        t = "<!DOCTYPE html>\n" + t
+    t = re.sub(r"<!-- [A-Z ]+AUDIT:.*?-->\n?", "", t)
+    css = re.search(r'[ \t]*<link rel="stylesheet" href="https://smokinnotes[^"]*sn25-v6\.css">\n', t).group(0)
+    t = t.replace(css, "")
+    t = sub1(t, '  <link rel="preconnect" href="https://fonts.googleapis.com">', css + '  <link rel="preconnect" href="https://fonts.googleapis.com">')
+    t = sub1(t, "</head>", PHONE + "</head>")
+    t = t.replace("<head>\n   <meta", "<head>\n  <meta")
+    return re.sub(r"\n{3,}", "\n\n", t)
+
+
+def fix_full(t):
+    t = house(t)
+    t = sub1(t, "In the rest of the lecture, we will", "In the rest of this lecture, we will")
+    # one unbroken word pushed a 320px phone sideways
+    t = sub1(t, "<em>Telecommunications/infrastructure REITs</em>", "<em>Telecommunications/<wbr>infrastructure REITs</em>")
+    return t
+
+
+def fix_balanced(t):
+    t = house(t)
+    t = sub1(t, "<em>Telecommunications/infrastructure REITs</em>", "<em>Telecommunications/<wbr>infrastructure REITs</em>")
+    t = sub1(t, "<p>Annual total returns have swung sharply. The FTSE NAREIT",
+             "<p>Annual total returns have swung sharply. Equity REITs returned approximately 12% in 2005, 35% in 2006, "
+             "–16% in 2007 and –38% in 2008, then rebounded to 28% in both 2009 and 2010. More recently, the FTSE NAREIT")
+    t = sub1(t, "<p>A discount may reflect market skepticism about management's ability to grow earnings; a premium may indicate overvaluation or that private-market property values will rise.",
+             "<p>A discount may reflect market skepticism about management's ability to grow earnings, or signal a buying or takeover opportunity; "
+             "a premium may mean the NAV estimate is off. Dr. Ling noted that either can be read two ways: a premium may mean the stock is overpriced "
+             "or that private-market property values will rise, and a discount may suggest private-market valuations are too high and may decline.")
+    return t
+
+
+PNLR = """<h2>Public Non-Listed REITs (PNLRs)</h2>
+<ul>
+  <li>Fully registered with the SEC (prospectus, quarterly and annual reports) but <b>not listed</b> on an exchange; sold through financial advisors and brokers</li>
+  <li>Not private placements; low minimums of about <b>$2,500–$10,000</b> (the textbook cites $1,000–$2,500)</li>
+  <li>Older versions: hard to sell until an exit event (listing, merger or portfolio sale) and very high front-end fees</li>
+  <li>The newer generation ("2.0"), led by Blackstone and Starwood: lower fees, more transparency, no fixed end date, some periodic buybacks at estimated net value</li>
+</ul>
+
+"""
+
+POPULAR = """<h2>Rising Popularity of REITs and REIT Funds</h2>
+<ul>
+  <li>First REIT in the S&amp;P 500: <b>Equity Office Properties (2001)</b>; about 30 REITs are in the index today</li>
+  <li>~170 million Americans (about half of U.S. households) hold REITs, mostly through mutual funds and ETFs in 401(k) and pension plans</li>
+  <li>The U.S. created the REIT first; 40+ countries now have REIT-style regimes, including all G7 countries, with ~900 REITs internationally</li>
+  <li>Rules differ by country: U.S. rules make development hard for REITs, while some countries have no such limits</li>
+</ul>
+
+"""
+
+
+def fix_concise(t):
+    t = house(t)
+    t = sub1(t, "<td>~$1/share</td>", "<td>A few dollars/share</td>")
+    t = sub1(t, "<td>$1,000–$10,000</td>", "<td>$2,500–$10,000 (textbook: $1,000–$2,500)</td>")
+    # REIT Trends keeps its own history; the counts go to Types, the investor reach to Rising Popularity
+    for li in ("  <li>~156 publicly traded equity REITs; ~40 mortgage REITs (Feb 2025)</li>\n",
+               "  <li>Listed REITs own ~560,000 U.S. properties valued at ~$4.5T</li>\n",
+               "  <li>~170 million Americans hold REIT exposure (many via 401(k) mutual funds/ETFs)</li>\n",
+               "  <li>40+ countries have adopted REIT-style regimes; ~900 REITs internationally</li>\n"):
+        t = sub1(t, li, "")
+    t = sub1(t, "<h2>Umbrella Partnership REITs (UPREITs)</h2>", PNLR + "<h2>Umbrella Partnership REITs (UPREITs)</h2>")
+    t = sub1(t, "listed on NYSE, NASDAQ, and AMEX.</p>",
+             "listed on NYSE, NASDAQ, and AMEX: 196 REITs, 156 equity and 40 mortgage (Feb 2025). "
+             "Listed REITs own ~560,000 U.S. properties valued at ~$4.5T.</p>")
+    t = sub1(t, "<h2>Glossary</h2>", POPULAR + "<h2>Glossary</h2>")
+    t = re.sub(r"(<h3[^>]*>)(.*?)(?<!:)</h3>", r"\1\2:</h3>", t)
+    g0, g1 = t.index("<h2>Glossary</h2>"), t.index("<h2>Key Takeaways</h2>")
+    t = t[:g0] + re.sub(r"<td><b>(.*?)</b></td>", r"<td><strong>\1</strong></td>", t[g0:g1]) + t[g1:]
+    # 18 takeaways to 12: drop the ones the sections now carry in full
+    for k in ("&gt;80% of REITs use the UPREIT", "First REIT in S&P 500", "REIT status is a <b>voluntary",
+              "Private REITs (~700", "REIT NAV uses <b>cap rates", "As of Feb 2025, <b>Retail"):
+        m = re.findall(r"  <li>[^\n]*?" + re.escape(k) + r"[^\n]*</li>\n", t)
+        assert len(m) == 1, k
+        t = t.replace(m[0], "")
+    k0 = t.index("<h2>Key Takeaways</h2>")
+    assert t[k0:].count("<li>") == 12
+    return re.sub(r"\n{3,}", "\n\n", t)
+
+
+def heads(h, levels="12"):
+    return [(m.group(1), re.sub(r"<[^>]+>", "", m.group(2)).strip())
+            for m in re.finditer(r"<h([%s])[^>]*>(.*?)</h\1>" % levels, h, re.S)]
 
 
 def pie():
@@ -157,8 +261,15 @@ def main(src, out):
             ("Balanced", "API-Balanced.html",
              ("The table below shows the relative importance", "The chart below shows the relative importance")),
             ("Concise", "API-Concise.html", None))
+    fixes = {"Full": fix_full, "Balanced": fix_balanced, "Concise": fix_concise}
+    full = fix_full(open(os.path.join(src, jobs[0][1]), encoding="utf-8").read())
     for name, f, pointer in jobs:
-        t = swap(open(os.path.join(src, f), encoding="utf-8").read(), pointer)
+        t = swap(fixes[name](open(os.path.join(src, f), encoding="utf-8").read()), pointer)
+        if name == "Balanced":
+            assert heads(t) == heads(full)
+        if name == "Concise":
+            assert heads(t) == heads(full) + [("2", "Glossary"), ("2", "Key Takeaways")], heads(t)
+            assert all(h.endswith(":") for _, h in heads(t, "3"))
         if name == "Full":
             assert t.count("The numbers in the right-hand column") == 1
             t = t.replace("The numbers in the right-hand column show the percentage of each classification of REIT",
