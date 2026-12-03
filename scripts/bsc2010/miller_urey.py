@@ -10,7 +10,9 @@ needs no RDKit. Drawn in SVG by a small renderer in the page: no library, no Web
 
     python scripts/bsc2010/miller_urey.py SRC.html OUT.html
 """
-import sys, json, math
+import sys, os, json, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import miller_apparatus as A
 
 IMG = "bsc2010-253-exam3-lifehistory-02-miller-urey-apparatus.png"
 
@@ -314,10 +316,11 @@ def widget():
 def build(src, out):
     t = open(src, encoding="utf-8").read()
     assert t.count(IMG) == 1, "apparatus image not found once"
-    i = t.index(IMG); e = t.index(">", i) + 1
-    assert 'id="mu3d"' not in t
-    t = t[:e] + "\n\n" + widget() + "\n" + t[e:]
-    assert t.count('id="mu3d"') == 1 and t.count(IMG) == 1
+    i = t.index(IMG); s = t.rindex("<img", 0, i); e = t.index(">", i) + 1
+    assert 'id="mu3d"' not in t and 'id="mua"' not in t
+    # the printed apparatus becomes its animated redraw (the picture kept as the no-script fallback), then the molecules
+    t = t[:s] + A.widget(t[s:e]) + "\n\n" + widget() + "\n" + t[e:]
+    assert t.count('id="mu3d"') == 1 and t.count('id="mua"') == 1 and t.count(IMG) == 1
     open(out, "w", encoding="utf-8").write(t); print("wrote", out)
 
 if __name__ == "__main__":
