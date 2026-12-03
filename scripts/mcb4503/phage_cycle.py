@@ -160,8 +160,10 @@ JS = r"""<script id="phc-js">
       for (j = a; j <= b; j++) seg.push(pts[j % n]);
       var m = seg[Math.floor(seg.length / 2)], dx = m[0] - c.cx, dy = (m[1] - c.cy) * 1.6, d = Math.hypot(dx, dy) || 1;
       var go = 46 * t * (.7 + .6 * rnd(i + 3)), rot = (rnd(i + 9) - .5) * 1.1 * t;
+      var mx = dx / d * go, lim = mx > 0 ? W - 14 - m[0] : m[0] - 14;   // pieces stay inside the frame
+      if (Math.abs(mx) > lim) mx = (mx > 0 ? 1 : -1) * Math.max(0, lim);
       ctx.save(); ctx.globalAlpha = 1 - .75 * t;
-      ctx.translate(m[0] + dx / d * go, m[1] + dy / d * go); ctx.rotate(rot); ctx.translate(-m[0], -m[1]);
+      ctx.translate(m[0] + mx, m[1] + dy / d * go); ctx.rotate(rot); ctx.translate(-m[0], -m[1]);
       trace(seg, false); ctx.setLineDash([1.5, 4.5]); ctx.lineWidth = 12; ctx.strokeStyle = '#f6b39c'; ctx.stroke(); ctx.setLineDash([]);
       ctx.lineWidth = 6; ctx.strokeStyle = '#e3623f'; ctx.stroke();
       ctx.restore();
@@ -263,7 +265,9 @@ JS = r"""<script id="phc-js">
   }
   function flyer(c, n, i, t) {            // where new phage i of n is, t after the burst
     var p = slots(c, n)[i], ang = -Math.PI / 2 + (i / Math.max(1, n - 1) - .5) * 2.6 + (rnd(i + 20) - .5) * .4, go = 140 * ss(0, 1, t) * (.75 + .5 * rnd(i + 30));
-    return [p[0] + Math.cos(ang) * go * 1.2, p[1] + Math.sin(ang) * go * .85 - 20 * t];
+    var hx = Math.cos(ang) * go * 1.2, room = hx > 0 ? W - 44 - p[0] : p[0] - (c.xmin || 44);   // stay inside the frame
+    if (Math.abs(hx) > room) hx = (hx > 0 ? 1 : -1) * Math.max(0, room);
+    return [p[0] + hx, Math.max(44, p[1] + Math.sin(ang) * go * .85 - 20 * t)];
   }
   function flyers(c, n, sc, t) {          // new phages leaving a burst cell
     for (var i = 0; i < n; i++) { var q = flyer(c, n, i, t); drawPhage(q[0], q[1], sc, { rot: (rnd(i + 40) - .5) * 1.4 * t, fib: 1 }); }
@@ -351,7 +355,7 @@ JS = r"""<script id="phc-js">
       }
       if (sk === 5) label(560, 80, 'Prophage leaves', sq[14][0], sq[14][1] - 4);
     } else {
-      var bt2 = ss(.55, 1, bu); burstCell(right, bt2); flyers(right, 3, .72, bt2);
+      var bt2 = ss(.55, 1, bu); right.xmin = left.cx + left.L / 2 + 50; burstCell(right, bt2); flyers(right, 3, .72, bt2);
     }
     if (sk === 6 && bu > .7) label(190, 338, 'Sister keeps the prophage', lc[0] - 28, lc[1] + 4);
     if (sk === 6 && bu > .7) { var q6 = flyer(right, 3, 2, ss(.55, 1, bu)); label(640, 338, 'New phages', q6[0] + 4, q6[1] + 4); }
