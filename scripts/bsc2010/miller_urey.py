@@ -57,10 +57,6 @@ CSS = """
 .mu3d * { box-sizing:border-box; }
 .mu3d .mu-head { display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; margin:0 0 10px; }
 .mu3d .mu-title { font-weight:800; font-size:1.02rem; margin:0; }
-.mu3d .mu-seg { display:inline-flex; padding:3px; border:1px solid var(--rule); border-radius:999px; background:var(--soft); }
-.mu3d .mu-seg button { font:inherit; font-size:.84rem; font-weight:700; color:var(--muted); background:none; border:0; border-radius:999px; padding:0 14px; min-height:34px; cursor:pointer; }
-.mu3d .mu-seg button[aria-pressed="true"] { background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(28,42,68,.18); }
-.mu3d .mu-seg button:focus-visible { outline:2px solid #2a78d6; outline-offset:1px; }
 .mu3d .mu-row { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) 46px minmax(0,1.5fr); gap:8px; align-items:stretch; }
 .mu3d .mu-card { display:flex; flex-direction:column; align-items:center; border:1px solid var(--rule); border-radius:8px; padding:4px 4px 6px; background:#fbfcfe; min-width:0; position:relative; }
 .mu3d .mu-card svg { width:100%; height:128px; display:block; touch-action:none; cursor:grab; border-radius:6px; outline:none; }
@@ -70,10 +66,22 @@ CSS = """
 .mu3d .mu-lab b { font-weight:800; }
 .mu3d .mu-lab span { color:var(--muted); margin-left:4px; }
 .mu3d .mu-prod { border-color:#c9d6ea; background:#f4f8fd; }
-.mu3d .mu-prod .mu-mol { width:100%; display:flex; flex-direction:column; align-items:center; transition:opacity .4s ease; }
+.mu3d .mu-prod .mu-mol { width:100%; display:flex; flex-direction:column; align-items:center; }
 .mu3d .mu-prod:not(.on) .mu-mol { opacity:0; visibility:hidden; }
-.mu3d .mu-wait { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:.84rem; color:var(--muted); padding:10px; }
-.mu3d .mu-prod.on .mu-wait { display:none; }
+.mu3d .mu-spark { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; width:100%; border:0; border-radius:8px; background:none; font:inherit; color:var(--ink); cursor:pointer; padding:10px; }
+.mu3d .mu-spark:hover { background:#eaf1fb; }
+.mu3d .mu-spark:focus-visible { outline:2px solid #2a78d6; outline-offset:-2px; }
+.mu3d .mu-spark .ring { width:52px; height:52px; border-radius:50%; border:2px solid #d23a2f; display:flex; align-items:center; justify-content:center; background:#fff; transition:transform .15s; }
+.mu3d .mu-spark:hover .ring { transform:scale(1.06); }
+.mu3d .mu-spark .ring svg { width:26px; height:26px; }
+.mu3d .mu-spark .ring path { fill:none; stroke:#d23a2f; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.mu3d .mu-spark .t1 { font-weight:800; font-size:.92rem; }
+.mu3d .mu-again { position:absolute; top:4px; right:4px; font:inherit; font-size:.78rem; font-weight:700; color:#2a78d6; background:none; border:0; border-radius:6px; padding:6px 8px; min-height:32px; cursor:pointer; display:none; }
+.mu3d .mu-again:hover { background:#eaf1fb; }
+.mu3d .mu-prod.on .mu-again { display:block; }
+.mu3d .mu-prod.on .mu-spark { display:none; }
+@keyframes mu-flash { 0%,100% { opacity:1; } 30% { opacity:.25; } 60% { opacity:1; } 80% { opacity:.5; } }
+.mu3d.flash .mu-gap svg { animation:mu-flash .6s linear; }
 .mu3d .mu-gap { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:.7rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
 .mu3d .mu-gap svg { width:40px; height:16px; overflow:visible; }
 .mu3d .mu-gap path { fill:none; stroke:#c3cad6; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:stroke .3s; }
@@ -99,9 +107,9 @@ CSS = """
   .mu3d .mu-prod svg { width:58%; height:118px; }
   .mu3d .mu-prod .mu-lab { font-size:.86rem; text-align:left; }
   .mu3d .mu-side { align-items:flex-start; }
-  .mu3d .mu-seg button { min-height:40px; }
+  .mu3d .mu-again { min-height:40px; }
 }
-@media (prefers-reduced-motion: reduce) { .mu3d .mu-prod .mu-mol, .mu3d .mu-gap path { transition:none; } }
+@media (prefers-reduced-motion: reduce) { .mu3d .mu-gap path { transition:none; } .mu3d.flash .mu-gap svg { animation:none; } }
 """
 
 JS = r"""
@@ -129,7 +137,9 @@ JS = r"""
     });
     var n = m.atoms.length, cx = 0, cy = 0, cz = 0;
     m.atoms.forEach(function (a) { cx += a[1] / n; cy += a[2] / n; cz += a[3] / n; });
-    var P = m.atoms.map(function (a) { return [a[1] - cx, a[2] - cy, a[3] - cz]; });
+    var P0 = m.atoms.map(function (a) { return [a[1] - cx, a[2] - cy, a[3] - cz]; }), P = P0.map(function (p) { return p.slice(); }), bondOp = 1;
+    // where each atom starts when the molecule forms: spread round the box, as if loose in the gas
+    var LOOSE = P0.map(function (p, i) { var t = i * 2.4 + .5; return [2.3 * Math.cos(t), 2.3 * Math.sin(t), ((i % 3) - 1) * 1.1]; });
     var S0 = 44 / (m.id === 'glycine' ? GLY : REACT), zoom = 1;
     function proj(yw, pt) {
       var cyw = Math.cos(yw), syw = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt);
@@ -151,7 +161,7 @@ JS = r"""
     var A = m.atoms.map(function (a, i) {
       var grp = mk('g', {}, g), halves = nb[i].map(function (q) {
         var lines = (q[1] === 2 ? [-2.4, 2.4] : [0]).map(function () {
-          return mk('line', { stroke: '#8a93a3', 'stroke-width': q[1] === 2 ? 2.8 : 4, 'stroke-linecap': 'butt' });
+          return mk('line', { 'class': 'bd', stroke: '#8a93a3', 'stroke-width': q[1] === 2 ? 2.8 : 4, 'stroke-linecap': 'butt' });
         });
         return { j: q[0], lines: lines, off: q[1] === 2 ? [-2.4, 2.4] : [0] };
       });
@@ -183,6 +193,7 @@ JS = r"""
         front.forEach(function (ln) { grp.appendChild(ln); });
         g.appendChild(grp);
       });
+      if (bondOp < 1) g.querySelectorAll('.bd').forEach(function (ln) { ln.setAttribute('stroke-opacity', bondOp.toFixed(2)); });
     }
     // spin: the idle turn, a flick that carries on after a drag and eases back to the idle speed
     var vy = BASE, vp = 0, drag = null, pts = {}, pinch = null, last = 0, live = true;
@@ -232,17 +243,36 @@ JS = r"""
       if (!d) return; e.preventDefault(); yaw += d[0]; pitch = Math.max(-1.4, Math.min(1.4, pitch + d[1])); draw();
     });
     draw(); requestAnimationFrame(tick);
+    return {
+      assemble: function () {
+        var t0 = null;
+        function set(f) {
+          var e = 1 - Math.pow(1 - f, 3);
+          P.forEach(function (p, i) { for (var k = 0; k < 3; k++) p[k] = LOOSE[i][k] + (P0[i][k] - LOOSE[i][k]) * e; });
+          bondOp = Math.max(0, (f - .55) / .45); draw();
+        }
+        if (still) { set(1); return; }
+        set(0);
+        (function step(t) { if (t0 === null) t0 = t; var f = Math.min(1, (t - t0) / 1100); set(f); if (f < 1) requestAnimationFrame(step); })(performance.now());
+      }
+    };
   }
-  M.forEach(function (m) { Mol(root.querySelector('#mu3d-' + m.id), m); });
+  var mols = {};
+  M.forEach(function (m) { mols[m.id] = Mol(root.querySelector('#mu3d-' + m.id), m); });
 
-  var seg = root.querySelectorAll('.mu-seg button'), prod = root.querySelector('.mu-prod'), cap = root.querySelector('.mu-cap');
-  function set(v) {
+  var prod = root.querySelector('.mu-prod'), cap = root.querySelector('.mu-cap'), go = root.querySelector('.mu-spark'), again = root.querySelector('.mu-again');
+  function set(v, kb) {
     prod.classList.toggle('on', v); root.classList.toggle('sparked', v);
-    seg.forEach(function (b, k) { b.setAttribute('aria-pressed', (k === 1) === v ? 'true' : 'false'); });
     cap.textContent = CAPS[v ? 1 : 0];
     prod.querySelector('svg').setAttribute('tabindex', v ? '0' : '-1');
+    if (v) {
+      root.classList.remove('flash'); void root.offsetWidth; root.classList.add('flash');
+      mols.glycine.assemble();
+      if (kb) again.focus();
+    } else if (kb) go.focus();
   }
-  seg.forEach(function (b, k) { b.addEventListener('click', function () { set(k === 1); }); });
+  go.addEventListener('click', function (e) { set(true, e.detail === 0); });
+  again.addEventListener('click', function (e) { set(false, e.detail === 0); });
   set(false);
 })();
 """
@@ -257,7 +287,10 @@ def card(m, prod=False):
            f'aria-label="{alt}. Drag or use the arrow keys to turn it; scroll, pinch or press plus and minus to zoom."></svg>'
            f'<span class="mu-lab"><b>{m["name"]}</b><span>{m["f"]}</span></span>')
     if prod:
-        return (f'<div class="mu-card mu-prod"><div class="mu-wait">Switch to <b>&nbsp;After the spark&nbsp;</b> to see what forms.</div>'
+        bolt = ('<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M15 2 L7 14 H13 L10 24 L19 11 H13 Z"/></svg>')
+        return (f'<div class="mu-card mu-prod"><button type="button" class="mu-spark"><span class="ring">{bolt}</span>'
+                f'<span class="t1">Apply the spark</span></button>'
+                f'<button type="button" class="mu-again">Start over</button>'
                 f'<div class="mu-mol">{mol}</div></div>')
     return f'<div class="mu-card">{mol}</div>'
 
@@ -271,8 +304,7 @@ def widget():
     cards = "".join(card(m) for m in MOLS[:4])
     return f'''<div class="mu3d" id="mu3d">
 <style>{CSS}</style>
-<div class="mu-head"><p class="mu-title">From Simple Gases to an Amino Acid</p>
-<div class="mu-seg" role="group" aria-label="Show"><button type="button">Ingredients</button><button type="button">After the spark</button></div></div>
+<div class="mu-head"><p class="mu-title">From Simple Gases to an Amino Acid</p></div>
 <div class="mu-row">{cards}<div class="mu-gap">{arrow}<span>spark</span></div>{card(MOLS[4], True)}</div>
 <div class="mu-foot"><p class="mu-cap" aria-live="polite"></p>
 <div class="mu-side"><div class="mu-key">{key}</div><span class="mu-hint">Drag to turn &middot; scroll or pinch to zoom</span></div></div>
