@@ -4,7 +4,8 @@ The printed figure is one flat picture, so it is redrawn as SVG with the same pa
 the boiling flask over its burners, vapour rising up the right-hand tube and across the top, the spark flask with
 its electrodes and gas mixture, the condenser coil (a helix round the tube, cold water shimmering through it) where the vapour condenses to droplets, the cooled water running down into
 the trap and back to the flask, and the side arm to the vacuum pump. It runs on its own; tapping a part outlines it
-and says what it is doing. The water is the same clear light blue everywhere; the orange droplets carry the products.
+and says what it is doing. The water starts clear light blue; each orange droplet (carrying new products) that
+passes through the trap tints the trap a little, via pale straw toward amber, up to a cap.
 
 miller_urey.py calls widget(img) and puts the result where the printed figure was, keeping the figure itself as the
 <noscript> fallback.
@@ -156,7 +157,13 @@ JS = r"""
   var NS = 'http://www.w3.org/2000/svg', P = __PARTS__, REST = __REST__;
   var pg = root.querySelector('.ma-pg'), pl = root.querySelector('.ma-pl'), LG = pg.getTotalLength(), LL = pl.getTotalLength();
   var gasG = root.querySelector('.ma-gas'), dropG = root.querySelector('.ma-drops'), bubG = root.querySelector('.ma-bub');
-  var water = root.querySelector('.ma-water');
+  var water = root.querySelector('.ma-water'), trap = root.querySelector('.ma-trapliq');
+  // where the trap's lowest point lies along the liquid path, so a droplet passing it can be counted
+  var sTrap = (function () { var best = 0, bd = 1e9, k; for (k = 0; k <= 400; k++) { var q = pl.getPointAtLength(k / 400 * LL), d = Math.hypot(q.x - 331, q.y - 386); if (d < bd) { bd = d; best = k / 400; } } return best; })();
+  // clear blue, then pale straw, then amber: blending blue straight into amber passes through a muddy grey
+  var tint = 0, shown = 0, TMAX = .8, STRAW = [214, 204, 162], AMBER = [196, 150, 88];
+  function lerp(a, b, k) { return a.map(function (v, j) { return v + (b[j] - v) * k; }); }
+  function mix(c, k) { var r = k < .5 ? lerp(c, STRAW, k / .5) : lerp(STRAW, AMBER, (k - .5) / .5); return 'rgb(' + r.map(Math.round).join(',') + ')'; }
   var bolt = root.querySelector('.ma-bolt'), boltP = bolt.querySelectorAll('path'), glow = root.querySelector('.ma-glow'), flash = root.querySelector('.ma-flash');
   var PULSE = [0, 70, 150], PW = [1, .7, .95], pulseAt = 0;
   var cw = root.querySelector('.ma-cw');
@@ -215,6 +222,7 @@ JS = r"""
       f.setAttribute('transform', 'translate(' + x + ' 397) skewX(' + k.toFixed(2) + ') scale(' + w.toFixed(3) + ' ' + s.toFixed(3) + ') translate(' + (-x) + ' -397)');
     });
     heat.setAttribute('opacity', (.55 + .15 * Math.sin(t / 97) + .08 * Math.sin(t / 37)).toFixed(2));
+    trap.setAttribute('stroke', mix([143, 178, 227], shown * TMAX));
     var since = t - sparkT, a = 0;
     while (pulseAt < PULSE.length - 1 && since >= PULSE[pulseAt + 1]) { pulseAt++; shape(); }
     PULSE.forEach(function (p, j) { if (since >= p) a = Math.max(a, PW[j] * Math.exp(-(since - p) / 40)); });
@@ -226,7 +234,13 @@ JS = r"""
     if (last === null) last = now;
     var dt = Math.min(50, now - last); last = now; t += dt; run += dt;
     gas.forEach(function (g) { g.s = (g.s + dt / 9000) % 1; });
-    drops.forEach(function (dr) { var s = dr.s + dt / 11000; if (s >= 1) { s -= 1; dr.org = Math.random() < Math.min(.6, run / 40000); } dr.s = s; });
+    drops.forEach(function (dr) {
+      var s = dr.s + dt / 11000;
+      if (dr.org && dr.s < sTrap && s >= sTrap) tint = Math.min(1, tint + .06);   // products left behind in the trap
+      if (s >= 1) { s -= 1; dr.org = Math.random() < Math.min(.6, run / 40000); }
+      dr.s = s;
+    });
+    shown += (tint - shown) * Math.min(1, dt / 600);
     bubs.forEach(function (b) { b.y -= dt * (.012 + b.r * .004); if (b.y < 324) { b.y = 372 - Math.random() * 6; b.x = 582 + Math.random() * 92; } });
     if (t > nextSpark) { zap(); nextSpark = t + 900 + Math.random() * 1100; }
     draw(); requestAnimationFrame(step);
