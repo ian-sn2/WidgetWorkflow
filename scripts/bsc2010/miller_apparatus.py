@@ -2,7 +2,7 @@
 
 The printed figure is one flat picture, so it is redrawn as SVG with the same parts, labels and direction of flow:
 the boiling flask over its burners, vapour rising up the right-hand tube and across the top, the spark flask with
-its electrodes and gas mixture, the condenser coil with cold water in and out, the cooled water running down into
+its electrodes and gas mixture, the condenser coil (a helix round the tube, cold water shimmering through it) where the vapour condenses to droplets, the cooled water running down into
 the trap and back to the flask, and the side arm to the vacuum pump. It runs on its own; tapping a part outlines it
 and says what it is doing, and the trap's water darkens as the run goes on, which is where the products collect.
 
@@ -61,14 +61,17 @@ CSS = r"""
 TUBE_GAS = "M628 252 V40 Q628 18 606 18 H152 Q130 18 130 40 V54"
 TUBE_LIQ = "M130 206 V318 Q130 336 148 336 H262 Q276 336 276 350 V372 Q276 386 290 386 H372 Q386 386 386 372 V350 Q386 336 400 336 H572"
 TRAP_LIQ = "M276 350 V372 Q276 386 290 386 H372 Q386 386 386 372 V350"
-FLOW_GAS = "M628 300 V40 Q628 18 606 18 H152 Q130 18 130 40 V222"        # vapour: flask surface, up, across, down through the gas flask
-FLOW_LIQ = "M130 222 V318 Q130 336 148 336 H262 Q276 336 276 350 V372 Q276 386 290 386 H372 Q386 386 386 372 V350 Q386 336 400 336 H596"
+FLOW_GAS = "M628 300 V40 Q628 18 606 18 H152 Q130 18 130 40 V266"        # vapour: flask surface, up, across, through the gas flask, fading out in the condenser
+FLOW_LIQ = "M130 238 V318 Q130 336 148 336 H262 Q276 336 276 350 V372 Q276 386 290 386 H372 Q386 386 386 372 V350 Q386 336 400 336 H596"
 
 def svg():
     return _svg().replace('__DROPS__', DROP_DEFS)
 
 def _svg():
-    coil = "".join(f'<ellipse cx="130" cy="{y}" rx="23" ry="4.2"/>' for y in range(226, 286, 6))
+    # the condenser coil is a helix round the inner tube: each turn's front half crosses in front of the tube going
+    # down-right, its back half returns behind it, so what runs down the tube passes under the coil
+    front = " ".join(f"M107 {226 + 9 * k} A23 4.6 0 0 0 153 {230.5 + 9 * k}" for k in range(6))
+    back = " ".join(f"M153 {230.5 + 9 * k} A23 4.6 0 0 0 107 {235 + 9 * k}" for k in range(6))
     return f'''<svg class="ma-svg" viewBox="0 0 700 404" role="img" aria-label="Animated Miller-Urey apparatus: water boils in a flask, its vapor rises and crosses to a flask of gases where electrodes spark, a condenser cools it back to liquid, and the liquid collects in a trap before returning to the boiling flask.">
 <defs>
   <radialGradient id="ma-glass" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f4f7fc"/><stop offset="1" stop-color="#b9cbe6"/></radialGradient>
@@ -83,6 +86,8 @@ def _svg():
 <path d="M64 72 H34 V36 H236 V48 M236 62 V72 H196" fill="none" stroke="#e0453a" stroke-width="1.6"/>
 <circle cx="236" cy="51" r="3" fill="#fff" stroke="#e0453a" stroke-width="1.4"/><circle cx="236" cy="60" r="3" fill="#fff" stroke="#e0453a" stroke-width="1.4"/>
 <path d="M249 44 l-5 9 h5 l-4 9" fill="none" stroke="#e0453a" stroke-width="1.6"/>
+<!-- the coil's back halves, behind the tube -->
+<path d="{back}" fill="none" stroke="#24458f" stroke-width="3.2" stroke-linecap="round"/>
 <!-- glass: outline then inside -->
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path d="{TUBE_GAS}" stroke="#34404f" stroke-width="17"/><path d="{TUBE_LIQ}" stroke="#34404f" stroke-width="17"/>
@@ -117,13 +122,15 @@ def _svg():
   <path stroke="#2f74ff" stroke-width="3"/>
   <path stroke="#ffffff" stroke-width="1.3"/>
 </g>
-<!-- condenser coil and its cold water -->
-<g fill="none" stroke="#2f55b8" stroke-width="3.2">{coil}</g>
-<path d="M40 226 H106 M106 282 H40" stroke="#2f55b8" stroke-width="4" fill="none"/>
+<!-- cold water in and out of the coil -->
+<path d="M40 226 H107 M107 280 H40" stroke="#2f55b8" stroke-width="4" fill="none"/>
 <path d="M22 221 h10 v-4 l9 9 -9 9 v-4 h-10 z" fill="#8fb0e8" stroke="#2f55b8" stroke-width="1"/>
-<path d="M40 277 v-4 l-9 9 9 9 v-4 h10 v-10 z" fill="#8fb0e8" stroke="#2f55b8" stroke-width="1"/>
+<path d="M40 275 v-4 l-9 9 9 9 v-4 h10 v-10 z" fill="#8fb0e8" stroke="#2f55b8" stroke-width="1"/>
 <!-- moving water and vapour -->
 <g class="ma-gas" fill="#3f6fbf"></g><g class="ma-drops"></g>
+<!-- the coil's front halves, over everything inside the tube, with the cold water's shimmer running along them -->
+<path d="{front}" fill="none" stroke="#2f55b8" stroke-width="3.4" stroke-linecap="round"/>
+<path class="ma-cw" d="{front}" fill="none" stroke="#b9d3ff" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 16" opacity=".9"/>
 <!-- labels -->
 <text x="200" y="92">Electrodes</text>
 <text x="130" y="150" text-anchor="middle" class="sm"><tspan class="wide">Electrical spark</tspan><tspan class="narrow">Spark</tspan></text>
@@ -152,6 +159,7 @@ JS = r"""
   var water = root.querySelector('.ma-water'), trap = root.querySelector('.ma-trapliq');
   var bolt = root.querySelector('.ma-bolt'), boltP = bolt.querySelectorAll('path'), glow = root.querySelector('.ma-glow'), flash = root.querySelector('.ma-flash');
   var PULSE = [0, 70, 150], PW = [1, .7, .95], pulseAt = 0;
+  var cw = root.querySelector('.ma-cw');
   var fl = Array.prototype.slice.call(root.querySelectorAll('.ma-fl')), heat = root.querySelector('.ma-heat');
   var panel = root.querySelector('.ma-panel'), btn = root.querySelector('.ma-play');
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
@@ -190,12 +198,20 @@ JS = r"""
       var p = at(pg, LG, g.s), px = p.x, py = p.y;
       if (px < 140 && py > 56 && py < 204) { var half = Math.sqrt(Math.max(0, 78 * 78 - (py - 130) * (py - 130))) * .8; px += g.o * half * (.55 + .45 * Math.sin(t / 700 + g.w)); }
       else if (py < 250) { px += g.o * (py > 30 && px > 600 ? 3.5 : 0); py += g.o * (px < 600 && py < 30 ? 3.5 : 0); }
-      g.e.setAttribute('x', (px - 1.3).toFixed(1)); g.e.setAttribute('y', (py - 1.3).toFixed(1));
+      // inside the condenser the vapor thins out as it condenses
+      var f = px < 140 && py > 222 ? Math.min(1, (py - 222) / 44) : 0, sz = 2.6 * (1 - .5 * f);
+      g.e.setAttribute('width', sz.toFixed(2)); g.e.setAttribute('height', sz.toFixed(2)); g.e.setAttribute('opacity', (.7 * (1 - f)).toFixed(2));
+      g.e.setAttribute('x', (px - sz / 2).toFixed(1)); g.e.setAttribute('y', (py - sz / 2).toFixed(1));
     });
-    drops.forEach(function (dr) { var p = at(pl, LL, dr.s); dr.e.setAttribute('x', (p.x - 5).toFixed(1)); dr.e.setAttribute('y', (p.y - 5).toFixed(1)); dr.e.setAttribute('href', dr.org ? '#ma-so' : '#ma-sw'); });
+    drops.forEach(function (dr) {
+      // a droplet forms in the condenser and grows to full size by the time it leaves the coil
+      var p = at(pl, LL, dr.s), sc = p.x < 140 && p.y < 284 ? Math.max(.2, Math.min(1, (p.y - 238) / 46)) : 1;
+      dr.e.setAttribute('width', (10 * sc).toFixed(2)); dr.e.setAttribute('height', (10 * sc).toFixed(2));
+      dr.e.setAttribute('x', (p.x - 5 * sc).toFixed(1)); dr.e.setAttribute('y', (p.y - 5 * sc).toFixed(1)); dr.e.setAttribute('href', dr.org ? '#ma-so' : '#ma-sw'); });
     // the trap darkens toward amber-brown as products build up over the run
     var k = Math.min(.75, run / 60000), c0 = [47, 98, 196], c1 = [138, 90, 43];
     trap.setAttribute('stroke', 'rgb(' + c0.map(function (v, j) { return Math.round(v + (c1[j] - v) * k); }).join(',') + ')');
+    cw.setAttribute('stroke-dashoffset', (-t / 45).toFixed(1));
     fl.forEach(function (f, j) {
       var x = +f.dataset.x, s = 1 + .1 * Math.sin(t / 83 + j * 2.1) + .06 * Math.sin(t / 31 + j * 1.3) + .03 * Math.sin(t / 13 + j),
           w = 1 - .05 * Math.sin(t / 61 + j * 1.7), k = 4 * Math.sin(t / 140 + j * 2.6);
