@@ -1206,6 +1206,16 @@ Nothing here changes a widget engine. What Ian has settled:
   the sentences the automatic listener doubts. Names entered by hand in `narration/pronounce.json` are marked
   "confirm by ear" until Ian has heard them.
 
+### Improvement folders (Ian's boss, 2026-12-03)
+
+**Every improvement gets a project folder**, so next semester it can be picked up and reapplied. Ian keeps them in
+`\\SNDRIVE2023\EditorsFolder\x - Jonathan\x - Overall Projects` on his network drive, which this container
+cannot reach, so: write the folder here under `projects/`, named in the dashed style `COURSE-TERMCODE-ExamN-Chapter`
+(`BSC2010-263-Exam3-Module6`, `APK2100-263-Exam4-Chapter25`), one per chapter, with an `IMPROVEMENTS.txt` that says
+exactly what the improvement does, why it is better than what was there, and how to rebuild it next semester. Commit
+the text file; send Ian a zip of the folder with the finished chapter file and a `build/` copy of its scripts added
+(the finished file itself is not committed). Add to an existing chapter's folder rather than starting a second one.
+
 ### Reviewing Ian's work
 
 When Ian asks for a check of files he has written or edited (a chapter, a

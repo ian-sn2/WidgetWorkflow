@@ -1,0 +1,83 @@
+APK2100 - Fall 2026 (263) - Exam 4 - Chapter 25 (The Reproductive System)
+Two improvements.
+Finished file: APK2100-263-Exam4-Chapter25-Full.html (in this folder)
+
+======================================================================
+1. TAP-TO-FIND LABEL QUIZZES ON ALL SIX ANATOMY DIAGRAMS
+======================================================================
+
+WHAT IT IS
+Each labeled diagram (male overview, testis and epididymis, penis cross-section,
+female overview, ovary cross-section, vulva) gets a "Quiz me" button above it.
+76 labels in all.
+  - Until the button is pressed, the diagram looks exactly as printed.
+  - In a quiz, every printed label is covered by a blank chip, and the bar asks for
+    one structure at a time in random order: "Find: Epididymis   4 of 24".
+  - A right tap uncovers that label in green. A wrong tap says what you actually
+    tapped ("That is the ureter"), so a miss still teaches something.
+  - "Show me" uncovers the answer in orange and moves on. The end shows the score
+    (wrong taps and answers shown), with "Again" for a fresh random order.
+  - Small labels: a tap counts for the nearest chip within reach, so you don't
+    have to hit 5-pixel text exactly.
+  - Phones: printed labels are only about 5px tall at phone width, so during a quiz
+    the diagram widens to a readable size inside its own sideways-scrolling box. The
+    page itself never scrolls sideways. Buttons are 44px tall.
+  - A name printed twice (tunica albuginea, on the testis) is asked once and either
+    copy counts. The female overview's "(Wall of uterus)" is asked as "Wall of
+    uterus".
+
+The chip positions come from reading the label text off each image automatically
+(OCR), then checking every box by drawing it back onto the image, so the chips
+sit exactly on the printed words.
+
+WHY IT IS BETTER
+Anatomy is learned by recalling names from positions, and the printed diagrams
+give the answers away. The quiz turns every diagram into active practice without
+redrawing anything, and it is the same images students will see on an exam.
+
+======================================================================
+2. ONE-CYCLE SCRUBBER: OVARY, UTERINE TUBE AND UTERUS
+======================================================================
+
+WHAT IT IS
+A slider runs through one cycle (Start -> Midway -> End), with Play to run it on
+its own. Three linked drawings move together:
+  - Ovary and uterine tube: a follicle grows in the cortex and moves to the
+    surface, becomes a mature follicle, and releases its oocyte at midway; the
+    fimbriae (with beating cilia) sweep the oocyte into the tube, and it travels
+    toward the uterus; a corpus luteum forms where the follicle was.
+  - Uterine lining: myometrium, basal layer and functional layer. The functional
+    layer is shed at the start (ragged edge and drops), rebuilt from the basal
+    layer, stays thick and blood-rich, and is shed again at the end when nothing
+    implants.
+  - Cervical mucus: a mesh of thick, sticky strands that gives way to a thin watery
+    flow around midway ("canal open").
+A text box under the slider names the stage and explains it in one or two plain
+sentences (Start of the cycle / Before midway / Midway / After midway / End).
+
+It is built ONLY from what Chapter 25 says (Ian, 2026-12-03). The chapter covers
+anatomy, not the hormonal cycle, so there are no hormone curves (FSH, LH,
+estrogen, progesterone), no phase names and no day numbers. The one place it goes
+slightly past the prose: "a corpus luteum forms where the follicle was" comes from
+the chapter's own ovary figure, which labels the corpus luteum in its cycle of
+arrows, not from the text.
+
+WHY IT IS BETTER
+The chapter describes the ovary, the tube, the cervix and the endometrium in four
+separate places. The scrubber shows they are one timeline: the lining is thick
+when the oocyte is released, the mucus opens at the same moment, and the shedding
+happens because nothing implanted. Seeing them move together is the lesson.
+
+If a later chapter teaches the hormonal cycle, the same widget can take hormone
+curves and day numbers from that chapter's notes.
+
+======================================================================
+REUSING NEXT SEMESTER
+======================================================================
+    python scripts/apk2100/chapter25.py NEW-CHAPTER25.html OUTPUT.html
+
+adds both. The quiz finds each diagram by its image file name; the label boxes are
+in scripts/apk2100/label_boxes.json. If a diagram is replaced, re-run
+scripts/apk2100/labels_ocr.py on the new images to regenerate the boxes. The
+scrubber is placed just before the "Ligaments of the Internal Genitalia" heading;
+its stage text is in scripts/apk2100/cycle.py.

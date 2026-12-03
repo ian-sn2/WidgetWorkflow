@@ -1,0 +1,47 @@
+REE3043 - Fall 2026 (263) - Chapter 17 (Sources of Commercial Debt and Equity Capital)
+One improvement: the drill-down chart of who finances U.S. commercial real estate.
+Finished file: REE3043-Fall26-Chapter17-Full.html (the Charts version, in this folder)
+
+======================================================================
+DRILL-DOWN DONUT: "WHO FINANCES U.S. COMMERCIAL REAL ESTATE?"
+======================================================================
+
+WHAT IT IS
+An interactive donut chart of the whole $17.8T commercial real estate market.
+  - The top level has two rings: the outer ring splits the market into private
+    equity, public equity, private debt and public debt; the inner ring groups them
+    into Equity and Debt.
+  - Clicking a slice that has more detail drills into it with a smooth animation:
+      Private equity -> institutional vs. non-institutional property
+      Private debt   -> the eight kinds of lenders (banks, CMBS, life insurers, ...)
+      Public debt    -> its three holders
+  - A breadcrumb at the top ("All U.S. CRE > Private equity") and a back control in
+    the middle of the donut take you back up. Escape also goes up a level when
+    you're using the keyboard.
+  - Hovering or tapping a slice shows its dollar amount, its share of that level and
+    its share of all CRE, plus a one-line note, in a readout under the chart.
+  - The side list doubles as a legend and as buttons (44px tall on phones).
+
+All numbers are the chapter's own (Exhibits 17-1 to 17-4, matching its prose:
+$17.8T total, 54/30/8/8 split, 38% debt, 29%/71%, 78%/22%, banks 57% of private
+debt and 45% of all debt). The script checks that every level adds up to its total.
+
+WHY IT IS BETTER
+The chapter's exhibits split the same market four separate ways on four separate
+pictures, so the student has to work out how they nest. The drill-down shows them
+as one market: you start with the whole thing and open the piece you care about,
+and the percentages always say "of what". It replaces several static charts' worth
+of reading with one figure that keeps its place on the page.
+
+Note: the drill-down repeats some of what the chapter's separate private-split and
+debt-holder charts show. Worth deciding whether both are needed.
+
+======================================================================
+REUSING NEXT SEMESTER
+======================================================================
+    python scripts/ree3043/chapter17.py NEW-CHAPTER17.html OUTPUT-FOLDER
+
+writes two versions: Normal (the chapter with the house head and markup fixes) and
+Charts (the same plus the interactive charts). The numbers live in the data block
+of the quadrants() function in scripts/ree3043/chapter17.py; if the new semester's
+exhibits change, update them there and the script re-checks the totals.

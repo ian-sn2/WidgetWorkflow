@@ -12,6 +12,8 @@ quiz the diagram is widened to where a label is readable and scrolls sideways in
     python scripts/apk2100/chapter25.py SRC.html OUT.html
 """
 import sys, os, re, json, html as H
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cycle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOXES = json.load(open(os.path.join(HERE, "label_boxes.json")))
@@ -148,6 +150,10 @@ def build(src, out):
         pat = re.compile(r'<img\s[^>]*?src="[^"]*/' + re.escape(f) + r'"[^>]*?/?>', re.S)
         hits = pat.findall(t); assert len(hits) == 1, (f, len(hits))
         t = t.replace(hits[0], widget(hits[0], entry)); n += 1
+    # the cycle scrubber goes after the cervix and endometrium passages it draws on
+    h = "<h2>Ligaments of the Internal Genitalia</h2>"
+    assert t.count(h) == 1 and 'id="oc-cycle"' not in t
+    t = t.replace(h, cycle.widget() + "\n\n" + h)
     assert t.count("</head>") == 1
     t = t.replace("</head>", CSS + "\n" + JS + "\n</head>")
     open(out, "w", encoding="utf-8").write(t)

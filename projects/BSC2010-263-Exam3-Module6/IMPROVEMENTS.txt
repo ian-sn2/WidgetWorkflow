@@ -1,0 +1,82 @@
+BSC2010 - Fall 2026 (263) - Exam 3 - Module 6 (History of Life / Origin of Life)
+Two improvements, both in the Miller-Urey section.
+Finished file: BSC2010-263-Exam3-Module6-Combined-Full.html (in this folder)
+
+======================================================================
+1. ANIMATED MILLER-UREY APPARATUS  (replaces the static apparatus picture)
+======================================================================
+
+WHAT IT IS
+The printed apparatus diagram is redrawn as a live animation with the same parts,
+labels and direction of flow:
+  - Water boils in a flask over flickering burners (layered flames with a blue base
+    and a warm glow on the glass).
+  - Vapor rises up the right-hand tube, crosses the top, and drifts through the gas
+    flask (labeled H2O-CH4-NH3 / H2-CO, as in the original figure).
+  - Forked lightning crackles between the two electrodes every 1 to 2 seconds,
+    flickering two or three times per strike like a real discharge.
+  - The condenser is a coil wrapped around the tube: the vapor passes under the
+    coil, thins out, and condenses into droplets that grow as they go down, while
+    a faint shimmer runs along the coil to show the cold water moving through it.
+  - Droplets run down into the trap and back to the boiling flask.
+  - Once the spark has been running, some droplets turn orange ("water with new
+    organic molecules"), and each orange droplet that passes through the trap tints
+    the trap's water a little, from clear blue through pale straw to amber, stopping
+    at a set colour. (The real experiment's water yellowed and darkened as products
+    built up.)
+  - A legend explains the blue and orange droplets.
+  - Tapping a part (heated water, gases and spark, condenser, trap, vacuum pump)
+    shows one or two plain sentences on what that part does. The default panel
+    explains the whole loop.
+  - Play / Pause button. It pauses itself when scrolled off screen, and starts
+    paused for readers whose device asks for reduced motion. Without JavaScript the
+    original picture shows instead.
+
+WHY IT IS BETTER
+A static diagram asks the student to imagine the circulation; this shows it. The
+experiment's logic (boil -> mix with gases -> spark -> cool -> collect -> repeat)
+becomes a loop the student can watch, and the trap's colour change makes "organic
+molecules built up over the run" visible instead of just stated. Tapping each part
+turns the labels into short explanations, so the figure teaches rather than just
+names. About 470px tall on a desktop and 440px on a phone.
+
+======================================================================
+2. 3D MOLECULES: FROM SIMPLE GASES TO AN AMINO ACID
+======================================================================
+
+WHAT IT IS
+Directly under the apparatus: four small 3D ball-and-stick models of the starting
+ingredients (water, methane, ammonia, hydrogen gas) and a fifth card for glycine.
+  - Every molecule can be dragged to turn it, scrolled or pinched to zoom, and keeps
+    gently spinning after you let go. Arrow keys and +/- work too.
+  - The glycine card starts empty with an "Apply the spark" button. Clicking it
+    flashes the spark and the glycine molecule assembles itself from loose atoms
+    into its real shape. "Start over" resets it.
+  - Atom coordinates come from RDKit (a chemistry library), so the bond angles and
+    shapes are real, not drawn by eye.
+  - Colour key: carbon, hydrogen, nitrogen, oxygen.
+
+WHY IT IS BETTER
+Students read "simple molecules became amino acids" without seeing either. This
+puts the inputs and the output side by side in 3D, so the jump in complexity (one
+central atom with hydrogens -> a two-carbon chain with an amino group and a
+carboxyl group) is obvious, and the click-to-form spark ties it back to the
+experiment above.
+
+======================================================================
+REUSING NEXT SEMESTER
+======================================================================
+Both widgets are built by one script that takes the new semester's Module 6 HTML:
+
+    python scripts/bsc2010/miller_urey.py NEW-MODULE6.html OUTPUT.html
+
+(scripts/bsc2010/miller_urey.py and scripts/bsc2010/miller_apparatus.py, copies in
+the build/ folder here; the repo copies are the master.) The script finds the
+Miller-Urey apparatus image by its file name
+(bsc2010-253-exam3-lifehistory-02-miller-urey-apparatus.png) and puts the
+animation in its place, with the molecules right after. If the image file name
+changes, edit IMG at the top of miller_urey.py. Nothing else depends on the
+semester. Captions and part descriptions are original wording.
+
+Note: the source file's own text has one line that refers to "this lecture"
+("the key dates from this lecture"); it was left as written.
