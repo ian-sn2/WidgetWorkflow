@@ -4,7 +4,7 @@ The printed figure is one flat picture, so it is redrawn as SVG with the same pa
 the boiling flask over its burners, vapour rising up the right-hand tube and across the top, the spark flask with
 its electrodes and gas mixture, the condenser coil (a helix round the tube, cold water shimmering through it) where the vapour condenses to droplets, the cooled water running down into
 the trap and back to the flask, and the side arm to the vacuum pump. It runs on its own; tapping a part outlines it
-and says what it is doing, and the trap's water darkens as the run goes on, which is where the products collect.
+and says what it is doing. The water is the same clear light blue everywhere; the orange droplets carry the products.
 
 miller_urey.py calls widget(img) and puts the result where the printed figure was, keeping the figure itself as the
 <noscript> fallback.
@@ -94,7 +94,7 @@ def _svg():
   <path d="M628 150 H700" stroke="#34404f" stroke-width="13"/>
   <path d="{TUBE_GAS}" stroke="#dde8f5" stroke-width="13"/><path d="{TUBE_LIQ}" stroke="#dde8f5" stroke-width="13"/>
   <path d="M628 150 H700" stroke="#dde8f5" stroke-width="9"/>
-  <path class="ma-trapliq" d="{TRAP_LIQ}" stroke="#2f62c4" stroke-width="13" stroke-linecap="butt"/>
+  <path class="ma-trapliq" d="{TRAP_LIQ}" stroke="#8fb2e3" stroke-width="13" stroke-linecap="butt"/>
 </g>
 <!-- burners: each flame is an outer orange tongue, a yellow core and a blue base, flickering on its own rhythm -->
 <ellipse class="ma-heat" cx="628" cy="370" rx="34" ry="9" fill="url(#ma-hglow)" opacity=".7"/>
@@ -156,7 +156,7 @@ JS = r"""
   var NS = 'http://www.w3.org/2000/svg', P = __PARTS__, REST = __REST__;
   var pg = root.querySelector('.ma-pg'), pl = root.querySelector('.ma-pl'), LG = pg.getTotalLength(), LL = pl.getTotalLength();
   var gasG = root.querySelector('.ma-gas'), dropG = root.querySelector('.ma-drops'), bubG = root.querySelector('.ma-bub');
-  var water = root.querySelector('.ma-water'), trap = root.querySelector('.ma-trapliq');
+  var water = root.querySelector('.ma-water');
   var bolt = root.querySelector('.ma-bolt'), boltP = bolt.querySelectorAll('path'), glow = root.querySelector('.ma-glow'), flash = root.querySelector('.ma-flash');
   var PULSE = [0, 70, 150], PW = [1, .7, .95], pulseAt = 0;
   var cw = root.querySelector('.ma-cw');
@@ -208,9 +208,6 @@ JS = r"""
       var p = at(pl, LL, dr.s), sc = p.x < 140 && p.y < 284 ? Math.max(.2, Math.min(1, (p.y - 238) / 46)) : 1;
       dr.e.setAttribute('width', (10 * sc).toFixed(2)); dr.e.setAttribute('height', (10 * sc).toFixed(2));
       dr.e.setAttribute('x', (p.x - 5 * sc).toFixed(1)); dr.e.setAttribute('y', (p.y - 5 * sc).toFixed(1)); dr.e.setAttribute('href', dr.org ? '#ma-so' : '#ma-sw'); });
-    // the trap darkens toward amber-brown as products build up over the run
-    var k = Math.min(.75, run / 60000), c0 = [47, 98, 196], c1 = [138, 90, 43];
-    trap.setAttribute('stroke', 'rgb(' + c0.map(function (v, j) { return Math.round(v + (c1[j] - v) * k); }).join(',') + ')');
     cw.setAttribute('stroke-dashoffset', (-t / 45).toFixed(1));
     fl.forEach(function (f, j) {
       var x = +f.dataset.x, s = 1 + .1 * Math.sin(t / 83 + j * 2.1) + .06 * Math.sin(t / 31 + j * 1.3) + .03 * Math.sin(t / 13 + j),
