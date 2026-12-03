@@ -123,6 +123,25 @@ voices; changing either keeps the listener's place. The page always opens on the
 (`--default summary` opens it on the summary instead): the voice a listener chose is remembered on the device,
 the version only until the tab is closed.
 
+**Continue where you left off.** The bar keeps the listener's place (version, section, and how far through the
+passage being said) in the browser. A page with a place says "Continue · Section 4 of 5" on its button and takes up
+from there, three seconds back, with the page scrolled to it; a chapter heard to the end goes back to "Listen".
+To carry the place between devices for a logged-in student, the site the page sits in defines two functions before
+or after the page loads, and the bar calls them:
+
+```js
+window.ListenSync = {
+  load: function (key) { /* return the place saved for this student and page, or null (a promise is fine) */ },
+  save: function (key, place) { /* store it: called on pause, on a new section, on leaving, every 15 s of playing */ }
+};
+window.dispatchEvent(new Event('listensync'));   // only needed if this runs after the page's own script
+```
+
+`key` is the page's file name without `.html` (`data-key` on the audio list). `place` is a small object, under 250
+bytes as JSON, that the site stores and hands back unread; the newer of the browser's and the site's wins, by its
+`at` (milliseconds). The place is carried by passage, not by the clock, so it survives a change of voice and a
+re-recording. The site side is not built: it needs to know how a notes page can tell which student is logged in.
+
 The menu lists each voice by its name alone. To show a few words beside a name, add
 `scripts/ideas/narration/voices.json`, for example `{"Aoede": "warm and steady"}`, and rebuild.
 

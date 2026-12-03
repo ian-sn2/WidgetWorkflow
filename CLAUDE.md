@@ -1208,6 +1208,10 @@ Nothing here changes a widget engine. What Ian has settled:
   points is needed"); do not bring it back unasked.
   The page opens on the full read every time: the voice a listener chose is remembered between visits, the
   version only until the tab closes, because a remembered Summary hid the default from Ian himself.
+* **The bar keeps the listener's place** (2026-12-03): the button says "Continue · Section N" and takes up there. Across
+  devices it goes through `window.ListenSync` (`load`, `save`), which the site must define; the contract is in
+  `GOOGLE-VOICE-SETUP.md`. The site side is not built, and word-by-word highlighting from a transcription service is
+  not wanted: Ian prefers the sentence or the paragraph marked.
 * **Sections are the `<h1>`s.** A heading's words are highlighted while it is read; its box is never restyled
   ("dont change the style of the h1").
 * **Every time on the bar says what it measures**, and "Whole Chapter" is capitalised: a bare "34:52 left"

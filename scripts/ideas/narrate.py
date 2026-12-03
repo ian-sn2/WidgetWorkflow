@@ -955,6 +955,8 @@ def narrate_listen(src, out, report_dir=None, read=False, levels=('h1', 'h2'), a
     data = built[0][2]
     extra = '<style>\n' + (HERE / 'listen.css').read_text() + '</style>\n<script>\n' + (HERE / 'listen.js').read_text() + '</script>\n'
     heads_attr = ' data-heads="%s"' % ', '.join(group or (levels if not written else ('h1', 'h2')))
+    # the page's own name, whatever address it is served from: what a listener's place in it is kept under
+    heads_attr += ' data-key="%s"' % html.escape(pathlib.Path(name_of).stem, quote=True)
     pathlib.Path(out).write_text(inject(tag_blocks(page, tags), 'ls-audio', payload, extra, heads_attr), encoding='utf8')
     print('listen  ', name_of, len(data), 'sections;', '; '.join('%s in %s: %d passages, %.1f min' % (st, v.split('-')[-1], sum(len(c.get('seg', [])) for c in d),
           sum(c['d'] for c in d) / 60) for st, v, d in built))

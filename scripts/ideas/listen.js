@@ -8,7 +8,16 @@
    clips: a version (a summary, or the page read in full) in a voice. The bar then has a reader button beside the skip
    buttons, with the versions and the voices to choose from. Changing either keeps the listener's place: the same
    sentence or passage in another voice, the same paragraph or section in another version. The voice is remembered from
-   visit to visit; the version only while the tab stays open, so a page always opens on its first version. */
+   visit to visit; the version only while the tab stays open, so a page always opens on its first version.
+   The listener's place is kept too: the version, the section and how far through the passage being said. A page with
+   a place says "Continue" on its button and takes up from there, a few seconds back. The place is kept in this
+   browser, and, where the site the page sits in defines window.ListenSync, with the site as well, so that a listener
+   who is logged in can go on from another device:
+     ListenSync.load(key)        -> the place last saved for this page (or a promise of it), or null
+     ListenSync.save(key, place) -> keep it; called on pause, on a new section, on leaving, and every 15 s of playing
+   key is the page's own name (data-key on the audio list). A place is a small object the site stores and gives back
+   unread; its `at` is when it was made, and the newer of the browser's and the site's wins. A site script that
+   arrives after this one says so with window.dispatchEvent(new Event('listensync')). */
 (function () {
   var src = document.getElementById('ls-audio'), clips, TRACKS = null, ti = 0;
   try { clips = JSON.parse(src.textContent); } catch (e) { return; }
@@ -30,7 +39,9 @@
   function ids(s) { return [].concat(s[1]).filter(function (b) { return b >= 0; }); }   /* a passage speaks for no block, one, or several */
   function index() { where = {}; clips.forEach(function (c, ci) { (c.seg || []).forEach(function (s, si) { ids(s).forEach(function (b) { if (!(b in where)) where[b] = [ci, si]; }); }); }); }
   index();
-  try { i = Math.min(+localStorage.getItem('ls-at:' + location.pathname) || 0, clips.length - 1); } catch (e) {}
+  var chose = false; try { chose = !!(TRACKS && localStorage.getItem('ls-reader')); } catch (e) {}     /* has this browser's listener picked a voice */
+  var KEY = src.getAttribute('data-key') || location.pathname, PKEY = 'ls-place:' + KEY, place = null, keptAt = 0, sentAt = 0, asked = false;
+  try { place = JSON.parse(localStorage.getItem(PKEY)); } catch (e) {}
   try { var saved = RATES.indexOf(+localStorage.getItem('ls-rate')); if (saved >= 0) rate = saved; } catch (e) {}
   function heads() { return Array.prototype.filter.call(document.querySelectorAll(HSEL), function (h) { return !h.closest('.toc-box, .ls-bar'); }); }
   function el(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
@@ -142,6 +153,57 @@
     }
     if (fine) tick(); else follow(blocks[0] || (k === 0 ? heads()[clips[i].h] : null));
   }
+  /* ---- the listener's place ---- */
+  function spot(t) {             /* which passage of this section is being said at t, and how far through it */
+    var seg = clips[i].seg || [], k = 0; if (!seg.length) return null;
+    for (var j = 0; j < seg.length; j++) if (seg[j][0] <= t + 0.05) k = j;
+    var a = seg[k][0], b = k + 1 < seg.length ? seg[k + 1][0] : clips[i].d;
+    return [k, Math.min(Math.max((t - a) / Math.max(b - a, 0.1), 0), 0.98)];
+  }
+  function stow(now) {
+    try { localStorage.setItem(PKEY, JSON.stringify(place)); } catch (e) {}
+    var s = window.ListenSync;
+    if (s && s.save && (now || place.at - sentAt > 15000)) { sentAt = place.at; try { var r = s.save(KEY, place); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+  }
+  function keep(now, t) {        /* now: tell the site at once, not at its next turn */
+    if (!open) return;
+    var at = Date.now(); if (!now && at - keptAt < 5000) return;
+    t = Math.round(t == null ? (aud.currentTime || 0) : t);
+    var st = TRACKS ? TRACKS[ti].style : '', vo = TRACKS ? TRACKS[ti].voice : '', sp = spot(t);
+    if (place && !place.done && place.i === i && place.t === t && place.style === st && place.voice === vo) return;      /* nothing has moved: an old place must not pass for a new one */
+    keptAt = at; place = { v: 1, style: st, voice: vo, i: i, t: t, k: sp ? sp[0] : -1, f: sp ? +sp[1].toFixed(3) : 0, title: clips[i].t, n: clips.length, at: at };
+    stow(now);
+  }
+  function forget() { place = { v: 1, done: true, at: Date.now() }; stow(true); }       /* heard to the end */
+  function resumable() {         /* where "Continue" would start: the recording, the section and the second */
+    var p = place; if (!p || p.done || !(p.i >= 0) || (p.i === 0 && !(p.t >= 10))) return null;
+    var j = TRACKS ? trackOf(p.style, chose ? wantVoice : p.voice) : 0; if (j < 0) return null;
+    var c = (TRACKS ? TRACKS[j].clips : clips)[p.i]; if (!c) return null;
+    var seg = c.seg || [], t = p.t || 0, from = 0;
+    /* by what was being said, not by the clock: every voice has its own timings, and a passage recorded again has new ones */
+    if (seg[p.k]) { from = seg[p.k][0]; t = from + (p.f || 0) * ((p.k + 1 < seg.length ? seg[p.k + 1][0] : c.d) - from); }
+    else if (TRACKS && TRACKS[j].voice !== p.voice) t = 0;
+    return { j: j, i: p.i, t: Math.max(from, Math.min(t, c.d - 1) - 3) };
+  }
+  function offer() {             /* the button says what pressing it will do */
+    var r = resumable(), other = r && TRACKS && TRACKS[r.j].style !== TRACKS[0].style;
+    pill.innerHTML = r ? '&#127911; Continue &middot; ' + (other ? TRACKS[r.j].styleLabel + ', ' : '') + 'Section ' + (r.i + 1) + ' of ' + (TRACKS ? TRACKS[r.j].clips : clips).length
+      : '&#127911; Listen &middot; Whole Chapter ' + Math.max(1, Math.round(total / 60 / RATES[rate])) + ' min';     /* how long, and of what, before anyone presses it */
+    pill.setAttribute('aria-label', r ? 'Continue listening where you left off' : 'Listen to this chapter');
+  }
+  function remote() {            /* the place the site holds, if it is newer than this browser's */
+    var s = window.ListenSync; if (asked || !s || !s.load) return; asked = true;
+    try {
+      Promise.resolve(s.load(KEY)).then(function (p) {
+        if (!p || !p.at || open || (place && place.at >= p.at)) return;
+        place = p; try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch (e) {}
+        offer();
+      }, function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('listensync', remote);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') keep(true); });
+  window.addEventListener('pagehide', function () { keep(true); });
   function status() {
     var left = clips.slice(i).reduce(function (a, c) { return a + c.d; }, 0) - (aud.currentTime || 0);
     /* Two clocks, each saying what it measures. "34:52 left" alone, after a section's name, was read as the time left in
@@ -159,14 +221,14 @@
       aud.addEventListener('loadedmetadata', again);
     }
     status(); measure(); if (!clips[i].seg) follow(heads()[clips[i].h]);
-    try { localStorage.setItem('ls-at:' + location.pathname, i); } catch (e) {}
+    keep(true, at || 0);
     if (go) { var p = aud.play(); if (p && p.catch) p.catch(function () {}); }
   }
   function label() { var on = !aud.paused; play.innerHTML = on ? '&#10074;&#10074;' : '&#9654;'; play.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
-  aud.addEventListener('play', function () { label(); if (fine && !raf) tick(); }); aud.addEventListener('pause', label);
+  aud.addEventListener('play', function () { label(); if (fine && !raf) tick(); }); aud.addEventListener('pause', function () { label(); keep(true); });
   aud.addEventListener('error', function () { name.textContent = 'The audio could not be loaded. Check the connection and press play again.'; clock.textContent = ''; });
-  aud.addEventListener('timeupdate', function () { track.firstChild.style.width = (aud.currentTime / (aud.duration || clips[i].d) * 100) + '%'; status(); passage(false); });
-  aud.addEventListener('ended', function () { if (i < clips.length - 1) load(i + 1, true); else { label(); light(null); unmark(); fine = null; } });
+  aud.addEventListener('timeupdate', function () { track.firstChild.style.width = (aud.currentTime / (aud.duration || clips[i].d) * 100) + '%'; status(); passage(false); keep(false); });
+  aud.addEventListener('ended', function () { if (i < clips.length - 1) load(i + 1, true); else { label(); light(null); unmark(); fine = null; forget(); } });
   play.onclick = function () { if (aud.paused) { var p = aud.play(); if (p && p.catch) p.catch(function () {}); } else aud.pause(); };
   prev.onclick = function () { userAt = 0; load(Math.max(i - 1, 0), !aud.paused); };
   next.onclick = function () { userAt = 0; load(Math.min(i + 1, clips.length - 1), !aud.paused); };
@@ -242,13 +304,18 @@
   });
   pill.onclick = function () {
     open = true; bar.hidden = false; pill.hidden = true; document.body.classList.add('ls-open'); measure();
+    var r = resumable();
+    if (r) {                     /* take up where the listener left off, in the version they were hearing */
+      if (TRACKS && r.j !== ti) { ti = r.j; clips = TRACKS[ti].clips; index(); total = clips.reduce(function (a, c) { return a + c.d; }, 0); try { sessionStorage.setItem(VKEY, TRACKS[ti].style); } catch (e) {} }
+      userAt = 0; load(r.i, true, r.t); return;
+    }
     /* start from the section on screen, not from the top */
     var hs = heads(), best = i, y = 1e9;
     clips.forEach(function (c, j) { var h = hs[c.h]; if (!h) return; var t = h.getBoundingClientRect().top; if (t > -40 && t < y) { y = t; best = j; } });
     if (y < window.innerHeight) i = best;
     userAt = 0; load(i, true);
   };
-  close.onclick = function () { shut(); aud.pause(); open = false; bar.hidden = true; pill.hidden = false; document.body.classList.remove('ls-open'); light(null); unmark(); fine = null; };
-  pill.innerHTML = '&#127911; Listen &middot; Whole Chapter ' + Math.max(1, Math.round(total / 60 / RATES[rate])) + ' min';     /* how long, and of what, before anyone presses it */
-  window.__ls = { get clips() { return clips; }, tracks: TRACKS, track: function () { return ti; }, audio: aud, lit: function () { return lit && lit[0]; }, fine: function () { return fine; }, marks: function () { return HL ? [HL.sent.size, HL.word.size] : null; } };
+  close.onclick = function () { shut(); keep(true); aud.pause(); open = false; bar.hidden = true; pill.hidden = false; document.body.classList.remove('ls-open'); light(null); unmark(); fine = null; offer(); };
+  offer(); remote();
+  window.__ls = { get clips() { return clips; }, place: function () { return place; }, tracks: TRACKS, track: function () { return ti; }, audio: aud, lit: function () { return lit && lit[0]; }, fine: function () { return fine; }, marks: function () { return HL ? [HL.sent.size, HL.word.size] : null; } };
 })();
