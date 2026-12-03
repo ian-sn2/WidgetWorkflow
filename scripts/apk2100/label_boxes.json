@@ -1,0 +1,588 @@
+{
+ "apk2100-a-261-exam4-chapter25-part1-01-male-reproductive-anatomy-overview.png": {
+  "key": "01-male",
+  "size": [
+   2295,
+   1588
+  ],
+  "labels": [
+   [
+    "Sacrum bone",
+    1966,
+    199,
+    234,
+    30
+   ],
+   [
+    "Ureter",
+    1968,
+    327,
+    108,
+    29
+   ],
+   [
+    "Seminal vesicle",
+    1966,
+    453,
+    274,
+    30
+   ],
+   [
+    "Coccyx bone",
+    1967,
+    580,
+    226,
+    38
+   ],
+   [
+    "Ejaculatory duct",
+    1968,
+    707,
+    279,
+    38
+   ],
+   [
+    "Rectum",
+    1968,
+    834,
+    132,
+    30
+   ],
+   [
+    "Pelvic floor muscle",
+    1968,
+    961,
+    327,
+    30
+   ],
+   [
+    "Abdominal muscle",
+    0,
+    306,
+    324,
+    30
+   ],
+   [
+    "Bladder",
+    1,
+    417,
+    136,
+    30
+   ],
+   [
+    "Pubic symphysis",
+    2,
+    526,
+    292,
+    38
+   ],
+   [
+    "Prostate",
+    2,
+    635,
+    144,
+    29
+   ],
+   [
+    "Corpus cavernosum",
+    1,
+    743,
+    351,
+    38
+   ],
+   [
+    "Corpus spongiosum",
+    1,
+    852,
+    349,
+    38
+   ],
+   [
+    "Urethra",
+    2,
+    961,
+    128,
+    30
+   ],
+   [
+    "Vas deferens",
+    952,
+    1088,
+    240,
+    40
+   ],
+   [
+    "Epididymis",
+    954,
+    1196,
+    202,
+    54
+   ],
+   [
+    "Testicle (Testis)",
+    954,
+    1320,
+    275,
+    40
+   ],
+   [
+    "Scrotum",
+    958,
+    1434,
+    146,
+    32
+   ],
+   [
+    "Anus",
+    1406,
+    1154,
+    91,
+    37
+   ],
+   [
+    "Bulbourethral gland (Cowper's gland)",
+    1354,
+    1258,
+    345,
+    92
+   ],
+   [
+    "Foreskin",
+    111,
+    1239,
+    147,
+    29
+   ],
+   [
+    "Penis glans",
+    111,
+    1320,
+    201,
+    38
+   ],
+   [
+    "Navicular fossa",
+    111,
+    1402,
+    267,
+    30
+   ],
+   [
+    "Urethral opening (Meatus)",
+    364,
+    1502,
+    290,
+    85
+   ]
+  ]
+ },
+ "apk2100-a-261-exam4-chapter25-part1-02-testes-epididymis-detailed-anatomy.png": {
+  "key": "02-testes",
+  "size": [
+   3489,
+   2251
+  ],
+  "labels": [
+   [
+    "Vas (ductus) deferens",
+    385,
+    88,
+    680,
+    68
+   ],
+   [
+    "Ligamentous remnant of processus vaginalis",
+    1931,
+    229,
+    704,
+    153
+   ],
+   [
+    "Head of epididymis",
+    45,
+    463,
+    612,
+    74
+   ],
+   [
+    "Efferent ductules",
+    109,
+    840,
+    523,
+    57
+   ],
+   [
+    "Rete testis",
+    317,
+    1268,
+    310,
+    55
+   ],
+   [
+    "Body of epididymis",
+    45,
+    1539,
+    604,
+    74
+   ],
+   [
+    "Tail of epididymis",
+    87,
+    2022,
+    549,
+    74
+   ],
+   [
+    "Straight tubule (tubuli recti)",
+    2254,
+    757,
+    869,
+    74
+   ],
+   [
+    "Seminiferous tubule",
+    2254,
+    997,
+    632,
+    58
+   ],
+   [
+    "Visceral layer",
+    2250,
+    1274,
+    418,
+    73
+   ],
+   [
+    "Cavity",
+    2253,
+    1445,
+    191,
+    72
+   ],
+   [
+    "Parietal layer",
+    2256,
+    1640,
+    402,
+    73
+   ],
+   [
+    "Tunica albuginea",
+    2878,
+    1472,
+    533,
+    73
+   ],
+   [
+    "Tunica albuginea",
+    2251,
+    1866,
+    533,
+    73
+   ]
+  ]
+ },
+ "apk2100-a-261-exam4-chapter25-part1-03-penis-cross-section-anatomy.png": {
+  "key": "03-penis",
+  "size": [
+   1358,
+   804
+  ],
+  "labels": [
+   [
+    "Glans Penis",
+    2,
+    0,
+    156,
+    24
+   ],
+   [
+    "Shaft (body)",
+    626,
+    210,
+    124,
+    98
+   ],
+   [
+    "Root",
+    603,
+    619,
+    85,
+    29
+   ],
+   [
+    "Crura",
+    137,
+    575,
+    77,
+    21
+   ],
+   [
+    "Bulb",
+    116,
+    689,
+    59,
+    22
+   ],
+   [
+    "Corpora Cavernosa",
+    823,
+    99,
+    146,
+    60
+   ],
+   [
+    "Corpus Spongiosum",
+    1197,
+    641,
+    160,
+    67
+   ],
+   [
+    "Spongy Urethra",
+    788,
+    670,
+    107,
+    61
+   ]
+  ]
+ },
+ "apk2100-a-261-exam4-chapter25-part1-04-female-reproductive-anatomy-overview.png": {
+  "key": "04-female",
+  "size": [
+   4032,
+   2040
+  ],
+  "labels": [
+   [
+    "Fallopian tube",
+    361,
+    52,
+    529,
+    79
+   ],
+   [
+    "Fundus of uterus",
+    1302,
+    4,
+    652,
+    64
+   ],
+   [
+    "Lumen (cavity) of uterus",
+    2287,
+    24,
+    563,
+    174
+   ],
+   [
+    "Broad ligament",
+    3455,
+    452,
+    575,
+    80
+   ],
+   [
+    "Fimbriae",
+    2,
+    1197,
+    311,
+    64
+   ],
+   [
+    "Ovary",
+    938,
+    1338,
+    215,
+    80
+   ],
+   [
+    "Developing Follicles",
+    160,
+    1532,
+    738,
+    80
+   ],
+   [
+    "Cervix",
+    1152,
+    1572,
+    230,
+    65
+   ],
+   [
+    "Cervical canal",
+    890,
+    1790,
+    526,
+    65
+   ],
+   [
+    "Vagina",
+    1745,
+    1958,
+    254,
+    80
+   ],
+   [
+    "Uterus",
+    2522,
+    1692,
+    238,
+    64
+   ],
+   [
+    "(Wall of uterus)",
+    3189,
+    1222,
+    591,
+    81
+   ],
+   [
+    "Endometrium",
+    3195,
+    1354,
+    493,
+    64
+   ],
+   [
+    "Myometrium",
+    3193,
+    1474,
+    457,
+    79
+   ],
+   [
+    "Perimetrium",
+    3191,
+    1594,
+    440,
+    64
+   ]
+  ]
+ },
+ "apk2100-a-261-exam4-chapter25-part1-05-ovarian-internal-anatomy-cross-section.png": {
+  "key": "05-ovarian",
+  "size": [
+   1050,
+   554
+  ],
+  "labels": [
+   [
+    "Cortex",
+    410,
+    54,
+    92,
+    21
+   ],
+   [
+    "Medulla",
+    649,
+    126,
+    108,
+    22
+   ],
+   [
+    "Mature Follicle",
+    843,
+    169,
+    206,
+    22
+   ],
+   [
+    "Tunica Albuginea",
+    98,
+    346,
+    236,
+    29
+   ],
+   [
+    "Corpus Luteum",
+    196,
+    398,
+    204,
+    28
+   ],
+   [
+    "Ovulated Oocyte",
+    267,
+    455,
+    233,
+    29
+   ]
+  ]
+ },
+ "repro-ch25-part2-01-vulva-anatomy-diagram.png": {
+  "key": "vulva",
+  "size": [
+   1200,
+   896
+  ],
+  "labels": [
+   [
+    "Mons pubis",
+    78,
+    107,
+    237,
+    46
+   ],
+   [
+    "Urethral opening",
+    120,
+    197,
+    155,
+    94
+   ],
+   [
+    "Labia minora",
+    123,
+    345,
+    142,
+    87
+   ],
+   [
+    "Labia majora",
+    131,
+    488,
+    143,
+    96
+   ],
+   [
+    "Hood of clitoris",
+    942,
+    187,
+    166,
+    88
+   ],
+   [
+    "Clitoris",
+    939,
+    333,
+    141,
+    38
+   ],
+   [
+    "Fourchette",
+    938,
+    479,
+    213,
+    37
+   ],
+   [
+    "Perineum",
+    936,
+    633,
+    188,
+    37
+   ],
+   [
+    "Anus",
+    936,
+    729,
+    107,
+    37
+   ]
+  ]
+ }
+}
