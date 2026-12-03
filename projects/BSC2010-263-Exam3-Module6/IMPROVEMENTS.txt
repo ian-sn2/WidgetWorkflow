@@ -1,5 +1,5 @@
 BSC2010 - Fall 2026 (263) - Exam 3 - Module 6 (History of Life / Origin of Life)
-Two improvements, both in the Miller-Urey section.
+Three improvements: two in the Miller-Urey section, one in The Emergence of Eukaryotes.
 Finished file: BSC2010-263-Exam3-Module6-Combined-Full.html (in this folder)
 
 ======================================================================
@@ -64,19 +64,68 @@ carboxyl group) is obvious, and the click-to-form spark ties it back to the
 experiment above.
 
 ======================================================================
+3. FROM PROKARYOTE TO EUKARYOTE  (replaces the four-stage endosymbiosis picture)
+======================================================================
+
+WHAT IT IS
+The printed figure shows four cut-away cells in a row (ancestral prokaryote,
+infolding of the plasma membrane, endosymbiosis, ancestral eukaryote). The
+animation is one cell that goes through all of it in front of the reader, in the
+figure's own colours (peach cytoplasm, blue-grey membrane, salmon mitochondria,
+green chloroplasts) and its own stage titles:
+  1. Ancestral prokaryote: DNA loose in the cytoplasm, no nucleus.
+  2. Infolding: the plasma membrane folds inward in four places; each fold is a
+     channel that stays open to the outside and branches as it reaches the DNA.
+  3. Nucleus and ER: the folds pinch off from the surface. Their tips close round
+     the DNA as a double nuclear envelope with pores; the rest stay as ER.
+  4. Engulfing: an aerobic bacterium swims up (with the figure's entry arrow),
+     sinks into a pocket of membrane, and the pocket seals behind it, so it ends
+     up inside a membrane of the host's. Labelled "kept, not digested".
+  5. Mitochondrion: food passes in and benefit passes out ("both partners
+     benefit"), and the guest divides on its own into two mitochondria.
+  6. Chloroplast: a cyanobacterium comes in the same way from the other side,
+     after the mitochondria, which is the serial-endosymbiosis order the notes
+     stress.
+  7. Ancestral eukaryote: a chloroplast and a mitochondrion divide again, and the
+     finished cell is labelled (nucleus, ER, mitochondria, chloroplasts).
+  8. The evidence: the view zooms into one mitochondrion and points to its own
+     ring of DNA, its prokaryote-like ribosomes and its bacteria-like inner
+     membrane, three of the four lines of evidence in the notes (the fourth,
+     dividing on its own, was shown in steps 5 and 7).
+  - Step chips to jump anywhere, Back / Next / Play, a step counter, and a caption
+    under the picture for each step (all under 200 characters, original wording).
+  - Plays when scrolled into view and pauses when scrolled away; starts paused for
+    reduced-motion readers. Buttons are 44px tall on phones. Without JavaScript
+    the original picture shows.
+
+WHY IT IS BETTER
+The printed figure asks the reader to see four separate cells as one cell over
+time, and to imagine how a fold of membrane "becomes" a nucleus or how a
+bacterium gets inside. Here the same membrane visibly folds, pinches off and
+closes round the DNA, and the bacterium visibly sinks in and is wrapped, which
+is why mitochondria have two membranes. The order (mitochondria before
+chloroplasts) is played out rather than stated, and the close-up turns the
+evidence list from bullet points into things the student can point at on an
+organelle.
+
+======================================================================
 REUSING NEXT SEMESTER
 ======================================================================
-Both widgets are built by one script that takes the new semester's Module 6 HTML:
+All three widgets are built by one script that takes the new semester's Module 6 HTML:
 
     python scripts/bsc2010/miller_urey.py NEW-MODULE6.html OUTPUT.html
 
-(scripts/bsc2010/miller_urey.py and scripts/bsc2010/miller_apparatus.py, copies in
+(scripts/bsc2010/miller_urey.py, miller_apparatus.py and endosymbiosis.py, copies in
 the build/ folder here; the repo copies are the master.) The script finds the
 Miller-Urey apparatus image by its file name
 (bsc2010-253-exam3-lifehistory-02-miller-urey-apparatus.png) and puts the
 animation in its place, with the molecules right after. If the image file name
-changes, edit IMG at the top of miller_urey.py. Nothing else depends on the
-semester. Captions and part descriptions are original wording.
+changes, edit IMG at the top of miller_urey.py. It finds the endosymbiosis
+picture the same way (ENDO_IMG, bsc2010-253-exam3-lifehistory-04-endosymbiosis-stages.png)
+and stops with an error if either picture is missing, rather than skipping it.
+The endosymbiosis step captions are the STEPS list at the top of endosymbiosis.py.
+Nothing else depends on the semester. Captions and part descriptions are original
+wording.
 
 Note: the source file's own text has one line that refers to "this lecture"
 ("the key dates from this lecture"); it was left as written.

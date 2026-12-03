@@ -13,8 +13,10 @@ needs no RDKit. Drawn in SVG by a small renderer in the page: no library, no Web
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import miller_apparatus as A
+import endosymbiosis as E
 
 IMG = "bsc2010-253-exam3-lifehistory-02-miller-urey-apparatus.png"
+ENDO_IMG = "bsc2010-253-exam3-lifehistory-04-endosymbiosis-stages.png"
 
 MOLS = [
     {"id": "water", "name": "Water", "f": "H<sub>2</sub>O",
@@ -321,6 +323,11 @@ def build(src, out):
     # the printed apparatus becomes its animated redraw (the picture kept as the no-script fallback), then the molecules
     t = t[:s] + A.widget(t[s:e]) + "\n\n" + widget() + "\n" + t[e:]
     assert t.count('id="mu3d"') == 1 and t.count('id="mua"') == 1 and t.count(IMG) == 1
+    # the four-stage endosymbiosis figure becomes one animated cell (the picture kept as the no-script fallback)
+    assert t.count(ENDO_IMG) == 1 and 'id="eds"' not in t, "endosymbiosis image not found once"
+    i = t.index(ENDO_IMG); s = t.rindex("<img", 0, i); e = t.index(">", i) + 1
+    t = t[:s] + E.widget(t[s:e]) + t[e:]
+    assert t.count('id="eds"') == 1 and t.count(ENDO_IMG) == 1
     open(out, "w", encoding="utf-8").write(t); print("wrote", out)
 
 if __name__ == "__main__":
