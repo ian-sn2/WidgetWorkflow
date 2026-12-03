@@ -173,6 +173,41 @@ CSS = r"""<style>
   .crev .cv-row, .crev .cv-bar { min-height:36px; }
 }
 @media (prefers-reduced-motion: reduce) { .crev * { transition:none !important; } }
+/* drill-down donut */
+.crev .cv-lede:empty { display:none; }
+.crev .dr-crumb { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px 4px; min-height:36px; margin:-4px 0 4px; font-size:.86rem; color:var(--muted); }
+.crev .dr-crumb button { font:inherit; font-weight:700; color:#2a78d6; background:none; border:0; padding:8px 6px; min-height:36px; cursor:pointer; border-radius:6px; }
+.crev .dr-crumb button:hover { background:var(--soft); }
+.crev .dr-crumb button:focus-visible { outline:2px solid #2a78d6; outline-offset:1px; }
+.crev .dr-crumb b { color:var(--ink); padding:0 6px; }
+.crev .dr-svg { flex:0 0 37%; width:37%; height:auto; display:block; overflow:visible; touch-action:manipulation; }
+.crev .dr-svg .dr-s path { stroke:#fff; stroke-width:2; cursor:pointer; transition:opacity .15s; }
+.crev .dr-svg .dr-s text, .crev .dr-svg .dr-mid text { pointer-events:none; }
+.crev .dr-svg.has-on .dr-s:not(.on) path { opacity:.32; }
+.crev .dr-svg .dr-s.on path { stroke-width:3; }
+.crev .dr-svg .dr-lab { opacity:1; transition:opacity .2s; }
+.crev .dr-svg.moving .dr-lab, .crev .dr-svg.moving .dr-ring2 { opacity:0; }
+.crev .dr-svg .dr-ring2 { transition:opacity .2s; }
+.crev .dr-svg .dr-mid { cursor:default; }
+.crev .dr-svg .dr-mid.up { cursor:pointer; }
+.crev .dr-svg .dr-mid.up:hover circle { fill:#eef3fa; }
+.crev .dr-side { flex:1 1 auto; min-width:0; min-height:232px; align-self:center; }
+.crev .dr-row { display:grid; grid-template-columns:14px 1fr auto 3.3em 14px; gap:8px; align-items:center; padding:3px 6px; border-radius:6px; font-size:.88rem; line-height:1.25; cursor:pointer; outline:none; }
+.crev .dr-row:hover, .crev .dr-row.on { background:var(--soft); }
+.crev .dr-row:focus-visible { box-shadow:0 0 0 2px #2a78d6 inset; }
+.crev .dr-row.grp { font-weight:800; cursor:default; margin-top:2px; }
+.crev .dr-row.grp:first-child { margin-top:0; }
+.crev .dr-row.kid { padding-left:18px; grid-template-columns:14px 1fr auto 3.3em 14px; }
+.crev .dr-row .cv-sw { width:12px; height:12px; border-radius:3px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
+.crev .dr-row .dr-v, .crev .dr-row .dr-p { text-align:right; font-variant-numeric:tabular-nums; }
+.crev .dr-row .dr-p { color:var(--muted); }
+.crev .dr-row .dr-go { color:#2a78d6; font-weight:800; font-size:1.1rem; line-height:1; text-align:center; }
+@media (max-width:600px) {
+  .crev .dr-svg { width:62%; flex-basis:auto; align-self:center; }
+  .crev .dr-side { width:100%; min-height:0; }
+  .crev .dr-row { min-height:44px; }
+  .crev .dr-row.grp { min-height:0; padding-top:6px; }
+}
 </style>"""
 
 RUNTIME = r"""<script>
@@ -317,10 +352,159 @@ RUNTIME = r"""<script>
     });
     light(null);
   }
+
+  function drill(root, D) {
+    var svg = root.querySelector('.dr-svg'), side = root.querySelector('.dr-side'), read = root.querySelector('.cv-read'), crumb = root.querySelector('.dr-crumb');
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var CX = 150, CY = 150, R1 = 142, R0 = 96, I1 = 90, I0 = 70, TOP = -Math.PI / 2, FULL = 2 * Math.PI;
+    var path = [], cur = null, pinned = null, busy = false;
+    function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+    function money(v, long) { return v >= 1000 ? '$' + (v / 1000).toFixed(v >= 10000 ? 1 : 2) + (long ? ' trillion' : 'T') : '$' + v.toLocaleString('en-US') + (long ? ' billion' : 'B'); }
+    function share(v, t) { var x = 100 * v / t; return (x < 1 ? x.toFixed(1) : Math.round(x)) + '%'; }
+    function light(c) { var n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 170; }
+    function arc(r1, r0, a, b) {
+      if (b - a >= FULL - 1e-4) b = a + FULL - 1e-4;
+      var big = b - a > Math.PI ? 1 : 0, P = function (r, t) { return (CX + r * Math.cos(t)).toFixed(2) + ' ' + (CY + r * Math.sin(t)).toFixed(2); };
+      return 'M' + P(r1, a) + ' A' + r1 + ' ' + r1 + ' 0 ' + big + ' 1 ' + P(r1, b) + ' L' + P(r0, b) + ' A' + r0 + ' ' + r0 + ' 0 ' + big + ' 0 ' + P(r0, a) + ' Z';
+    }
+    function spans(sl) {
+      var tot = sl.reduce(function (s, x) { return s + x.v; }, 0), a = TOP;
+      return sl.map(function (x) { var b = a + FULL * x.v / tot, r = [a, b]; a = b; return r; });
+    }
+    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+    function draw(id, from) {
+      var L = D.levels[id], tot = L.total, sl = L.slices, to = spans(sl), r0 = L.ring2 ? R0 : R0 - 10;
+      cur = id; pinned = null;
+      svg.innerHTML = ''; side.innerHTML = '';
+      svg.setAttribute('aria-label', L.aria);
+      var gs = sl.map(function (x, i) {
+        var g = el('g', { 'class': 'dr-s', 'data-i': i }, svg);
+        var pth = el('path', { fill: x.c }, g);
+        if (x.v / tot >= 0.07) {
+          var m = (to[i][0] + to[i][1]) / 2, rr = (R1 + r0) / 2;
+          var t = el('text', { 'class': 'dr-lab', x: (CX + rr * Math.cos(m)).toFixed(1), y: (CY + rr * Math.sin(m) + 5).toFixed(1), 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: light(x.c) ? '#1c2a44' : '#fff' }, g);
+          t.textContent = share(x.v, tot);
+        }
+        return pth;
+      });
+      if (L.ring2) {
+        var g2 = el('g', { 'class': 'dr-ring2' }, svg), a = TOP;
+        L.ring2.forEach(function (x, k) {
+          var b = a + FULL * x.v / tot, g = el('g', { 'class': 'dr-s dr-in', 'data-g': k }, g2);
+          el('path', { d: arc(I1, I0, a, b), fill: x.c }, g);
+          a = b;
+        });
+      }
+      var mid = el('g', { 'class': 'dr-mid' + (path.length ? ' up' : '') }, svg);
+      el('circle', { cx: CX, cy: CY, r: L.ring2 ? I0 - 2 : r0 - 4, fill: '#fff' }, mid);
+      var c1 = el('text', { x: CX, y: CY - 4, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#1c2a44' }, mid);
+      var c2 = el('text', { x: CX, y: CY + 14, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600, fill: '#5b6474' }, mid);
+      var c3 = path.length ? el('text', { x: CX, y: CY + 34, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#2a78d6' }, mid) : null;
+      if (c3) { c3.textContent = '‹ back'; mid.addEventListener('click', function () { up(false); }); }
+
+      // the legend: at the top, the inner ring's two groups head their own quadrants
+      var rows = [];
+      function row(x, i, cls) {
+        var r = document.createElement('div'); r.className = 'dr-row' + (cls ? ' ' + cls : '');
+        if (i !== null) { r.dataset.i = i; r.tabIndex = 0; r.setAttribute('role', 'button'); }
+        var of = path.length ? 'of ' + L.title.toLowerCase() : 'of all CRE';
+        r.setAttribute('aria-label', x.l + ': ' + money(x.v, true) + ', ' + share(x.v, tot) + ' ' + of + (x.to ? '. Press Enter to break it down.' : ''));
+        r.innerHTML = '<span class="cv-sw" style="background:' + x.c + '"></span><span>' + x.l + '</span><span class="dr-v">' + money(x.v) + '</span><span class="dr-p">' + share(x.v, tot) + '</span><span class="dr-go" aria-hidden="true">' + (x.to ? '›' : '') + '</span>';
+        side.appendChild(r); if (i !== null) rows.push(r); return r;
+      }
+      if (L.ring2) {
+        var k0 = 0;
+        L.ring2.forEach(function (gp, k) {
+          var h = row(gp, null, 'grp'); h.dataset.g = k;
+          for (var j = 0; j < gp.n; j++, k0++) row(sl[k0], k0, 'kid');
+        });
+      } else sl.forEach(function (x, i) { row(x, i); });
+
+      function show(i, g) {
+        svg.classList.toggle('has-on', i !== null || g != null);
+        svg.querySelectorAll('.dr-s[data-i]').forEach(function (e) { e.classList.toggle('on', i !== null && +e.dataset.i === i); });
+        svg.querySelectorAll('.dr-in').forEach(function (e) { e.classList.toggle('on', g != null && +e.dataset.g === g); });
+        side.querySelectorAll('.dr-row').forEach(function (e) {
+          e.classList.toggle('on', (i !== null && e.dataset.i !== undefined && +e.dataset.i === i) || (g != null && e.dataset.g !== undefined && +e.dataset.g === g));
+        });
+        if (g != null) {
+          var x = L.ring2[g]; c1.textContent = share(x.v, tot); c2.textContent = x.l.toLowerCase();
+          read.innerHTML = '<b>' + x.l + '</b>: ' + money(x.v, true) + ', ' + share(x.v, tot) + ' of all CRE. ' + x.note; read.style.borderLeftColor = x.c; return;
+        }
+        if (i === null) { c1.textContent = money(tot); c2.textContent = L.short; read.innerHTML = L.rest; read.style.borderLeftColor = ''; return; }
+        var s = sl[i], within = path.length ? share(s.v, tot) + ' of ' + L.title.toLowerCase() + ' and ' + share(s.v, D.grand) + ' of all CRE' : share(s.v, tot) + ' of all CRE';
+        c1.textContent = share(s.v, tot); c2.textContent = s.short || s.l.toLowerCase();
+        read.innerHTML = '<b>' + s.l + '</b>: ' + money(s.v, true) + ', ' + within + '. ' + (s.n || '') + (s.to ? ' <b class="dr-cue">Click to break it down.</b>' : '');
+        read.style.borderLeftColor = s.c;
+      }
+      function act(i, kb) { var s = sl[i]; if (s.to) { down(i, kb); return; } pinned = pinned === i ? null : i; show(pinned); }
+      var hits = Array.prototype.slice.call(svg.querySelectorAll('.dr-s[data-i]')).concat(rows);
+      hits.forEach(function (e) {
+        var i = +e.dataset.i;
+        e.addEventListener('mouseenter', function () { if (pinned === null && !busy) show(i); });
+        e.addEventListener('mouseleave', function () { if (pinned === null && !busy) show(null); });
+        e.addEventListener('click', function () { if (!busy) act(i, false); });
+        e.addEventListener('focus', function () { if (pinned === null && !busy) show(i); });
+        e.addEventListener('blur', function () { if (pinned === null && !busy) show(null); });
+        e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); act(i, true); } });
+      });
+      svg.querySelectorAll('.dr-in').forEach(function (e) {
+        var g = +e.dataset.g;
+        e.addEventListener('mouseenter', function () { if (pinned === null && !busy) show(null, g); });
+        e.addEventListener('mouseleave', function () { if (pinned === null && !busy) show(null); });
+      });
+      side.querySelectorAll('.dr-row.grp').forEach(function (e) {
+        var g = +e.dataset.g;
+        e.addEventListener('mouseenter', function () { if (pinned === null && !busy) show(null, g); });
+        e.addEventListener('mouseleave', function () { if (pinned === null && !busy) show(null); });
+      });
+
+      // the crumb trail: every level above this one is a button back to it
+      crumb.innerHTML = '';
+      path.concat([{ id: id }]).forEach(function (st, k, all) {
+        if (k) crumb.appendChild(document.createTextNode('›'));
+        if (k === all.length - 1) { var b = document.createElement('b'); b.textContent = D.levels[st.id].title; crumb.appendChild(b); return; }
+        var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = D.levels[st.id].title;
+        bt.addEventListener('click', function (ev) { while (path.length > k + 1) path.pop(); up(ev.detail === 0); });
+        crumb.appendChild(bt);
+      });
+
+      show(null);
+      // tween every slice from where it starts to its place in the full ring
+      function frame(f) { gs.forEach(function (pth, i) { pth.setAttribute('d', arc(R1, r0, from[i][0] + (to[i][0] - from[i][0]) * f, from[i][1] + (to[i][1] - from[i][1]) * f)); }); }
+      if (still || !from) { from = to; frame(1); return rows; }
+      busy = true; svg.classList.add('moving'); var t0 = null;
+      (function step(t) {
+        if (t0 === null) t0 = t;
+        var f = Math.min(1, (t - t0) / 460); frame(ease(f));
+        if (f < 1) requestAnimationFrame(step); else { busy = false; svg.classList.remove('moving'); }
+      })(performance.now());
+      frame(0);
+      return rows;
+    }
+    function down(i, kb) {
+      var L = D.levels[cur], sp = spans(L.slices)[i], target = L.slices[i].to, n = D.levels[target].slices;
+      var from = spans(n).map(function (s) { return [sp[0] + (s[0] - TOP) / FULL * (sp[1] - sp[0]), sp[0] + (s[1] - TOP) / FULL * (sp[1] - sp[0])]; });
+      path.push({ id: cur, i: i });
+      var rows = draw(target, from);
+      if (kb && rows[0]) rows[0].focus();
+    }
+    function up(kb) {
+      if (!path.length || busy) return;
+      var st = path.pop(), L = D.levels[st.id], to = spans(L.slices), k = st.i;
+      var from = to.map(function (s, i) { return i < k ? [TOP, TOP] : i > k ? [TOP + FULL, TOP + FULL] : [TOP, TOP + FULL]; });
+      var rows = draw(st.id, from);
+      var back = rows.filter(function (r) { return +r.dataset.i === k; })[0];
+      if (back && kb) back.focus();
+    }
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && path.length) { e.preventDefault(); up(true); } });
+    draw('all', null);
+  }
   document.querySelectorAll('.crev[data-kind]').forEach(function (root) {
     try {
       var D = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
-      ({ pie: pie, bars: bars, split: split, tree: tree })[root.dataset.kind](root, D);
+      ({ pie: pie, bars: bars, split: split, tree: tree, drill: drill })[root.dataset.kind](root, D);
     } catch (e) { if (window.console) console.error('chart', root.id, e); }
   });
 })();
@@ -343,22 +527,58 @@ def asset_classes():
                '<div class="cv-rows"></div>\n<div class="cv-read" aria-live="polite"></div>')
 
 def quadrants():
+    """The four quadrants as a two-ring donut (equity/debt inside, private/public outside) that opens a
+    quadrant into what it holds: private equity by property quality (Exhibit 17-3), and private and public
+    debt by holder (Exhibit 17-4). Ian, 2026-12-03, after the drill-down pies in Penn State's showcase;
+    it replaces the three tabs, whose second and third views are the inner ring here."""
     PE, PD, UE, UD = 9654, 5278, 1461, 1454
-    D = {"views": [
-        {"name": "Four quadrants", "rest": "<b>Private equity</b> is the largest quadrant by far; the two public quadrants are about 8% each.",
-         "slices": [{"l": "Public equity", "v": UE, "c": BLUE, "n": "Mostly listed REITs."},
-                    {"l": "Private equity", "v": PE, "c": BLUE_D, "n": "The largest category of CRE ownership."},
-                    {"l": "Public debt", "v": UD, "c": ORANGE, "n": "CMBS and REIT unsecured debt."},
-                    {"l": "Private debt", "v": PD, "c": ORANGE_D, "n": "Mortgages held by banks, life insurers and other lenders."}]},
-        {"name": "Debt vs. equity", "rest": "About <b>38% debt and 62% equity</b>: on average, $0.38 of every dollar of CRE value is borrowed.",
-         "slices": [{"l": "Equity", "v": PE + UE, "c": BLUE_D, "n": "Many owners, such as pension funds, hold properties free and clear."},
-                    {"l": "Debt", "v": PD + UD, "c": ORANGE_D, "n": "The average loan-to-value ratio is about 38%."}]},
-        {"name": "Private vs. public", "rest": "Most CRE capital, debt and equity alike, is held <b>privately</b> rather than traded on an exchange.",
-         "slices": [{"l": "Private", "v": PE + PD, "c": "#34495e", "n": "Private equity plus private debt."},
-                    {"l": "Public", "v": UE + UD, "c": "#9fb3c8", "n": "Public equity plus public debt."}]}]}
-    assert PE + PD + UE + UD == 17847
-    return box("cre-quadrants", "pie", "Who Finances U.S. Commercial Real Estate?", "$17.8 trillion of investible CRE, split three ways (Exhibit 17-2).", D,
-               '<div class="cv-tabs" role="group" aria-label="View"></div>\n<div class="cv-body">\n<svg class="cv-pie" viewBox="-10 -10 320 320" role="img" aria-label="Pie chart of U.S. commercial real estate value: private equity $9,654 billion (54%), private debt $5,278 billion (30%), public equity $1,461 billion (8%), public debt $1,454 billion (8%)"></svg>\n<div class="cv-side"><div class="cv-rows"></div><div class="cv-read" aria-live="polite"></div></div>\n</div>')
+    I, N = 2783, 6871
+    held = [("Banks and savings associations", 3014, "pri", "The largest single holder: 57% of private and about 45% of all CRE debt."),
+            ("Life insurance companies", 780, "pri", "Very active lenders; about 12% of all CRE debt."),
+            ("GSEs (Fannie Mae and Freddie Mac)", 591, "pri", "Active multifamily lenders."),
+            ("Non-government-backed CMBS", 514, "pub", "\"Private-label\" CMBS, typically issued by large banks."),
+            ("Agency and GSE-backed CMBS", 473, "pub", "All multifamily."),
+            ("Equity REIT unsecured debt", 467, "pub", "About one-third of public CRE debt."),
+            ("Other", 371, "pri", ""),
+            ("Federal, state and local governments", 210, "pri", ""),
+            ("Mortgage REITs", 186, "pri", ""),
+            ("Private debt funds", 112, "pri", "A fast-growing source of bridge loans for transitional properties."),
+            ("Pension funds", 14, "pri", "")]
+    pri = [h for h in held if h[2] == "pri"]; pub = [h for h in held if h[2] == "pub"]
+    assert PE + PD + UE + UD == 17847 and I + N == PE
+    assert sum(h[1] for h in pri) == PD and sum(h[1] for h in pub) == UD
+    ORNG = ["#7a2e0b", "#a03a10", "#c4511c", "#e06a2f", "#ef8550", "#f3a375", "#f6bf9c", "#f9d8c2"]
+    assert len(ORNG) == len(pri)
+    D = {"grand": 17847, "levels": {
+        "all": {"title": "All U.S. CRE", "short": "total U.S. CRE", "total": 17847,
+                "aria": "Donut chart of $17.8 trillion of U.S. commercial real estate: equity 62% (private $9,654 billion, public $1,461 billion) and debt 38% (private $5,278 billion, public $1,454 billion)",
+                "rest": "$17.8 trillion of investible CRE. Inner ring: <b>62% equity, 38% debt</b>; outer ring: private or public within each. Click a slice marked &rsaquo; to see what is inside it.",
+                "ring2": [{"l": "Equity", "v": PE + UE, "c": "#163d73", "n": 2, "note": "Many owners, such as pension funds, hold properties free and clear."},
+                          {"l": "Debt", "v": PD + UD, "c": "#7a2e0b", "n": 2, "note": "The average loan-to-value ratio is about 38%."}],
+                "slices": [{"l": "Private equity", "v": PE, "c": BLUE_D, "n": "The largest category of CRE ownership.", "to": "pe"},
+                           {"l": "Public equity", "v": UE, "c": BLUE, "n": "Mostly listed REITs."},
+                           {"l": "Private debt", "v": PD, "c": ORANGE_D, "n": "Mortgages held by banks, life insurers and other lenders.", "to": "pd"},
+                           {"l": "Public debt", "v": UD, "c": ORANGE, "n": "CMBS and REIT unsecured debt.", "to": "ud"}]},
+        "pe": {"title": "Private equity", "short": "private equity", "total": PE,
+               "aria": "Donut chart of $9,654 billion of private CRE equity: institutional-quality properties $2,783 billion (29%), non-institutional properties $6,871 billion (71%)",
+               "rest": "Of <b>$9.65 trillion</b> in private CRE equity, less than a third is in institutional-quality property.",
+               "slices": [{"l": "Institutional-quality properties", "short": "institutional quality", "v": I, "c": BLUE_D, "n": "Pension funds, foreign investors, life insurers, PERE funds, endowments and other large investors."},
+                          {"l": "Non-institutional properties", "short": "non-institutional", "v": N, "c": BLUE, "n": "Owned mostly by the \"great investor masses\" through local LLC syndications."}]},
+        "pd": {"title": "Private debt", "short": "private CRE debt", "total": PD,
+               "aria": "Donut chart of $5,278 billion of private CRE debt by holder: " + ", ".join(f"{l} ${v:,} billion" for l, v, _, _ in pri),
+               "rest": "<b>Private CRE debt: $5.28 trillion.</b> Banks and savings associations hold 57% of it.",
+               "slices": [{"l": l, "v": v, "c": c, "n": n} for (l, v, _, n), c in zip(pri, ORNG)]},
+        "ud": {"title": "Public debt", "short": "public CRE debt", "total": UD,
+               "aria": "Donut chart of $1,454 billion of public CRE debt by holder: " + ", ".join(f"{l} ${v:,} billion" for l, v, _, _ in pub),
+               "rest": "<b>Public CRE debt: $1.45 trillion,</b> split almost evenly three ways.",
+               "slices": [{"l": l, "v": v, "c": c, "n": n} for (l, v, _, n), c in zip(pub, ["#a03a10", "#ef8550", "#f6bf9c"])]}}}
+    for L in D["levels"].values():
+        assert sum(x["v"] for x in L["slices"]) == L["total"], L["title"]
+    return box("cre-quadrants", "drill", "Who Finances U.S. Commercial Real Estate?",
+               "", D,
+               '<div class="dr-crumb" aria-label="Where you are"></div>\n<div class="cv-body">\n'
+               '<svg class="dr-svg" viewBox="0 0 300 300" role="img"></svg>\n'
+               '<div class="dr-side"></div>\n</div>\n<div class="cv-read" aria-live="polite"></div>')
 
 def private_split():
     I, N = 2783, 6871; T = I + N; assert T == 9654
