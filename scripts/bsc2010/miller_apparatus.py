@@ -72,7 +72,8 @@ def _svg():
     return f'''<svg class="ma-svg" viewBox="0 0 700 404" role="img" aria-label="Animated Miller-Urey apparatus: water boils in a flask, its vapor rises and crosses to a flask of gases where electrodes spark, a condenser cools it back to liquid, and the liquid collects in a trap before returning to the boiling flask.">
 <defs>
   <radialGradient id="ma-glass" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f4f7fc"/><stop offset="1" stop-color="#b9cbe6"/></radialGradient>
-  <radialGradient id="ma-glow"><stop offset="0" stop-color="#fff6c2" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc23d" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="ma-glow"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".3" stop-color="#9cc0ff" stop-opacity=".55"/><stop offset="1" stop-color="#5a7dff" stop-opacity="0"/></radialGradient>
+  <filter id="ma-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
   <linearGradient id="ma-f1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".5" stop-color="#ff4d1f"/><stop offset="1" stop-color="#d9261c" stop-opacity=".85"/></linearGradient>
   <radialGradient id="ma-hglow"><stop offset="0" stop-color="#ffb347" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
   __DROPS__
@@ -109,9 +110,13 @@ def _svg():
 <!-- electrodes -->
 <g stroke-linecap="round"><path d="M64 72 L112 118" stroke="#2b2f36" stroke-width="5"/><path d="M196 72 L148 118" stroke="#2b2f36" stroke-width="5"/>
 <path d="M104 110 L113 119 M156 110 L147 119" stroke="#9aa1ab" stroke-width="2.4"/></g>
-<circle class="ma-glow" cx="130" cy="121" r="26" fill="url(#ma-glow)" opacity="0"/>
-<path class="ma-bolt" fill="none" stroke="#ffd23f" stroke-width="2.6" stroke-linejoin="round" opacity="0"/>
-<path class="ma-bolt2" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round" opacity="0"/>
+<circle class="ma-flash" cx="130" cy="130" r="76" fill="#eaf3ff" opacity="0"/>
+<circle class="ma-glow" cx="130" cy="120" r="34" fill="url(#ma-glow)" opacity="0"/>
+<g class="ma-bolt" opacity="0" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <path stroke="#4b5bff" stroke-width="7" filter="url(#ma-blur)" opacity=".8"/>
+  <path stroke="#2f74ff" stroke-width="3"/>
+  <path stroke="#ffffff" stroke-width="1.3"/>
+</g>
 <!-- condenser coil and its cold water -->
 <g fill="none" stroke="#2f55b8" stroke-width="3.2">{coil}</g>
 <path d="M40 226 H106 M106 282 H40" stroke="#2f55b8" stroke-width="4" fill="none"/>
@@ -128,7 +133,7 @@ def _svg():
 <text x="160" y="303">Condenser</text>
 <text x="50" y="250" text-anchor="middle" class="sm">Cold</text><text x="50" y="263" text-anchor="middle" class="sm">water</text>
 <text x="259" y="372" text-anchor="end" class="sm">Cooled water</text>
-<text x="641" y="175" class="sm xs">to vacuum</text><text x="641" y="187" class="sm xs">pump</text>
+<text x="641" y="175" class="sm xs">To vacuum</text><text x="641" y="187" class="sm xs">pump</text>
 <!-- the parts a reader can tap: drawn last, transparent, each with its own outline -->
 <g class="ma-hot" data-p="spark" tabindex="0" role="button" aria-label="Gases and spark"><circle class="hl" cx="130" cy="130" r="83"/><circle class="hit" cx="130" cy="130" r="80"/></g>
 <g class="ma-hot" data-p="heat" tabindex="0" role="button" aria-label="Heated water"><path class="hl" d="M628 247 A65 65 0 1 1 627.9 247 Z M600 366 H658 V404 H600 Z"/><circle class="hit" cx="628" cy="312" r="62"/><rect class="hit" x="598" y="368" width="62" height="36"/></g>
@@ -145,7 +150,8 @@ JS = r"""
   var pg = root.querySelector('.ma-pg'), pl = root.querySelector('.ma-pl'), LG = pg.getTotalLength(), LL = pl.getTotalLength();
   var gasG = root.querySelector('.ma-gas'), dropG = root.querySelector('.ma-drops'), bubG = root.querySelector('.ma-bub');
   var water = root.querySelector('.ma-water'), trap = root.querySelector('.ma-trapliq');
-  var bolt = root.querySelector('.ma-bolt'), bolt2 = root.querySelector('.ma-bolt2'), glow = root.querySelector('.ma-glow');
+  var bolt = root.querySelector('.ma-bolt'), boltP = bolt.querySelectorAll('path'), glow = root.querySelector('.ma-glow'), flash = root.querySelector('.ma-flash');
+  var PULSE = [0, 70, 150], PW = [1, .7, .95], pulseAt = 0;
   var fl = Array.prototype.slice.call(root.querySelectorAll('.ma-fl')), heat = root.querySelector('.ma-heat');
   var panel = root.querySelector('.ma-panel'), btn = root.querySelector('.ma-play');
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
@@ -155,13 +161,25 @@ JS = r"""
   for (i = 0; i < 10; i++) bubs.push({ x: 582 + Math.random() * 92, y: 372 - Math.random() * 50, r: 1.5 + Math.random() * 2.2, e: el('circle', { fill: '#eaf2fc', opacity: .85 }, bubG) });
   var t = 0, run = 0, last = null, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, nextSpark = 400, sparkT = -1e9;
   function at(path, L, s) { return path.getPointAtLength(((s % 1) + 1) % 1 * L); }
-  function zap() {
-    var x0 = 113, x1 = 147, y = 120, pts = [[x0, y]], n = 5, k;
-    for (k = 1; k < n; k++) pts.push([x0 + (x1 - x0) * k / n, y + (Math.random() * 12 - 6)]);
-    pts.push([x1, y]);
-    var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
-    bolt.setAttribute('d', d); bolt2.setAttribute('d', d); sparkT = t;
+  // a lightning arc between the electrode tips: jagged by repeated midpoint displacement, with a fork or two,
+  // re-struck twice within a strike so it flickers the way a discharge does
+  function bend(a, b, r, n, out) {
+    if (n === 0) { out.push(b); return; }
+    var m = [(a[0] + b[0]) / 2 + (Math.random() * 2 - 1) * r * .35, (a[1] + b[1]) / 2 + (Math.random() * 2 - 1) * r];
+    bend(a, m, r / 2, n - 1, out); bend(m, b, r / 2, n - 1, out);
   }
+  function line(pts) { return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'); }
+  function shape() {
+    var main = [[113, 119]]; bend([113, 119], [147, 119], 13, 4, main);
+    var d = line(main), forks = 1 + (Math.random() < .5 ? 1 : 0), f;
+    for (f = 0; f < forks; f++) {
+      var s = main[3 + Math.floor(Math.random() * (main.length - 6))], up = Math.random() < .5 ? -1 : 1, br = [s], k;
+      for (k = 1; k <= 3; k++) br.push([s[0] + (Math.random() * 2 - 1) * 4 * k, s[1] + up * (4 + Math.random() * 3) * k]);
+      d += ' ' + line(br);
+    }
+    boltP.forEach(function (p) { p.setAttribute('d', d); });
+  }
+  function zap() { sparkT = t; pulseAt = 0; shape(); }
   function draw() {
     // the water's surface in the boiling flask
     var d = 'M560 ' + 330, x;
@@ -184,8 +202,11 @@ JS = r"""
       f.setAttribute('transform', 'translate(' + x + ' 397) skewX(' + k.toFixed(2) + ') scale(' + w.toFixed(3) + ' ' + s.toFixed(3) + ') translate(' + (-x) + ' -397)');
     });
     heat.setAttribute('opacity', (.55 + .15 * Math.sin(t / 97) + .08 * Math.sin(t / 37)).toFixed(2));
-    var a = Math.max(0, 1 - (t - sparkT) / 240);
-    bolt.setAttribute('opacity', a.toFixed(2)); bolt2.setAttribute('opacity', a.toFixed(2)); glow.setAttribute('opacity', (a * .9).toFixed(2));
+    var since = t - sparkT, a = 0;
+    while (pulseAt < PULSE.length - 1 && since >= PULSE[pulseAt + 1]) { pulseAt++; shape(); }
+    PULSE.forEach(function (p, j) { if (since >= p) a = Math.max(a, PW[j] * Math.exp(-(since - p) / 40)); });
+    if (a < .02) a = 0;
+    bolt.setAttribute('opacity', a.toFixed(2)); glow.setAttribute('opacity', (a * .95).toFixed(2)); flash.setAttribute('opacity', (a * .08).toFixed(2));
   }
   function step(now) {
     if (!playing) { last = null; return; }
@@ -194,7 +215,7 @@ JS = r"""
     gas.forEach(function (g) { g.s = (g.s + dt / 9000) % 1; });
     drops.forEach(function (dr) { var s = dr.s + dt / 11000; if (s >= 1) { s -= 1; dr.org = Math.random() < Math.min(.6, run / 40000); } dr.s = s; });
     bubs.forEach(function (b) { b.y -= dt * (.012 + b.r * .004); if (b.y < 324) { b.y = 372 - Math.random() * 6; b.x = 582 + Math.random() * 92; } });
-    if (t > nextSpark) { zap(); nextSpark = t + 700 + Math.random() * 900; }
+    if (t > nextSpark) { zap(); nextSpark = t + 900 + Math.random() * 1100; }
     draw(); requestAnimationFrame(step);
   }
   function setPlay(on) {
@@ -216,7 +237,7 @@ JS = r"""
     h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
   root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sel) show(null); });
-  show(null); zap(); sparkT = -1e9; draw(); setPlay(playing);
+  show(null); shape(); sparkT = -1e9; pulseAt = PULSE.length; draw(); setPlay(playing);
   // stop drawing while the figure is off screen
   if ('IntersectionObserver' in window) {
     var want = playing;
