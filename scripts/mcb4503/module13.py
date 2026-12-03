@@ -7,9 +7,11 @@ whose legend row lists them: slivers under 1% cannot be hovered or read.
     python scripts/mcb4503/module13.py SRC.html OUT.html
 """
 import sys, os, math, html
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 HD = ["01-mycovirus-genome-types", "02-giant-virus-structure", "04-bacteriophage-diversity", "09-archaeal-virus-morphologies2"]
 PIE_IMG = "mcb4503-253-exam4-module13-05-phage-family-pie-chart.png"
+CYCLE_IMG = "mcb4503-253-exam4-module13-06-phage-infectious-cycles.png"
 
 # Counts as printed on the source chart. The five smallest slices carry no names on the chart; they are matched
 # to the legend's last five entries in its own order, largest first, which is how the chart's legend is laid out.
@@ -130,6 +132,11 @@ def build(src, out):
     i = t.index(PIE_IMG); s = t.rindex("<img", 0, i); e = t.index("/>", i) + 2
     t = t[:s] + pie_widget() + t[e:]
     assert PIE_IMG not in t and t.count('id="phage-pie"') == 1
+    # the infectious-cycles figure becomes the lytic/lysogenic animation (2026-12-03); the picture stays as its noscript
+    import phage_cycle
+    i = t.index(CYCLE_IMG); s = t.rindex("<img", 0, i); e = t.index(">", i) + 1
+    t = t[:s] + phage_cycle.widget(t[s:e]) + "\n" + phage_cycle.CSS + "\n" + phage_cycle.JS + t[e:]
+    assert t.count('id="phc"') == 1 and t.count(CYCLE_IMG) == 1
     open(out, "w", encoding="utf-8").write(t); print("wrote", out)
 
 if __name__ == "__main__":

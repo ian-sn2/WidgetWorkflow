@@ -1,0 +1,57 @@
+MCB4503 - Fall 2026 (263) - Exam 4 - Module 13 (Viruses of Bacteria and Archaea)
+One improvement, in the section on how phages infect their host.
+Finished file: MCB4503-263-Module13-Full.html (in this folder)
+
+======================================================================
+1. LYTIC VS LYSOGENIC: ONE PHAGE, TWO FATES  (replaces the static infectious-cycles picture)
+======================================================================
+
+WHAT IT IS
+The printed figure of the two infectious cycles is redrawn as an animation that
+follows a single phage up to the point where the two cycles split, and then lets
+the student choose which way it goes:
+  - Attachment: a T4-style phage (head, collar, striped sheath, tail fibers) drifts
+    down onto a rod-shaped bacterium, its fibers spread and grip the cell wall.
+  - Genome ejection: the sheath contracts and the DNA uncoils from the head into the
+    cell, so the "ejection, not injection" point in the notes is something seen.
+  - The fork ("Which path?"): the animation stops and two buttons, Lytic and
+    Lysogenic, glow until one is chosen.
+  - Lytic path: the genome is copied into a long concatemer (ticks show genome
+    units), procapsids form, DNA is packed in, tails are added last, holins punch
+    holes in the membrane and endolysins break the wall, the cell bursts and new
+    phages fly out. The last step is the exam tip on phage therapy.
+  - Lysogenic path: the phage DNA joins the host chromosome as a purple arc
+    (prophage), the cell divides and both daughters carry the prophage (vertical
+    transfer), then one daughter is induced: the prophage loops out, that cell turns
+    lytic and bursts, and its sister keeps the prophage and carries on.
+  - Each step has a short plain-language caption, a chip to jump straight to it, and
+    Back / Next / Play controls; a step counter says where you are ("5 of 7").
+  - Labels sit on leader lines (Phage, Tail fibers, Host chromosome, Concatemer,
+    New phages released, Prophage, Prophage leaves) and a coloured banner names the
+    cycle being shown.
+  - Pauses when scrolled away, starts paused for reduced-motion readers, buttons
+    are 44px tall on phones, and without JavaScript the original picture shows.
+
+WHY IT IS BETTER
+The printed figure shows both cycles at once as a loop of small frames, which makes
+it hard to see that they start the same way and only differ after the DNA is inside.
+Here the shared start is literally shared: the student watches it once, then makes
+the choice the virus makes. Each term the exam asks about (virulent vs avirulent,
+concatemer, procapsid, holins and endolysins, prophage, vertical transfer,
+induction) appears at the moment it happens rather than in a caption list, and the
+lysogenic path ends by showing that a temperate phage can switch back to lytic,
+which the static picture can only state.
+
+HOW TO REBUILD NEXT SEMESTER
+  python scripts/mcb4503/module13.py SRC.html OUT.html
+SRC is the new semester's Module 13 Full HTML. The build swaps the image named
+CYCLE_IMG in module13.py for the widget, keeps the picture inside <noscript>, and
+asserts both happened, so a renamed image stops the build rather than failing
+silently. The wording of every step is in the SHARED and PATHS lists at the top of
+phage_cycle.py (each under 200 characters); change the text there, not the
+drawing. The timing of each step is the number beside it, in seconds.
+
+NOTE FOR REVIEW
+check_file.py reports one FAIL on this file: "names its source ('transcript')".
+It is the biology phrase "one gene -> one transcript -> one protein" in the
+module's own text, not a reference to a recording. It was left as written.
