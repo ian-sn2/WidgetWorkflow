@@ -1210,8 +1210,11 @@ Nothing here changes a widget engine. What Ian has settled:
   version only until the tab closes, because a remembered Summary hid the default from Ian himself.
 * **The bar keeps the listener's place** (2026-12-03): the button says "Continue · Section N" and takes up there. Across
   devices it goes through `window.ListenSync` (`load`, `save`), which the site must define; the contract is in
-  `GOOGLE-VOICE-SETUP.md`. The site side is not built, and word-by-word highlighting from a transcription service is
-  not wanted: Ian prefers the sentence or the paragraph marked.
+  `GOOGLE-VOICE-SETUP.md`. **In the browser only is fine for now** (Ian, 2026-12-03): the site side is not built, the
+  site is a custom app on Vercel whose maintainer Ian does not know, and the request to forward to them is
+  `ideas/2026-12-03/for-the-website-developer.md`. Do not build a second login or a hand-off link unasked.
+* **Highlighting stays as it is** (Ian, 2026-12-03): the sentence marked with the word marker moving inside it. Exact
+  word timing from a transcription service is not wanted, and neither is two speakers in one recording.
 * **Sections are the `<h1>`s.** A heading's words are highlighted while it is read; its box is never restyled
   ("dont change the style of the h1").
 * **Every time on the bar says what it measures**, and "Whole Chapter" is capitalised: a bare "34:52 left"
