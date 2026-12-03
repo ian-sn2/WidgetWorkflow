@@ -1215,6 +1215,10 @@ Nothing here changes a widget engine. What Ian has settled:
   `ideas/2026-12-03/for-the-website-developer.md`. Do not build a second login or a hand-off link unasked.
 * **Highlighting stays as it is** (Ian, 2026-12-03): the sentence marked with the word marker moving inside it. Exact
   word timing from a transcription service is not wanted, and neither is two speakers in one recording.
+* **The directed voice (Gemini-TTS) is left for now** (Ian, 2026-12-03). It is paid, and it cannot be reached from his
+  project: it needs a key bound to a service account, and his Google organization's policy
+  (`iam.managed.disableServiceAccountApiKeyCreation`) forbids making one. Do not look for another way in. When one
+  line sounds off in Chirp, record a few takes of that passage and let Ian pick: takes differ, and it is free.
 * **Sections are the `<h1>`s.** A heading's words are highlighted while it is read; its box is never restyled
   ("dont change the style of the h1").
 * **Every time on the bar says what it measures**, and "Whole Chapter" is capitalised: a bare "34:52 left"
