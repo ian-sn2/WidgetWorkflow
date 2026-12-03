@@ -201,8 +201,12 @@ def overlay(entry):
             o.append('<circle class="sp-glow sp-glow2" data-s="%d" cx="%d" cy="%d" r="%d"/>' % (i, x, y, r * .9))
     for n in sorted({n for s in STOPS for n in s[3]}):
         x, y, w, h = boxes[n]
+        # kept inside the picture: a label printed flush to an edge would otherwise lose that side of its box
+        m = 9
+        l, tp = max(m, x - p), max(m, y - p)
+        r, bt = min(W - m, x + w + p), min(Hh - m, y + h + p)
         o.append('<rect class="sp-lab" data-n="%s" x="%.0f" y="%.0f" width="%.0f" height="%.0f" rx="10"/>'
-                 % (H.escape(n), x - p, y - p, w + 2 * p, h + 2 * p))
+                 % (H.escape(n), l, tp, r - l, bt - tp))
     o.append('<g>' + "".join('<path class="sp-seg sp-route" d="%s"%s/>' % (d, ' style="visibility:hidden"' if k == 2 else '')
                              for d, k in SEGS) + '</g>')
     # the trail: a halo and a core per drawn segment (the exit segment draws none)
