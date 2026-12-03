@@ -72,31 +72,41 @@ The printed figure shows four cut-away cells in a row (ancestral prokaryote,
 infolding of the plasma membrane, endosymbiosis, ancestral eukaryote). The
 animation is one cell that goes through all of it in front of the reader, in the
 figure's own colours (peach cytoplasm, blue-grey membrane, salmon mitochondria,
-green chloroplasts) and its own stage titles:
+green chloroplasts). It plays like a short film (about a minute) rather than a
+set of steps to click through:
+  - The stage is a dark microscope field: plankton drifting, faint bacteria
+    swimming past, the cell glowing, cytoplasm streaming inside it, and the
+    membrane drawn with its lipid heads on both faces.
+  - The camera moves: it opens close on the DNA and pulls back, leans in on each
+    engulfing, and at the end closes in on one mitochondrion.
+  - Each part opens with a title card ("Part 3 of 8 / Nucleus and ER"). Its
+    caption runs as a subtitle under the picture, and the film holds after each
+    part long enough to read it.
+  - A video bar replaces the step chips: play/pause (or click the picture),
+    previous and next part, and a seek bar marked where each part starts.
+The eight parts:
   1. Ancestral prokaryote: DNA loose in the cytoplasm, no nucleus.
-  2. Infolding: the plasma membrane folds inward in four places; each fold is a
-     channel that stays open to the outside and branches as it reaches the DNA.
-  3. Nucleus and ER: the folds pinch off from the surface. Their tips close round
-     the DNA as a double nuclear envelope with pores; the rest stay as ER.
-  4. Engulfing: an aerobic bacterium swims up (with the figure's entry arrow),
-     sinks into a pocket of membrane, and the pocket seals behind it, so it ends
-     up inside a membrane of the host's. Labelled "kept, not digested".
+  2. Infolding: the plasma membrane folds inward in four places, branching as it
+     reaches the DNA.
+  3. Nucleus and ER: the folds pinch off. Their tips close round the DNA as a
+     nuclear envelope with pores; the rest stay as ER.
+  4. Engulfing: an aerobic bacterium swims up, its flagellum whipping, sinks into
+     a pocket of membrane, and the pocket seals behind it. Labelled "kept, not
+     digested".
   5. Mitochondrion: food passes in and benefit passes out ("both partners
-     benefit"), and the guest divides on its own into two mitochondria.
+     benefit"), and the guest divides on its own. The mitochondria glow warm from
+     here on.
   6. Chloroplast: a cyanobacterium comes in the same way from the other side,
-     after the mitochondria, which is the serial-endosymbiosis order the notes
-     stress.
-  7. Ancestral eukaryote: a chloroplast and a mitochondrion divide again, and the
-     finished cell is labelled (nucleus, ER, mitochondria, chloroplasts).
+     after the mitochondria (serial endosymbiosis). Shafts of sunlight reach the
+     cell from here on.
+  7. Ancestral eukaryote: the finished cell, labelled, with the age the notes give
+     for the first eukaryotes (about 2.1 billion years ago).
   8. The evidence: the view zooms into one mitochondrion and points to its own
      ring of DNA, its prokaryote-like ribosomes and its bacteria-like inner
-     membrane, three of the four lines of evidence in the notes (the fourth,
-     dividing on its own, was shown in steps 5 and 7).
-  - Step chips to jump anywhere, Back / Next / Play, a step counter, and a caption
-    under the picture for each step (all under 200 characters, original wording).
-  - Plays when scrolled into view and pauses when scrolled away; starts paused for
-    reduced-motion readers. Buttons are 44px tall on phones. Without JavaScript
-    the original picture shows.
+     membrane (dividing on its own was shown in parts 5 and 7).
+  - It starts playing when scrolled into view and pauses when scrolled away.
+    Reduced-motion readers get it paused. Every button is 44px on phones. Without
+    JavaScript the original picture shows.
 
 WHY IT IS BETTER
 The printed figure asks the reader to see four separate cells as one cell over
@@ -123,7 +133,9 @@ animation in its place, with the molecules right after. If the image file name
 changes, edit IMG at the top of miller_urey.py. It finds the endosymbiosis
 picture the same way (ENDO_IMG, bsc2010-253-exam3-lifehistory-04-endosymbiosis-stages.png)
 and stops with an error if either picture is missing, rather than skipping it.
-The endosymbiosis step captions are the STEPS list at the top of endosymbiosis.py.
+The endosymbiosis captions (subtitles) are the STEPS list at the top of
+endosymbiosis.py; each entry's number is how long that part animates, and the
+hold after it is worked out from the caption's length.
 Nothing else depends on the semester. Captions and part descriptions are original
 wording.
 

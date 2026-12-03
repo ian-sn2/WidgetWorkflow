@@ -1,0 +1,53 @@
+BSC2010 Fall '26 (263), Exam 3, Module 4: Phylogeny and Systematics (part 1)
+Improvement folder, started 2026-12-03
+
+======================================================================
+1. THE HALF-LIFE CLOCK  (replaces the static carbon-14 decay graph)
+======================================================================
+
+WHAT IT IS
+The notes draw radiometric dating as one curve: carbon-14 halving every 5,700
+years. The clock turns that into a sample the reader watches age:
+  - A fossil shark tooth sits in layers of sedimentary rock, holding 256 glowing
+    carbon-14 atoms. (The notes mention fossil shark teeth found near
+    Gainesville, which is why the sample is a tooth.)
+  - Press Play and the years run. Atoms flash one at a time and turn into
+    nitrogen-14, and the decay curve draws itself beside the tooth as they go.
+  - The clock stops for a beat at each half-life, where it reads 128 left at
+    5,700 years, 64 at 11,400, 32 at 17,100 and 16 at 22,800. Those are the
+    notes' own 1/2, 1/4, 1/8 and 1/16. The atoms are ordered so the count is
+    exactly right at every half-life, not merely close.
+  - Three counters (years since death, half-lives, carbon-14 left) and a Years
+    slider let the reader scrub to any age.
+  - "Date a fossil" shows a tooth with only some carbon-14 left, hides the years,
+    and asks how old it is from four choices. The answer is explained as a chain
+    of halvings and then played out on the clock.
+  - A line under it gives the notes' limits: carbon-14 for about 100 to 60,000
+    years, and potassium-40 or uranium-238 for 10 million to 4.5 billion years.
+  - On phones the tooth sits above the graph, and every button is 44px.
+    Without JavaScript the original decay graph shows.
+Every number is from the notes. Nothing is invented.
+
+WHY IT IS BETTER
+A curve with "1/2, 1/4, 1/8" marked on it says that half is lost each
+half-life, but students still read it as steady loss and get "how old is a
+fossil with 1/8 left?" wrong. Here they see a real number of atoms halve and
+halve again, and the slowing curve comes from atoms they watched decay. The quiz
+makes them do the exam's calculation (count the halvings, multiply by 5,700)
+before showing the answer.
+
+======================================================================
+REUSING NEXT SEMESTER
+======================================================================
+    python scripts/bsc2010/half_life.py NEW-MODULE4.html OUTPUT.html
+
+(scripts/bsc2010/half_life.py; a copy is in the build/ folder here, but the repo
+copy is the master.) The script finds the decay graph by its markup
+(<div class="sn-figure decay-graph">, after the comment "FIGURE: Carbon-14 decay
+curve"). It keeps that figure inside the widget as the no-JavaScript fallback,
+and stops with an error if it is missing. If the half-life or the
+fractions change in the notes, edit T and FR at the top of the script's
+JavaScript; the atom count (256) gives exact counts for up to eight halvings.
+
+The source file's mnemonic line uses <u> for its first letters ("Kings Play
+Chess..."); the checker flags it, and it is left as written.
