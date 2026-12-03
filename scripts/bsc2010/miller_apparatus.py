@@ -25,9 +25,14 @@ CSS = r"""
 .mua * { box-sizing:border-box; }
 .mua .ma-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 6px; }
 .mua .ma-title { font-weight:800; font-size:1.02rem; margin:0; }
+.mua .ma-head { flex-wrap:wrap; }
+.mua .ma-key { display:flex; flex-wrap:wrap; gap:4px 16px; margin-left:auto; margin-right:8px; font-size:.86rem; color:var(--muted); }
+.mua .ma-key span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.mua .ma-key svg { width:14px; height:14px; }
+@media (max-width:600px) { .mua .ma-title { flex:1 1 0; min-width:0; } .mua .ma-play { flex:none; } .mua .ma-key { order:3; width:100%; margin:0; gap:2px 14px; font-size:.82rem; } }
 .mua .ma-play { font:inherit; font-size:.88rem; font-weight:700; min-height:36px; padding:5px 14px; border-radius:8px; cursor:pointer; border:1px solid #c5d2e4; background:#fff; color:#1f4e8c; display:inline-flex; align-items:center; gap:6px; }
 .mua .ma-play svg { width:12px; height:12px; fill:currentColor; }
-.mua .ma-play:focus-visible, .mua .ma-hot:focus-visible { outline:2px solid #2a78d6; outline-offset:2px; }
+.mua .ma-play:focus-visible { outline:2px solid #2a78d6; outline-offset:2px; }
 .mua .ma-stage { position:relative; max-width:700px; margin:0 auto; }
 .mua svg.ma-svg { display:block; width:100%; height:auto; overflow:visible; }
 .mua .ma-svg text { font-family:"Red Hat Display", system-ui, sans-serif; font-size:12px; font-weight:600; fill:#1c2a44; }
@@ -36,16 +41,10 @@ CSS = r"""
 .mua .ma-panel b { display:block; font-weight:800; margin-bottom:2px; }
 .mua .ma-panel.sel { border-left-color:#2a78d6; }
 .mua .ma-hot { cursor:pointer; outline:none; }
-.mua .ma-hot .hl { fill:none; stroke:#2a78d6; stroke-width:3; opacity:0; transition:opacity .2s; }
-.mua .ma-hot:hover .hl { opacity:.35; }
-.mua .ma-hot.on .hl { opacity:1; }
+.mua .ma-hot .hl { fill:none; stroke:#2a78d6; stroke-width:2.5; opacity:0; }
+.mua .ma-hot:focus-visible .hl { opacity:1; }
+.mua .ma-hot:focus-visible { outline:none; }
 .mua .ma-hot .hit { fill:transparent; stroke:none; }
-.mua .ma-flame { transform-box:fill-box; transform-origin:50% 100%; animation:ma-fl .5s ease-in-out infinite alternate; }
-.mua .ma-flame:nth-of-type(2) { animation-duration:.43s; }
-.mua .ma-flame:nth-of-type(3) { animation-duration:.57s; }
-.mua.paused .ma-flame { animation-play-state:paused; }
-@keyframes ma-fl { from { transform:scaleY(.86) scaleX(1.04); } to { transform:scaleY(1.08) scaleX(.95); } }
-@media (prefers-reduced-motion: reduce) { .mua .ma-flame { animation:none; } }
 @media (max-width:600px) {
   .mua { padding:10px 8px; }
   .mua .ma-head { padding:0 4px; }
@@ -66,12 +65,17 @@ FLOW_GAS = "M628 300 V40 Q628 18 606 18 H152 Q130 18 130 40 V222"        # vapou
 FLOW_LIQ = "M130 222 V318 Q130 336 148 336 H262 Q276 336 276 350 V372 Q276 386 290 386 H372 Q386 386 386 372 V350 Q386 336 400 336 H596"
 
 def svg():
+    return _svg().replace('__DROPS__', DROP_DEFS)
+
+def _svg():
     coil = "".join(f'<ellipse cx="130" cy="{y}" rx="23" ry="4.2"/>' for y in range(226, 286, 6))
     return f'''<svg class="ma-svg" viewBox="0 0 700 404" role="img" aria-label="Animated Miller-Urey apparatus: water boils in a flask, its vapor rises and crosses to a flask of gases where electrodes spark, a condenser cools it back to liquid, and the liquid collects in a trap before returning to the boiling flask.">
 <defs>
   <radialGradient id="ma-glass" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f4f7fc"/><stop offset="1" stop-color="#b9cbe6"/></radialGradient>
   <radialGradient id="ma-glow"><stop offset="0" stop-color="#fff6c2" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc23d" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
-  <linearGradient id="ma-fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e0452b"/><stop offset=".55" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
+  <linearGradient id="ma-f1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".5" stop-color="#ff4d1f"/><stop offset="1" stop-color="#d9261c" stop-opacity=".85"/></linearGradient>
+  <radialGradient id="ma-hglow"><stop offset="0" stop-color="#ffb347" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+  __DROPS__
   <clipPath id="ma-bclip"><circle cx="628" cy="312" r="60"/></clipPath>
 </defs>
 <!-- the circuit: drawn first so the tube passes over it, as in the printed figure -->
@@ -86,6 +90,16 @@ def svg():
   <path d="M628 150 H700" stroke="#dde8f5" stroke-width="9"/>
   <path class="ma-trapliq" d="{TRAP_LIQ}" stroke="#2f62c4" stroke-width="13" stroke-linecap="butt"/>
 </g>
+<!-- burners: each flame is an outer orange tongue, a yellow core and a blue base, flickering on its own rhythm -->
+<ellipse class="ma-heat" cx="628" cy="370" rx="34" ry="9" fill="url(#ma-hglow)" opacity=".7"/>
+<g class="ma-fl" data-x="610"><path d="M610 397 C601 389 603 380 607 374 C607 380 610 381 611 377 C613 371 610 366 612 360 C618 368 621 377 619 386 C618 392 615 396 610 397 Z" fill="url(#ma-f1)"/>
+<path d="M610 397 C605 392 606 386 609 381 C610 385 612 385 613 382 C616 387 616 393 610 397 Z" fill="#ffe27a"/><ellipse cx="610" cy="395.5" rx="4" ry="2.2" fill="#5aa8ff" opacity=".85"/></g>
+<g class="ma-fl" data-x="628"><path d="M628 397 C618 388 620 378 625 371 C625 378 628 379 629 374 C631 367 627 361 630 354 C637 363 640 374 638 385 C637 391 633 396 628 397 Z" fill="url(#ma-f1)"/>
+<path d="M628 397 C622 391 623 384 627 378 C628 383 630 383 631 379 C635 385 635 392 628 397 Z" fill="#ffe27a"/><ellipse cx="628" cy="395.5" rx="4.5" ry="2.3" fill="#5aa8ff" opacity=".85"/></g>
+<g class="ma-fl" data-x="646"><path d="M646 397 C637 389 639 380 643 374 C643 380 646 381 647 377 C649 371 646 366 648 360 C654 368 657 377 655 386 C654 392 651 396 646 397 Z" fill="url(#ma-f1)"/>
+<path d="M646 397 C641 392 642 386 645 381 C646 385 648 385 649 382 C652 387 652 393 646 397 Z" fill="#ffe27a"/><ellipse cx="646" cy="395.5" rx="4" ry="2.2" fill="#5aa8ff" opacity=".85"/></g>
+<defs><linearGradient id="ma-mt" x1="0" x2="1"><stop offset="0" stop-color="#5d636c"/><stop offset=".45" stop-color="#b9bec6"/><stop offset="1" stop-color="#5d636c"/></linearGradient></defs>
+<g fill="url(#ma-mt)" stroke="#4a4f57" stroke-width=".6"><rect x="604" y="397" width="12" height="7" rx="1.2"/><rect x="622" y="397" width="12" height="7" rx="1.2"/><rect x="640" y="397" width="12" height="7" rx="1.2"/></g>
 <circle cx="130" cy="130" r="78" fill="url(#ma-glass)" stroke="#34404f" stroke-width="2.5"/>
 <circle cx="628" cy="312" r="60" fill="url(#ma-glass)" stroke="#34404f" stroke-width="2.5"/>
 <g clip-path="url(#ma-bclip)"><path class="ma-water" fill="#7fa6dd" opacity=".85"/><g class="ma-bub"></g></g>
@@ -103,15 +117,8 @@ def svg():
 <path d="M40 226 H106 M106 282 H40" stroke="#2f55b8" stroke-width="4" fill="none"/>
 <path d="M22 221 h10 v-4 l9 9 -9 9 v-4 h-10 z" fill="#8fb0e8" stroke="#2f55b8" stroke-width="1"/>
 <path d="M40 277 v-4 l-9 9 9 9 v-4 h10 v-10 z" fill="#8fb0e8" stroke="#2f55b8" stroke-width="1"/>
-<!-- burners -->
-<g><path class="ma-flame" d="M609 396 C603 388 606 380 610 372 C614 380 617 388 611 396 Z" fill="url(#ma-fire)"/>
-<path class="ma-flame" d="M627 396 C621 387 624 378 628 369 C632 378 635 387 629 396 Z" fill="url(#ma-fire)"/>
-<path class="ma-flame" d="M645 396 C639 388 642 380 646 372 C650 380 653 388 647 396 Z" fill="url(#ma-fire)"/></g>
-<g fill="#7b818a"><rect x="605" y="396" width="12" height="8" rx="1"/><rect x="623" y="396" width="12" height="8" rx="1"/><rect x="641" y="396" width="12" height="8" rx="1"/></g>
 <!-- moving water and vapour -->
 <g class="ma-gas" fill="#3f6fbf"></g><g class="ma-drops"></g>
-<!-- flow arrows, the printed figure's blue -->
-<g fill="#1f4fa8"><path d="M380 12 l-12 6 12 6 z"/><path d="M622 120 l6 -12 6 12 z"/><path d="M124 46 l6 12 6 -12 z"/></g>
 <!-- labels -->
 <text x="200" y="92">Electrodes</text>
 <text x="130" y="150" text-anchor="middle" class="sm"><tspan class="wide">Electrical spark</tspan><tspan class="narrow">Spark</tspan></text>
@@ -139,11 +146,12 @@ JS = r"""
   var gasG = root.querySelector('.ma-gas'), dropG = root.querySelector('.ma-drops'), bubG = root.querySelector('.ma-bub');
   var water = root.querySelector('.ma-water'), trap = root.querySelector('.ma-trapliq');
   var bolt = root.querySelector('.ma-bolt'), bolt2 = root.querySelector('.ma-bolt2'), glow = root.querySelector('.ma-glow');
+  var fl = Array.prototype.slice.call(root.querySelectorAll('.ma-fl')), heat = root.querySelector('.ma-heat');
   var panel = root.querySelector('.ma-panel'), btn = root.querySelector('.ma-play');
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
   var gas = [], drops = [], bubs = [], i;
   for (i = 0; i < 46; i++) gas.push({ s: i / 46, o: Math.random() * 2 - 1, w: Math.random() * 6.28, e: el('rect', { width: 2.6, height: 2.6, rx: .6, opacity: .7 }, gasG) });
-  for (i = 0; i < 16; i++) drops.push({ s: i / 16, org: false, e: el('circle', { r: 3.4, fill: '#2f62c4', stroke: '#fff', 'stroke-width': .8 }, dropG) });
+  for (i = 0; i < 16; i++) drops.push({ s: i / 16, org: false, e: el('use', { href: '#ma-sw', width: 10, height: 10 }, dropG) });
   for (i = 0; i < 10; i++) bubs.push({ x: 582 + Math.random() * 92, y: 372 - Math.random() * 50, r: 1.5 + Math.random() * 2.2, e: el('circle', { fill: '#eaf2fc', opacity: .85 }, bubG) });
   var t = 0, run = 0, last = null, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, nextSpark = 400, sparkT = -1e9;
   function at(path, L, s) { return path.getPointAtLength(((s % 1) + 1) % 1 * L); }
@@ -166,10 +174,16 @@ JS = r"""
       else if (py < 250) { px += g.o * (py > 30 && px > 600 ? 3.5 : 0); py += g.o * (px < 600 && py < 30 ? 3.5 : 0); }
       g.e.setAttribute('x', (px - 1.3).toFixed(1)); g.e.setAttribute('y', (py - 1.3).toFixed(1));
     });
-    drops.forEach(function (dr) { var p = at(pl, LL, dr.s); dr.e.setAttribute('cx', p.x.toFixed(1)); dr.e.setAttribute('cy', p.y.toFixed(1)); dr.e.setAttribute('fill', dr.org ? '#b8742f' : '#2f62c4'); });
+    drops.forEach(function (dr) { var p = at(pl, LL, dr.s); dr.e.setAttribute('x', (p.x - 5).toFixed(1)); dr.e.setAttribute('y', (p.y - 5).toFixed(1)); dr.e.setAttribute('href', dr.org ? '#ma-so' : '#ma-sw'); });
     // the trap darkens toward amber-brown as products build up over the run
     var k = Math.min(.75, run / 60000), c0 = [47, 98, 196], c1 = [138, 90, 43];
     trap.setAttribute('stroke', 'rgb(' + c0.map(function (v, j) { return Math.round(v + (c1[j] - v) * k); }).join(',') + ')');
+    fl.forEach(function (f, j) {
+      var x = +f.dataset.x, s = 1 + .1 * Math.sin(t / 83 + j * 2.1) + .06 * Math.sin(t / 31 + j * 1.3) + .03 * Math.sin(t / 13 + j),
+          w = 1 - .05 * Math.sin(t / 61 + j * 1.7), k = 4 * Math.sin(t / 140 + j * 2.6);
+      f.setAttribute('transform', 'translate(' + x + ' 397) skewX(' + k.toFixed(2) + ') scale(' + w.toFixed(3) + ' ' + s.toFixed(3) + ') translate(' + (-x) + ' -397)');
+    });
+    heat.setAttribute('opacity', (.55 + .15 * Math.sin(t / 97) + .08 * Math.sin(t / 37)).toFixed(2));
     var a = Math.max(0, 1 - (t - sparkT) / 240);
     bolt.setAttribute('opacity', a.toFixed(2)); bolt2.setAttribute('opacity', a.toFixed(2)); glow.setAttribute('opacity', (a * .9).toFixed(2));
   }
@@ -214,10 +228,22 @@ JS = r"""
 })();
 """
 
+DROP_DEFS = """
+  <radialGradient id="ma-dw" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e6f1ff"/><stop offset=".35" stop-color="#6c9be6"/><stop offset="1" stop-color="#1f4aa6"/></radialGradient>
+  <radialGradient id="ma-do" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff0d6"/><stop offset=".35" stop-color="#e5a04f"/><stop offset="1" stop-color="#9a5418"/></radialGradient>
+  <symbol id="ma-sw" viewBox="-5 -5 10 10" overflow="visible"><circle r="4.2" fill="url(#ma-dw)" stroke="#173c8a" stroke-width=".5"/><ellipse cx="-1.5" cy="-1.7" rx="1.3" ry=".8" fill="#fff" opacity=".85" transform="rotate(-30 -1.5 -1.7)"/></symbol>
+  <symbol id="ma-so" viewBox="-5 -5 10 10" overflow="visible"><circle r="4.2" fill="url(#ma-do)" stroke="#7a3f10" stroke-width=".5"/><circle cx=".9" cy="1" r=".75" fill="#6b3410"/><circle cx="2.1" cy="-.3" r=".55" fill="#6b3410"/><circle cx="-.4" cy="2.3" r=".5" fill="#6b3410"/><ellipse cx="-1.5" cy="-1.7" rx="1.3" ry=".8" fill="#fff" opacity=".85" transform="rotate(-30 -1.5 -1.7)"/></symbol>"""
+
+def key_item(sym, grad, label):
+    return (f'<span><svg viewBox="-5 -5 10 10" aria-hidden="true"><use href="#{sym}" width="10" height="10" x="-5" y="-5"/></svg>{label}</span>')
+
+KEY = ('<div class="ma-key">' + key_item("ma-sw", "ma-dw", "Water") +
+       key_item("ma-so", "ma-do", "Water with new organic molecules") + '</div>')
+
 def widget(img):
     import json
     js = JS.replace("__PARTS__", json.dumps(PARTS)).replace("__REST__", json.dumps(REST))
     return (f'<div class="mua" id="mua">\n<style>{CSS}</style>\n'
-            f'<div class="ma-head"><p class="ma-title">The Miller-Urey Apparatus</p><button type="button" class="ma-play"></button></div>\n'
+            f'<div class="ma-head"><p class="ma-title">The Miller-Urey Apparatus</p>{KEY}<button type="button" class="ma-play"></button></div>\n'
             f'<div class="ma-stage">{svg()}<div class="ma-panel" aria-live="polite"></div></div>\n'
             f'<noscript>{img}</noscript>\n<script>{js}</script>\n</div>')
