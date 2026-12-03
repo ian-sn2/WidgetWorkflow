@@ -13,7 +13,7 @@ quiz the diagram is widened to where a label is readable and scrolls sideways in
 """
 import sys, os, re, json, html as H
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cycle
+import cycle, sperm_path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOXES = json.load(open(os.path.join(HERE, "label_boxes.json")))
@@ -70,6 +70,7 @@ JS = r"""<script id="tf-js">
       chips.forEach(function (c) { c.className = 'tf-chip'; c.tabIndex = -1; });
       msg.innerHTML = 'Test yourself on the <b>' + total + '</b> labels in this diagram.';
       btn('Quiz me', start, true);
+      if (root.querySelector('.sp-svg')) btn('Path of sperm', function () { root.spStart(); });
     }
     function start() {
       live = true; order = shuffle(names.slice()); k = 0; wrong = 0; gave = 0;
@@ -117,6 +118,7 @@ JS = r"""<script id="tf-js">
       if (best) pick(best);
     });
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && live) { e.preventDefault(); idle(); } });
+    root.tfIdle = idle;
     idle();
   }
   function go() { document.querySelectorAll('.tf').forEach(init); }
@@ -139,6 +141,8 @@ def widget(img, entry):
         chips.append('<button type="button" class="tf-chip" tabindex="-1" data-n="%s" aria-label="Hidden label %d" '
                      'style="left:%.2f%%;top:%.2f%%;width:%.2f%%;height:%.2f%%"></button>'
                      % (H.escape(n), i + 1, 100 * l / W, 100 * t / Hh, 100 * (r - l) / W, 100 * (b - t) / Hh))
+    if entry["key"] == "01-male":
+        chips.append(sperm_path.overlay(entry))
     return ('<figure class="tf %s" style="--tf-min:%dpx">\n<div class="tf-bar" role="status" aria-live="polite"><span class="tf-msg"></span>'
             '<span class="tf-btns"></span></div>\n<div class="tf-scroll"><div class="tf-stage">\n%s\n%s\n</div></div>\n</figure>'
             % (width, minw, img.strip(), "\n".join(chips)))
@@ -155,7 +159,7 @@ def build(src, out):
     assert t.count(h) == 1 and 'id="oc-cycle"' not in t
     t = t.replace(h, cycle.widget() + "\n\n" + h)
     assert t.count("</head>") == 1
-    t = t.replace("</head>", CSS + "\n" + JS + "\n</head>")
+    t = t.replace("</head>", CSS + "\n" + sperm_path.CSS + "\n" + JS + "\n" + sperm_path.JS + "\n</head>")
     open(out, "w", encoding="utf-8").write(t)
     print("wrote", out, "-", n, "diagrams,", sum(len(e["labels"]) for e in BOXES.values()), "labels")
 

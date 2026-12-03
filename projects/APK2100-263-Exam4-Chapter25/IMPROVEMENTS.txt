@@ -1,5 +1,5 @@
 APK2100 - Fall 2026 (263) - Exam 4 - Chapter 25 (The Reproductive System)
-Two improvements.
+Three improvements.
 Finished file: APK2100-263-Exam4-Chapter25-Full.html (in this folder)
 
 ======================================================================
@@ -42,18 +42,33 @@ redrawing anything, and it is the same images students will see on an exam.
 WHAT IT IS
 A slider runs through one cycle (Start -> Midway -> End), with Play to run it on
 its own. Three linked drawings move together:
-  - Ovary and uterine tube: a follicle grows in the cortex and moves to the
-    surface, becomes a mature follicle, and releases its oocyte at midway; the
-    fimbriae (with beating cilia) sweep the oocyte into the tube, and it travels
-    toward the uterus; a corpus luteum forms where the follicle was.
-  - Uterine lining: myometrium, basal layer and functional layer. The functional
-    layer is shed at the start (ragged edge and drops), rebuilt from the basal
-    layer, stays thick and blood-rich, and is shed again at the end when nothing
-    implants.
+  - Ovary and uterine tube, drawn in the style of the chapter's own ovary figure:
+    an almond-shaped ovary cut open to show the tunica albuginea (pale rim), a tan
+    cortex holding follicles at several stages, and a medulla of branching red
+    arteries and blue veins. One follicle grows from deep in the cortex to the
+    surface, its fluid-filled space opening up and its oocyte sitting on a small
+    mound of cells. At midway it bulges, bursts with a spray of fluid, and releases
+    the oocyte with its ring of follicle cells. A folded yellow corpus luteum fills
+    the empty follicle and fades again at the end.
+    The uterine tube is shaded and cut open so the oocyte can be seen inside it:
+    the funnel (infundibulum) with tube-shaped fimbriae draped over the ovary and
+    beating cilia at their tips, the wide ampulla, and the narrow isthmus running
+    on toward the uterus. The wall shows its ring of smooth muscle and the lining's
+    folds.
+    Every name sits on a thin leader line with a dot on the structure: Cortex,
+    Medulla, Tunica albuginea, Infundibulum, Ampulla, Isthmus, Fimbriae. The names
+    that change over the cycle follow their structure: Follicle -> Mature follicle
+    -> Ovulated oocyte -> Oocyte (riding down the tube) and Corpus luteum.
+  - Uterine lining: smooth muscle of the myometrium, the basal layer, and the
+    functional layer with tube-shaped glands and coiled arteries that lengthen as it
+    thickens. It is shed at the start (ragged edge and drops), rebuilt from the
+    basal layer, stays thick and blood-rich, and is shed again at the end when
+    nothing implants. Its labels are on leader lines too.
   - Cervical mucus: a mesh of thick, sticky strands that gives way to a thin watery
     flow around midway ("canal open").
 A text box under the slider names the stage and explains it in one or two plain
 sentences (Start of the cycle / Before midway / Midway / After midway / End).
+On phones the three drawings stack, so no label drops below a readable size.
 
 It is built ONLY from what Chapter 25 says (Ian, 2026-12-03). The chapter covers
 anatomy, not the hormonal cycle, so there are no hormone curves (FSH, LH,
@@ -62,22 +77,68 @@ slightly past the prose: "a corpus luteum forms where the follicle was" comes fr
 the chapter's own ovary figure, which labels the corpus luteum in its cycle of
 arrows, not from the text.
 
+Redrawn the same day (Ian: "the labeling of the ovary animation could be better,
+make it as smooth, detailed, and realistic as the other apparatus"): the first
+version was a flat pink oval with floating tags.
+
 WHY IT IS BETTER
 The chapter describes the ovary, the tube, the cervix and the endometrium in four
 separate places. The scrubber shows they are one timeline: the lining is thick
 when the oocyte is released, the mucus opens at the same moment, and the shedding
-happens because nothing implanted. Seeing them move together is the lesson.
+happens because nothing implanted. Seeing them move together is the lesson. The
+drawing uses the chapter's own vocabulary (cortex, medulla, tunica albuginea,
+infundibulum, ampulla, isthmus, fimbriae), so it doubles as a labeled review
+figure.
 
 If a later chapter teaches the hormonal cycle, the same widget can take hormone
 curves and day numbers from that chapter's notes.
+
+======================================================================
+3. PATH OF SPERM ON THE MALE OVERVIEW DIAGRAM
+======================================================================
+
+WHAT IT IS
+A "Path of sperm" button sits beside "Quiz me" on the male overview diagram.
+Pressed, the diagram softens a little and a small group of sperm (white heads,
+beating tails) swims the route, leaving a glowing blue trail behind them:
+  testis -> epididymis -> vas deferens (up the spermatic cord, in front of the
+  pubic bone) -> over and behind the bladder to the ampulla -> ejaculatory duct
+  -> prostatic urethra -> membranous urethra -> spongy urethra -> out at the
+  external urethral orifice.
+  - The route is traced on the picture's own ducts, including the vas deferens
+    band that runs over the bladder. The one stretch the picture hides (the cord
+    behind the penis) is dashed.
+  - Nine stops. At each one the structure glows, the printed label that names it
+    is outlined (Seminal vesicle and Ejaculatory duct together, Prostate and
+    Urethra, and so on), and the bar gives its name, "5 of 9", and one or two
+    sentences: where sperm finish maturing, the ~10% / 60% / 30% shares of the
+    fluid, the bulbourethral glands' lubricating, acid-neutralizing fluid.
+  - Play/Pause, Back and Next to step stop by stop, End to go back to the plain
+    diagram. Each stop gets enough time to read its sentence; the last stop
+    carries the whole group out of the body.
+  - Pauses when scrolled off screen; starts paused for readers whose device asks
+    for reduced motion. Buttons are 44px on phones, and the page never scrolls
+    sideways.
+
+WHY IT IS BETTER
+The chapter gives the path in prose spread across three sections (testes and
+epididymis, accessory glands, urethra), and the overview diagram shows all the
+parts with no order. The animation joins them into one route the student can
+watch, ties each step to the label they will be quizzed on, and puts the fluid
+contributions at the exact point where each gland joins in. It reuses the quiz's
+label positions, so nothing on the printed diagram is redrawn.
 
 ======================================================================
 REUSING NEXT SEMESTER
 ======================================================================
     python scripts/apk2100/chapter25.py NEW-CHAPTER25.html OUTPUT.html
 
-adds both. The quiz finds each diagram by its image file name; the label boxes are
+adds all three. The quiz finds each diagram by its image file name; the label boxes are
 in scripts/apk2100/label_boxes.json. If a diagram is replaced, re-run
 scripts/apk2100/labels_ocr.py on the new images to regenerate the boxes. The
 scrubber is placed just before the "Ligaments of the Internal Genitalia" heading;
-its stage text is in scripts/apk2100/cycle.py.
+its stage text is in scripts/apk2100/cycle.py, its drawings in cycle_art.py and its
+animation in cycle_body.js. The path of sperm is scripts/apk2100/sperm_path.py: the
+route is traced in that diagram's pixels (SEGS) and the stop texts are in STOPS, so a
+replaced male overview needs the route re-traced; the labels it outlines come from
+label_boxes.json automatically.
