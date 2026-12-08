@@ -1223,6 +1223,8 @@ Nothing here changes a widget engine. What Ian has settled:
   before sending one. `boundaries()` still decides how a pause is trimmed, which decides the audio: change it and every
   file in the bucket changes. The bar sets the highlight on every screen frame while it plays, not on the browser's
   four time reports a second.
+  Each sentence also carries the moment the voice stops saying it, which is where the word marker runs to. The
+  write-up with the before and after counts is `ideas/2026-12-08/README.md`.
 * **The directed voice (Gemini-TTS) is left for now** (Ian, 2026-12-03). It is paid, and it cannot be reached from his
   project: it needs a key bound to a service account, and his Google organization's policy
   (`iam.managed.disableServiceAccountApiKeyCreation`) forbids making one. Do not look for another way in. When one

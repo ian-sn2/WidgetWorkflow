@@ -2,7 +2,9 @@
    While it talks, the bullet, table row or paragraph it is talking about is highlighted, and the page scrolls to keep
    it in view. Tapping a block that has narration jumps the audio to it. Headings are never restyled.
    The clips and their timings come from narrate.py: [{s: audio, d: seconds, h: heading index, t: title,
-   seg: [[start second, block numbers], ...]}], and each block carries data-ls="<number>". The bar has a list of the
+   seg: [[start second, block numbers], ...]}], and each block carries data-ls="<number>". A passage whose words can be
+   followed adds [[start second, first character, last character, second the voice stops saying it (where known)], ...],
+   one per sentence, and the length of the text those index. The bar has a list of the
    sections to jump between, and a list of speeds from 0.85x to 2x; the speed chosen is remembered.
    A page with more than one recording carries {tracks: [{style, styleLabel, voice, note, clips}]} instead of one list of
    clips: a version (a summary, or the page read in full) in a voice. The bar then has a reader button beside the skip
@@ -128,7 +130,7 @@
       fine.j = j; fine.w = -1; fine.words = words(fine.m, S[j][1], S[j][2]);
       HL.sent.clear(); var r = span(fine.m, S[j][1], S[j][2]); HL.sent.add(r); follow(r);
     }
-    var W = fine.words, end = (j + 1 < S.length ? S[j + 1][0] : fine.end) - 0.25, len = Math.max(end - S[j][0], 0.4);
+    var W = fine.words, end = S[j][3] || (j + 1 < S.length ? S[j + 1][0] : fine.end) - 0.25, len = Math.max(end - S[j][0], 0.4);       /* S[j][3]: when the voice stops saying it, where the page knows */
     if (W.length) {
       var at = Math.min(Math.max((t - S[j][0]) / len, 0), 0.999) * W[W.length - 1][2], k = 0;
       while (k < W.length - 1 && W[k][2] <= at) k++;

@@ -75,6 +75,7 @@ _real = hear._decode, hear.available
 hear._decode = lambda clip: 'Six six six six.' if len(clip) <= (3.75 - 2.09) * narrate.RATE else 'two two. Six six six six.'       # what is heard from 2.1 s on, and before
 _starts, _how = narrate.heard_starts(_spoken, _two)
 check('a sentence start is where the sentence is heard', repr((_how, 2.45 <= _starts[0] <= 2.56)), "(['heard'], True)")
+check('a sentence ends where its pause begins, breath and all', repr(2.08 <= narrate.sentence_ends(_spoken, [0.0] + _starts)[0] <= 2.12), 'True')
 hear._decode = lambda clip: 'something else altogether'
 check('a start nothing confirms is said to be unconfirmed', repr(narrate.heard_starts(_spoken, _two)[1]), "['pause']")
 hear.available = lambda: False

@@ -820,6 +820,20 @@ def sentence_starts(samples, sents):
     return [0.0] + out
 
 
+def sentence_ends(samples, starts):
+    """for each sentence of a take but the last, when the voice stops saying it: where the pause before the next
+    sentence begins. None where that cannot be told. The word marker runs to here; without it the bar allows a
+    quarter second before the next start, and the pauses are nearer half a second, so the marker trailed the voice.
+    Measured at the middle of the three levels: at the most generous one a sentence's last word, said as the voice
+    falls away ("...the response, and the lesson."), counts as silence and the marker would finish a word early; at
+    the strictest, a breath counts as speech."""
+    runs, out = quiet_runs(loudness(samples), QUIET[1]), []
+    for t in starts[1:]:
+        before = [a for a, b in runs if abs(b - t) <= 0.09 and a < t]
+        out.append(round(min(before), 2) if before else None)
+    return out
+
+
 def starts_report(since=None):
     """one line on how the sentence starts recorded since `since` (a copy of STARTS) were found, and each one nothing confirmed"""
     was = since or {}
@@ -982,19 +996,22 @@ def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None, strict=True):
         audio, seg, at = [], [], 0
         for where, text, page in passages:
             bids = [] if where is None else [tags.setdefault(where, len(tags))]
-            start, sents, times, beat = at, [], [], np.zeros(int(0.25 * RATE), dtype=np.float32)
+            start, sents, times, ends, beat = at, [], [], [], np.zeros(int(0.25 * RATE), dtype=np.float32)
             for par in paragraphs(takes(text)):                 # one recording per few sentences, timed sentence by sentence
                 par, take, these = take_of(par, LISTEN_SPEED)
                 TAKES.append((title, par, take))
                 sents += these
-                times += [round(at / RATE + t, 2) for t in sentence_starts(take, these)]
+                found = sentence_starts(take, these)
+                times += [round(at / RATE + t, 2) for t in found]
+                ends += [None if e is None else round(at / RATE + e, 2) for e in sentence_ends(take, found)] + [None]
                 audio += [take, beat]
                 at += len(take) + len(beat)
             audio.append(gap)
             at += len(gap)
             entry = [round(start / RATE, 2), bids]
-            if page is not None:                                # [time, start, end] for each sentence, and the length of the text they index
-                entry += [[[t, c0, c1] for t, (c0, c1) in zip(times, page_ranges(text, page, sents))], len(page)]
+            if page is not None:                                # [time, start, end] for each sentence, and the length of the text they index;
+                # a fourth number where the voice goes on to another sentence in the same recording: when it stops saying this one
+                entry += [[[t, c0, c1] + ([e] if e is not None and e > t else []) for t, e, (c0, c1) in zip(times, ends, page_ranges(text, page, sents))], len(page)]
             seg.append(entry)
             spoken += len(text)
         data.append(dict(encode(np.concatenate(audio)), h=k, t=title, seg=seg))
