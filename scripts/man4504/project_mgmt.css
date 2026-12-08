@@ -62,6 +62,8 @@
 .pmw .e.crit .e-l { stroke:var(--crit); stroke-width:3.6; } .pmw .e.crit .e-h { fill:var(--crit); }
 .pmw .e.path .e-l { stroke:var(--path); stroke-width:3.4; } .pmw .e.path .e-h { fill:var(--path); }
 .pmw .e.new .e-l { stroke:var(--fwd); stroke-width:2.6; } .pmw .e.new .e-h { fill:var(--fwd); }
+.pmw .e.path .e-l, .pmw .e.crit .e-l { stroke-dasharray:14 6; animation:pm-flow .9s linear infinite; }   /* a lit path flows from start to finish */
+@keyframes pm-flow { from { stroke-dashoffset:20; } to { stroke-dashoffset:0; } }
 .pmw .e.dim .e-l { stroke:#d3d9e2; } .pmw .e.dim .e-h { fill:#d3d9e2; }
 .pmw .e .e-t { font-size:14px; font-weight:800; fill:#3b4656; text-anchor:middle; dominant-baseline:central; }
 .pmw .e .e-t.dm { font-size:11px; font-weight:600; font-style:italic; }
@@ -157,5 +159,5 @@
   .pmw .pg-row { grid-template-columns:62px 1fr; } .pmw .pg-grid { min-width:0; } .pmw .pg-lab { font-size:.74rem; padding-right:4px; }
   .pmw .pg-head .pg-track span { font-size:.56rem; letter-spacing:-.02em; } .pmw .pg-rows .pg-lab small { display:none; }
   .pmw .pg-axis .pg-track span:nth-child(even) { display:none; } .pmw .pg-b { font-size:.64rem; } .pmw .pg-s { font-size:.56rem; overflow:hidden; } }
-@media (prefers-reduced-motion: reduce) { .pmw * { transition:none !important; } }
+@media (prefers-reduced-motion: reduce) { .pmw * { transition:none !important; } .pmw .e .e-l { animation:none !important; stroke-dasharray:none !important; } }
 </style>

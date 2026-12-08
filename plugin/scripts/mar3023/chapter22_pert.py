@@ -83,6 +83,9 @@ CSS = r"""<style>
 .pertw .ed.cp line { stroke:var(--crit); stroke-width:5; } .pertw .ed.cp polygon { fill:var(--crit); } .pertw .ed.cp .du { fill:var(--crit); }
 .pertw .ed.on line { stroke:var(--sel); stroke-width:5; } .pertw .ed.on polygon { fill:var(--sel); } .pertw .ed.on .du { fill:var(--sel); font-weight:800; }
 .pertw .ed.on.cp line { stroke:var(--crit); } .pertw .ed.on.cp polygon { fill:var(--crit); } .pertw .ed.on.cp .du { fill:var(--crit); }
+.pertw .ed.on line, .pertw .ed.cp line { stroke-dasharray:14 6; animation:pt-flow .9s linear infinite; }   /* the lit path flows from start to finish */
+@keyframes pt-flow { from { stroke-dashoffset:20; } to { stroke-dashoffset:0; } }
+@media (prefers-reduced-motion: reduce) { .pertw .ed line { animation:none !important; stroke-dasharray:none !important; } }
 .pertw .ed.off { opacity:.35; } .pertw .nd.off { opacity:.45; }
 .pertw .time line { stroke:#6b7f78; stroke-width:1.5; } .pertw .time polygon { fill:#6b7f78; } .pertw .time text { font-size:12px; font-weight:700; fill:#6b7f78; }
 .pertw .pt-key { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin:6px 0 0; font-size:.78rem; color:var(--muted); }
