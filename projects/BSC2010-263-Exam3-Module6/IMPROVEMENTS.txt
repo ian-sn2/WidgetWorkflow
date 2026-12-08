@@ -1,5 +1,5 @@
 BSC2010 - Fall 2026 (263) - Exam 3 - Module 6 (History of Life / Origin of Life)
-Three improvements: two in the Miller-Urey section, one in The Emergence of Eukaryotes.
+Four improvements: two in the Miller-Urey section, one in The Emergence of Eukaryotes.
 Finished file: BSC2010-263-Exam3-Module6-Combined-Full.html (in this folder)
 
 ======================================================================
@@ -119,24 +119,67 @@ evidence list from bullet points into things the student can point at on an
 organelle.
 
 ======================================================================
+4. EARTH'S HISTORY AS ONE DAY  (replaces the evolution timeline picture)
+======================================================================
+
+WHAT IT IS
+The printed timeline puts stars on an arrow from 4.5 billion years ago to the
+colonization of land. The clock squeezes all of Earth's history into one
+24-hour day: Earth forms at midnight and the present is the next midnight, so
+one hour is 187.5 million years, one minute about 3.1 million and one second
+about 52,000.
+  - The hand sweeps the day. A ring behind it fills in the colour of each
+    stretch of life: no life yet, prokaryotes only, single-celled eukaryotes,
+    multicellular life, after the Cambrian explosion. Stretches still to come
+    show faintly, so the reader sees how long prokaryotes had Earth to
+    themselves (past noon).
+  - The clock pauses on 18 events, each with its clock time, its date as the
+    notes give it and one plain sentence. Gold stars mark the ten dates the
+    notes' two key-dates lists say to know for the exam; white dots mark the
+    rest (asteroid strikes, carbon fixation, oxygen, aerobic respiration,
+    tetrapods, Homo erectus, Homo sapiens, farming).
+  - Everything after the dinosaurs is crowded into the last hour, so at 23:00
+    the dial zooms in until the whole face is the last hour, and at 23:59
+    again until it is the last minute. Homo erectus arrives 38 seconds before
+    midnight, modern humans under four, farming a fifth of a second.
+  - Play/Pause (or click the clock), Prev and Next to jump event to event, a
+    slider to scrub, and on desktop a list of every event with its clock time
+    that jumps there when clicked. It starts playing when scrolled into view.
+    On phones the list is hidden, the clock sits above the card, and every
+    control is 44px. Without JavaScript the original timeline shows.
+Every date is from the notes; the clock times are arithmetic on them.
+
+WHY IT IS BETTER
+Students memorise "3.5 billion, 2.1 billion, 1.2 billion" as numbers of about
+the same size, and the printed arrow has to bend its own scale to fit the last
+500 million years in. On one day the proportions are impossible to miss: life
+alone for more than half the day, animals only after nine at night, and all of
+human history in the last seconds. The stars keep the exam dates in front of
+them while they watch.
+
+======================================================================
 REUSING NEXT SEMESTER
 ======================================================================
 All three widgets are built by one script that takes the new semester's Module 6 HTML:
 
     python scripts/bsc2010/miller_urey.py NEW-MODULE6.html OUTPUT.html
 
-(scripts/bsc2010/miller_urey.py, miller_apparatus.py and endosymbiosis.py, copies in
+(scripts/bsc2010/miller_urey.py, miller_apparatus.py, endosymbiosis.py and
+earth_clock.py, copies in
 the build/ folder here; the repo copies are the master.) The script finds the
 Miller-Urey apparatus image by its file name
 (bsc2010-253-exam3-lifehistory-02-miller-urey-apparatus.png) and puts the
 animation in its place, with the molecules right after. If the image file name
-changes, edit IMG at the top of miller_urey.py. It finds the endosymbiosis
+changes, edit IMG at the top of miller_urey.py. It finds the evolution timeline (CLOCK_IMG,
+bsc2010-253-exam3-lifehistory-03-evolution-timeline.png) and the endosymbiosis
 picture the same way (ENDO_IMG, bsc2010-253-exam3-lifehistory-04-endosymbiosis-stages.png)
 and stops with an error if either picture is missing, rather than skipping it.
 The endosymbiosis captions (subtitles) are the STEPS list at the top of
 endosymbiosis.py; each entry's number is how long that part animates, and the
 hold after it is worked out from the caption's length.
-Nothing else depends on the semester. Captions and part descriptions are original
+The clock's events are the EVENTS list at the top of earth_clock.py: years ago,
+name, sentence, star or not, and the date as the notes write it. Change a date
+there and its clock time follows. Nothing else depends on the semester. Captions and part descriptions are original
 wording.
 
 Note: the source file's own text has one line that refers to "this lecture"
