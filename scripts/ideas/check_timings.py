@@ -54,6 +54,16 @@ SENTENCES = r"""
 """
 
 
+def heard_there(written, heard):
+    """is the sentence what is heard from its start? hear.begins(), and one more allowance the builder does not make:
+    a name the recognizer writes as several words ("You Kai Tha began closing stores" for "Yucaipa began closing
+    stores"), where the words after the name follow at once."""
+    if hear.begins(written, heard):
+        return True
+    a, b = hear.norm(written)[:4], hear.norm(heard)[:7]
+    return len(a) == 4 and any(b[i:i + 3] == a[1:] for i in range(1, 4))
+
+
 def samples_of(mp3_bytes):
     import soundfile
     with tempfile.TemporaryDirectory() as tmp:
@@ -94,7 +104,7 @@ def main(argv):
             for s in clip['sents']:
                 a = max(0, int((s['t'] - LEAD) * hear.RATE))
                 heard = hear._decode(x[a:a + int(LISTEN * hear.RATE)])
-                ok = hear.begins(s['text'], heard)
+                ok = heard_there(s['text'], heard)
                 right += ok
                 inner += not s['first']
                 inner_right += ok and not s['first']

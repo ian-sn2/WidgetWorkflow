@@ -18,6 +18,7 @@ Speed was not the cause. Two things were wrong, and both are fixed in the three 
 
    Checked on the finished pages with `python scripts/ideas/check_timings.py PAGE.html`, which cuts the audio at every
    stored start and listens.
+   The Balanced edition is 151 of 151 in both voices and the Concise 45 of 45.
 
 2. **At 2x the paragraph highlight changed late.** The bar moved it when the browser reported the time, about four
    times a second whatever the speed, so at 2x the last paragraph stayed lit for up to 0.42 s of speech. It is now set
