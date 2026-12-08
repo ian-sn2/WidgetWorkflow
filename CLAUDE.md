@@ -1215,6 +1215,14 @@ Nothing here changes a widget engine. What Ian has settled:
   `ideas/2026-12-03/for-the-website-developer.md`. Do not build a second login or a hand-off link unasked.
 * **Highlighting stays as it is** (Ian, 2026-12-03): the sentence marked with the word marker moving inside it. Exact
   word timing from a transcription service is not wanted, and neither is two speakers in one recording.
+* **A sentence's start is checked by listening, never read off the pauses alone** (2026-12-08, after Ian saw the
+  highlight fail to follow at 2x). Speed was not the cause: Leda breathes in her pauses, so the builder missed the real
+  pause at one sentence end in six and put the highlight a clause early or late, at every speed. `narrate.py` now plays
+  each candidate pause to the recognizer and keeps the one where the sentence's first words are heard, and prints how
+  many it confirmed. `python scripts/ideas/check_timings.py PAGE.html` makes the same check on a finished page; run it
+  before sending one. `boundaries()` still decides how a pause is trimmed, which decides the audio: change it and every
+  file in the bucket changes. The bar sets the highlight on every screen frame while it plays, not on the browser's
+  four time reports a second.
 * **The directed voice (Gemini-TTS) is left for now** (Ian, 2026-12-03). It is paid, and it cannot be reached from his
   project: it needs a key bound to a service account, and his Google organization's policy
   (`iam.managed.disableServiceAccountApiKeyCreation`) forbids making one. Do not look for another way in. When one

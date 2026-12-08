@@ -199,6 +199,27 @@ def audit(items):
     return found
 
 
+def begins(written, heard, exact=False):
+    """does what was heard start with the sentence's own first words? This is how a sentence's start time is checked:
+    cut the recording there and listen. A start that is early lands in the tail of the sentence before, and one that is
+    late has lost its first words, so both are caught.
+    exact: the first word heard is the sentence's first word. Otherwise one word of slack either side, and a name the
+    recognizer spells its own way ("Arbitration currency markets" for "Arbitrage in currency markets") is allowed for."""
+    import difflib
+    a, b = norm(written)[:4], norm(heard)[:6]
+    if not a or not b:
+        return False
+    if len(a) == 1:
+        return a[0] == b[0] if exact else a[0] in b[:2]
+    blocks = [m for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks() if m.size]
+    if not blocks:
+        return False
+    same, first = sum(m.size for m in blocks), blocks[0]
+    if exact:
+        return first.a == 0 and first.b == 0 and same >= min(2, len(a) - 1)
+    return first.a <= 2 and first.b <= 1 and same >= min(2, len(a) - 1)
+
+
 def sentence(written, samples, phrase):
     """the one sentence of a take that contains the phrase, cut out of the recording"""
     import narrate

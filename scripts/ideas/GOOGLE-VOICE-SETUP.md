@@ -171,6 +171,29 @@ voice read "4,712 units" as "four, seven twelve"). One-off abbreviations go in `
 needs no code change. `python scripts/ideas/test_narration.py` checks them, starting from the five-passage test
 sheet; run it after changing either.
 
+## Sentence timing
+
+The bar highlights the sentence being said, so the page holds the moment each sentence starts. A passage starts where
+its recording starts, which is exact. A sentence inside a recording has to be found: the builder lists the pauses near
+where the letters say the sentence should begin, plays each to the speech recognizer (`hear.py`), and keeps the one
+where the sentence's own first words are heard. A breath before the first word counts as part of the pause. The build
+prints one line per recording, for example `sentence timing: 161 of 161 sentence starts inside a recording confirmed by
+listening`, and names any start it could not confirm. Results are kept beside the takes in `~/.cache/narrate`, so a
+rebuild listens only to what was recorded since. Without the recognizer the builder falls back to the longest pause and
+says the starts were not checked.
+
+To check a finished page, whichever machine built it:
+
+    python scripts/ideas/check_timings.py PAGE.html [--track "full in Leda"] [--list]
+
+It reads the audio the listener gets (inside the page or at the bucket's address), cuts it at every stored sentence
+start and reports the starts where the sentence is not what is heard. Before 2026-12-08 the pauses alone were used:
+right for Kore, and wrong at one sentence in six for Leda, who breathes in her pauses.
+
+Changing how sentence starts are found changes the page and not the audio, so the files in the bucket stay as they
+are. `boundaries()` in `narrate.py` is the exception: it decides how an asked-for pause is trimmed, so it decides the
+recording itself.
+
 ## Things to check on the first real recording
 
 * The automatic listening check (`--report`, on by default in `build_demos.py`) flags any paragraph the new voice

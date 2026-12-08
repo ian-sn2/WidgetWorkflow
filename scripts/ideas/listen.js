@@ -120,8 +120,8 @@
     }
     return out;
   }
-  function tick() {
-    raf = 0; if (!fine) return;
+  function mark() {                   /* the sentence and the word being said now, inside the passage that is lit */
+    if (!fine) return;
     var t = aud.currentTime || 0, S = fine.sents, j = 0;
     for (var q = 0; q < S.length; q++) if (S[q][0] <= t + 0.02) j = q;
     if (j !== fine.j) {
@@ -134,13 +134,17 @@
       while (k < W.length - 1 && W[k][2] <= at) k++;
       if (k !== fine.w) { fine.w = k; HL.word.clear(); HL.word.add(span(fine.m, W[k][0], W[k][1])); }
     }
-    if (!aud.paused) raf = requestAnimationFrame(tick);
   }
+  /* While it plays, everything that is lit is set again on every frame the screen draws, from where the recording is
+     at that moment. The paragraph used to change only when the browser reported the time, about four times a second
+     whatever the speed: at 2x that is up to half a second of speech with the last paragraph still lit and the marker
+     parked on its last word ("when I put it on 2x speed the highlighted part does not follow along", Ian, 2026-12-08). */
+  function tick() { raf = 0; passage(false); if (!aud.paused && !raf) raf = requestAnimationFrame(tick); }
   function passage(force) {            /* which passage of this section is being spoken, and what it is about */
     var seg = clips[i].seg; if (!seg) return;
     var t = aud.currentTime || 0, k = 0;
     for (var j = 0; j < seg.length; j++) if (seg[j][0] <= t + 0.05) k = j;
-    if (k === cur && !force) { if (fine && !raf) tick(); return; }
+    if (k === cur && !force) { mark(); return; }
     cur = k;
     var blocks = ids(seg[k]).map(function (b) { return document.querySelector('[data-ls="' + b + '"]'); }).filter(Boolean);
     light(blocks); unmark(); fine = null;
@@ -151,7 +155,7 @@
     if (!fine && HL && blocks.length === 1 && /^H[1-4]$/.test(blocks[0].tagName)) {      /* a heading is always marked while it is read: its words, never its box */
       var all = document.createRange(); all.selectNodeContents(blocks[0]); HL.sent.add(all);
     }
-    if (fine) tick(); else follow(blocks[0] || (k === 0 ? heads()[clips[i].h] : null));
+    if (fine) mark(); else follow(blocks[0] || (k === 0 ? heads()[clips[i].h] : null));
   }
   /* ---- the listener's place ---- */
   function spot(t) {             /* which passage of this section is being said at t, and how far through it */
@@ -225,7 +229,7 @@
     if (go) { var p = aud.play(); if (p && p.catch) p.catch(function () {}); }
   }
   function label() { var on = !aud.paused; play.innerHTML = on ? '&#10074;&#10074;' : '&#9654;'; play.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
-  aud.addEventListener('play', function () { label(); if (fine && !raf) tick(); }); aud.addEventListener('pause', function () { label(); keep(true); });
+  aud.addEventListener('play', function () { label(); if (!raf) tick(); }); aud.addEventListener('pause', function () { label(); keep(true); });
   aud.addEventListener('error', function () { name.textContent = 'The audio could not be loaded. Check the connection and press play again.'; clock.textContent = ''; });
   aud.addEventListener('timeupdate', function () { track.firstChild.style.width = (aud.currentTime / (aud.duration || clips[i].d) * 100) + '%'; status(); passage(false); keep(false); });
   aud.addEventListener('ended', function () { if (i < clips.length - 1) load(i + 1, true); else { label(); light(null); unmark(); fine = null; forget(); } });

@@ -692,26 +692,42 @@ def sentences(text):
     return out
 
 
-def boundaries(samples, sents):
-    """for each sentence of a take after the first: (when it begins, the pause before it as (from, to) or None).
-    Each boundary is first guessed from the share of characters spoken so far, then moved to the nearest real pause."""
-    if len(sents) < 2:
-        return []
-    dur, fr = len(samples) / RATE, int(0.01 * RATE)
-    env = np.sqrt(np.convolve(samples.astype(np.float64) ** 2, np.ones(fr) / fr, 'same'))[::fr]
-    quiet, gaps, i = env < 0.035 * env.max(), [], 0
+def loudness(samples):
+    """how loud the take is, every hundredth of a second"""
+    fr = int(0.01 * RATE)
+    return np.sqrt(np.convolve(samples.astype(np.float64) ** 2, np.ones(fr) / fr, 'same'))[::fr]
+
+
+def quiet_runs(env, below):
+    """every stretch of 0.1 s or more quieter than this share of the loudest moment, as (from, to) in seconds;
+    not the silence at either end of the take"""
+    quiet, runs, i = env < below * env.max(), [], 0
     while i < len(quiet):
         if quiet[i]:
             j = i
             while j < len(quiet) and quiet[j]:
                 j += 1
-            if i > 0 and j < len(quiet) and (j - i) >= 10:          # a pause of 0.1 s or more, not the silence at either end
-                gaps.append((i * 0.01, j * 0.01))
+            if i > 0 and j < len(quiet) and (j - i) >= 10:
+                runs.append((i * 0.01, j * 0.01))
             i = j
         else:
             i += 1
-    # how long a sentence takes to say: its letters, with each number at the length of its words ("2" is said as "two")
-    said = [len(re.sub(r'\d+', lambda m: in_words(int(m.group(0))) if len(m.group(0)) < 10 else m.group(0), x)) for x in sents]
+    return runs
+
+
+def time_to_say(sents):
+    """how long each sentence takes to say, in letters, with each number at the length of its words ("2" is said as "two")"""
+    return [len(re.sub(r'\d+', lambda m: in_words(int(m.group(0))) if len(m.group(0)) < 10 else m.group(0), x)) for x in sents]
+
+
+def boundaries(samples, sents):
+    """for each sentence of a take after the first: (when it begins, the pause before it as (from, to) or None).
+    Each boundary is first guessed from the share of characters spoken so far, then moved to the nearest real pause.
+    This is what settle() trims a pause with, so it decides how the recording sounds: leave it as it is, or every
+    file's contents change and the bucket has to be filled again. The highlight is timed by sentence_starts()."""
+    if len(sents) < 2:
+        return []
+    dur, gaps, said = len(samples) / RATE, quiet_runs(loudness(samples), 0.035), time_to_say(sents)
     share, out, first, last = np.cumsum(said) / sum(said), [], 0, 0.0
     for k in range(len(sents) - 1):
         guess = share[k] * dur
@@ -727,9 +743,92 @@ def boundaries(samples, sents):
     return out
 
 
+STARTS = {}                     # how this run's sentence starts were found: 'heard', 'pause', 'guess' or 'not checked'
+UNHEARD = []                    # (the sentence, where it was put, how): the starts nothing confirmed
+QUIET = (0.035, 0.07, 0.12)     # a pause is looked for at each of these shares of the take's loudest moment
+LEAD, LISTEN = 0.12, 2.5        # a start is checked by listening from this far before it, for this long
+
+
+def heard_starts(samples, sents):
+    """when each sentence of a take after the first begins, checked by listening -> (times, how each was found).
+
+    A pause is a candidate, and there are several near every sentence end: the one after the full stop, and one at
+    every comma and colon either side. Taking the longest near where the letters say the sentence should end is right
+    for a voice whose pauses are silent, and was wrong one time in six for Leda, the default voice, who breathes in
+    them: the breath is louder than the 3.5% that counts as quiet, the real pause is not found, and the highlight went
+    to a comma a clause early or late. Ian saw it as the highlight not following at 2x (2026-12-08); it was as wrong at
+    1x. So each candidate is now played to the recognizer, and it is the start of the sentence when what is heard from
+    there begins with the sentence's own first words. A breath before the first word is part of the pause: the
+    sentence starts where the pause ends at the most generous of the three measures, not where the breath begins."""
+    import hear
+    dur, env, said = len(samples) / RATE, loudness(samples), time_to_say(sents)
+    pool = []                                                        # (from, to, which measure): each pause once, at the strictest measure that finds it
+    for tier, below in enumerate(QUIET):
+        pool += [(a, b, tier) for a, b in quiet_runs(env, below) if not any(abs(b - b0) < 0.03 for _, b0, _ in pool)]
+    wide, heard = quiet_runs(env, QUIET[-1]), {}
+
+    def word_begins(b):                                              # past the breath, to where the voice comes back
+        later = [w[1] for w in wide if w[0] <= b + 0.02 and b + 0.05 < w[1] < b + 0.8]
+        return max(b, later[0] - 0.06) if later else b               # the generous measure clips a soft first sound (an "sh") by about this much
+
+    def listen(t):
+        if t not in heard:
+            a = max(0, int((t - LEAD) * RATE))
+            heard[t] = hear._decode(samples[a:a + int(LISTEN * RATE)])
+        return heard[t]
+
+    out, how, last = [], [], 0.0
+    for k in range(len(sents) - 1):
+        guess = last + said[k] / sum(said[k:]) * (dur - last)        # measured from the last start found, so one long pause does not throw off the rest
+        cands = sorted(((b - a) - 0.07 * abs((a + b) / 2 - guess) - 0.05 * tier, word_begins(b)) for a, b, tier in pool
+                       if b > last + 0.3 and abs((a + b) / 2 - guess) < 6.0)[::-1][:8]
+        found = next((t for exact in (True, False) for _, t in cands if hear.begins(sents[k + 1], listen(t), exact)), None)
+        if found is not None:
+            out.append(round(found, 2)), how.append('heard')
+        elif cands:
+            out.append(round(cands[0][1], 2)), how.append('pause')   # no candidate was confirmed: the likeliest pause, and the build says so
+        else:
+            out.append(round(max(guess, last + 0.2), 2)), how.append('guess')
+        last = out[-1]
+    return out, how
+
+
 def sentence_starts(samples, sents):
-    """when each sentence of a take begins, in seconds, read from the pauses that are actually in the recording"""
-    return [0.0] + [t for t, _ in boundaries(samples, sents)]
+    """when each sentence of a take begins, in seconds: [0.0, ...]. Checked by listening where this machine can
+    (hear.py), and kept beside the take, so a rebuild listens only to what was recorded since."""
+    if len(sents) < 2:
+        return [0.0]
+    import hear
+    if not hear.available():
+        STARTS['not checked'] = STARTS.get('not checked', 0) + len(sents) - 1
+        return [0.0] + [t for t, _ in boundaries(samples, sents)]
+    f = CACHE / ('starts2-' + hashlib.sha1(samples.tobytes() + '\n'.join(sents).encode()).hexdigest()[:20] + '.json')
+    if f.exists():
+        out, how = json.loads(f.read_text())
+    else:
+        out, how = heard_starts(samples, sents)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps([out, how]))
+    for k, h in enumerate(how):
+        STARTS[h] = STARTS.get(h, 0) + 1
+        if h != 'heard':
+            UNHEARD.append((sents[k + 1], out[k], h))
+    return [0.0] + out
+
+
+def starts_report(since=None):
+    """one line on how the sentence starts recorded since `since` (a copy of STARTS) were found, and each one nothing confirmed"""
+    was = since or {}
+    n = {h: STARTS.get(h, 0) - was.get(h, 0) for h in STARTS}
+    total = sum(n.values())
+    if not total:
+        return
+    if n.get('not checked'):
+        print('          sentence timing: %d sentence starts placed at the likeliest pause and NOT checked by listening: no speech '
+              'recognizer on this machine (see hear.py); run check_timings.py on the page where there is one' % n['not checked'])
+        return
+    print('          sentence timing: %d of %d sentence starts inside a recording confirmed by listening%s'
+          % (n.get('heard', 0), total, '' if n.get('heard', 0) == total else '; the rest are at the likeliest pause, and are listed'))
 
 
 def page_ranges(spoken, page, sents):
@@ -851,6 +950,7 @@ def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None, strict=True):
     heads = [h for h in HEAD.finditer(masked) if h.start() > body and h.group(1) in levels]
     block = BLOCK if 'h2' in levels else BLOCK_H2            # an h2 inside an h1 section is read out as a title, and can be jumped to
     tags, data, gap, spoken = {} if tags is None else tags, [], np.zeros(int(0.15 * RATE), dtype=np.float32), 0
+    before, unheard = dict(STARTS), len(UNHEARD)
 
     figs = figures_in(masked, figures, strict)
 
@@ -895,6 +995,9 @@ def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None, strict=True):
             spoken += len(text)
         data.append(dict(encode(np.concatenate(audio)), h=k, t=title, seg=seg))
     print('          read as written: %d headings, paragraphs, bullets and figures, %s characters spoken' % (len(tags), format(spoken, ',')))
+    starts_report(before)
+    for sent, t, h in UNHEARD[unheard:]:
+        print('            not confirmed (%s, put at %.2f s into its recording): %s' % (h, t, sent[:90]))
     return data, tags
 
 

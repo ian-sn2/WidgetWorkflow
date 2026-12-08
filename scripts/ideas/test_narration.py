@@ -64,6 +64,31 @@ _quiet = lambda sec: _np.zeros(int(sec * narrate.RATE), dtype=_np.float32)
 _three = ['One one one.', 'Two two two.', 'Six six six.']
 _take = _np.concatenate([_tone(1.0), _quiet(0.9), _tone(1.0), _quiet(0.2), _tone(1.0)])
 check('a pause is settled in place', repr([round(b - a, 2) for _, (a, b) in narrate.boundaries(narrate.settle(_take, _three, [1, 2]), _three)]), '[%s, %s]' % (narrate.PAUSE[1], narrate.PAUSE[0]))
+# A sentence's start is checked by listening (2026-12-08). The voice here pauses for half a second at a comma, and at the
+# full stop pauses 0.15 s and then breathes in for 0.3 s: louder than the 3.5% that counts as silence. Going by the
+# pauses alone puts the second sentence at the comma. Listening puts it after the full stop, and past the breath.
+_breath = lambda sec: (0.0155 * _np.sin(_np.arange(int(sec * narrate.RATE)) * 0.05)).astype(_np.float32)
+_two = ['One one one, two two.', 'Six six six six.']
+_spoken = _np.concatenate([_tone(1.0), _quiet(0.5), _tone(0.6), _quiet(0.15), _breath(0.3), _tone(1.2)])
+check('the longest pause is the comma', repr([t for t, _ in narrate.boundaries(_spoken, _two)]), '[1.5]')
+_real = hear._decode, hear.available
+hear._decode = lambda clip: 'Six six six six.' if len(clip) <= (3.75 - 2.09) * narrate.RATE else 'two two. Six six six six.'       # what is heard from 2.1 s on, and before
+_starts, _how = narrate.heard_starts(_spoken, _two)
+check('a sentence start is where the sentence is heard', repr((_how, 2.45 <= _starts[0] <= 2.56)), "(['heard'], True)")
+hear._decode = lambda clip: 'something else altogether'
+check('a start nothing confirms is said to be unconfirmed', repr(narrate.heard_starts(_spoken, _two)[1]), "['pause']")
+hear.available = lambda: False
+_was = narrate.STARTS.get('not checked', 0)
+check('no recognizer: the pauses alone, and counted as not checked', repr((narrate.sentence_starts(_spoken, _two), narrate.STARTS.get('not checked', 0) - _was)), '([0.0, 1.5], 1)')
+hear._decode, hear.available = _real
+for _written, _heard, _loose, _exact in [
+        ('The behavior of a country exchange rate', 'at the home market price. The behavior of a country', False, False),       # the start is early: the tail of the sentence before
+        ('The behavior of a country exchange rate', 'price. The behavior of a country', True, False),
+        ('The behavior of a country exchange rate', 'The behavior of a country', True, True),
+        ('The AAA framework, developed by the same', 'developed by the same scholar who created Cage', False, False),              # the start is late: at the comma
+        ('Arbitrage in currency markets means buying', 'Arbitration currency markets means buying low', True, False),              # a name heard its own way
+        ('So it starts at 3.', 'So it starts at three.', True, True)]:
+    check('begins: ' + _heard[:30], repr((hear.begins(_written, _heard), hear.begins(_written, _heard, True))), repr((_loose, _exact)))
 check('terse notes', say('~10,000 sq ft; ~1/5 the size; ≈150 stores; lent buyer $120M; £1.2B in all; Max 180 days/year; supported hosts/guests; no beef/pork; and/or; N/A; 24/7; service norms ≠ U.S. norms'),
       'about ten thousand sq ft', 'about 1/5', 'about 150 stores', '120 million dollars;', '1.2 billion pounds in', '180 days per year', 'hosts and guests', 'beef and pork', 'and/or', 'N/A', '24/7', 'norms is not the same as U.S.', absent=('~', '≈', '≠', '$', '£'))
 check('signed', say('Monthly Inventory Change: +200, then −150'), 'plus 200', 'minus 150')
