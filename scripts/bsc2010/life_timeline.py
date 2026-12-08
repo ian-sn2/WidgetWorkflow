@@ -180,12 +180,12 @@ JS = r"""<script id="lt-js">
     order.sort(function (p, q) { return (q === ci) - (p === ci) || q - p; });
     order.forEach(function (j) {
       var e = EV[j], x = X(e[0]); if (e[0] < A - 1) return;
-      var up = e[5], dir = up ? -1 : 1, right = x > X1 - lab - 4, yTop = up ? Y - 30 - (small ? 74 : 86) : Y + 30;
-      ctx.font = '900 ' + fs + 'px ' + FONT; var lines = wrap(e[1], lab);
+      var up = e[5], dir = up ? -1 : 1, yTop = up ? Y - 30 - (small ? 74 : 86) : Y + 30;
+      ctx.font = '900 ' + fs + 'px ' + FONT; var avail = W - 14 - x, lines = wrap(e[1], avail >= (small ? 70 : 84) ? Math.min(lab, avail) : lab);
       ctx.font = '800 ' + (fs - 1) + 'px ' + FONT; var dw = ctx.measureText(e[4].replace(/ years ago$/, '').replace(' billion', ' BYA').replace(' million', ' MYA')).width;
       ctx.font = '900 ' + fs + 'px ' + FONT;
       var tw = Math.max(dw, Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })));
-      var bx = right ? x - 10 - tw : x + 10, bh = small ? 74 : 86, box = [bx - 4, yTop - 2, bx + tw + 4, yTop + bh];
+      var right = x + 10 + tw > W - 4, bx = right ? x - 10 - tw : x + 10, bh = small ? 74 : 86, box = [bx - 4, yTop - 2, bx + tw + 4, yTop + bh];
       var hit = boxes.some(function (b) { return !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]); });
       if (hit) return; boxes.push(box);
       var ly = up ? yTop + (small ? 12 : 14) : yTop + bh - 10 - (lines.length - 1) * (fs + 3) - (fs + 4);
