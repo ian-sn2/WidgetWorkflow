@@ -14,11 +14,11 @@ import sys, os, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import miller_apparatus as A
 import endosymbiosis as E
-import earth_clock as K
+import life_timeline as K
 
 IMG = "bsc2010-253-exam3-lifehistory-02-miller-urey-apparatus.png"
 ENDO_IMG = "bsc2010-253-exam3-lifehistory-04-endosymbiosis-stages.png"
-CLOCK_IMG = "bsc2010-253-exam3-lifehistory-03-evolution-timeline.png"
+TIMELINE_IMG = "bsc2010-253-exam3-lifehistory-03-evolution-timeline.png"
 
 MOLS = [
     {"id": "water", "name": "Water", "f": "H<sub>2</sub>O",
@@ -330,11 +330,11 @@ def build(src, out):
     i = t.index(ENDO_IMG); s = t.rindex("<img", 0, i); e = t.index(">", i) + 1
     t = t[:s] + E.widget(t[s:e]) + t[e:]
     assert t.count('id="eds"') == 1 and t.count(ENDO_IMG) == 1
-    # the evolution timeline becomes Earth's history as one 24-hour day (the picture kept as the no-script fallback)
-    assert t.count(CLOCK_IMG) == 1 and 'id="ec"' not in t, "evolution timeline image not found once"
-    i = t.index(CLOCK_IMG); s = t.rindex("<img", 0, i); e = t.index(">", i) + 1
+    # the evolution timeline becomes the same timeline drawn to scale (the picture kept as the no-script fallback)
+    assert t.count(TIMELINE_IMG) == 1 and 'id="lt"' not in t, "evolution timeline image not found once"
+    i = t.index(TIMELINE_IMG); s = t.rindex("<img", 0, i); e = t.index(">", i) + 1
     t = t[:s] + K.widget(t[s:e]) + t[e:]
-    assert t.count('id="ec"') == 1 and t.count(CLOCK_IMG) == 1
+    assert t.count('id="lt"') == 1 and t.count(TIMELINE_IMG) == 1
     open(out, "w", encoding="utf-8").write(t); print("wrote", out)
 
 if __name__ == "__main__":
