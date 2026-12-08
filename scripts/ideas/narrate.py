@@ -698,16 +698,16 @@ def loudness(samples):
     return np.sqrt(np.convolve(samples.astype(np.float64) ** 2, np.ones(fr) / fr, 'same'))[::fr]
 
 
-def quiet_runs(env, below):
-    """every stretch of 0.1 s or more quieter than this share of the loudest moment, as (from, to) in seconds;
-    not the silence at either end of the take"""
+def quiet_runs(env, below, shortest=10):
+    """every stretch of 0.1 s or more (`shortest` hundredths) quieter than this share of the loudest moment, as
+    (from, to) in seconds; not the silence at either end of the take"""
     quiet, runs, i = env < below * env.max(), [], 0
     while i < len(quiet):
         if quiet[i]:
             j = i
             while j < len(quiet) and quiet[j]:
                 j += 1
-            if i > 0 and j < len(quiet) and (j - i) >= 10:
+            if i > 0 and j < len(quiet) and (j - i) >= shortest:
                 runs.append((i * 0.01, j * 0.01))
             i = j
         else:
@@ -780,13 +780,18 @@ def heard_starts(samples, sents):
     out, how, last = [], [], 0.0
     for k in range(len(sents) - 1):
         guess = last + said[k] / sum(said[k:]) * (dur - last)        # measured from the last start found, so one long pause does not throw off the rest
-        cands = sorted(((b - a) - 0.07 * abs((a + b) / 2 - guess) - 0.05 * tier, word_begins(b)) for a, b, tier in pool
-                       if b > last + 0.3 and abs((a + b) / 2 - guess) < 6.0)[::-1][:8]
-        found = next((t for exact in (True, False) for _, t in cands if hear.begins(sents[k + 1], listen(t), exact)), None)
+        cands = [t for _, t in sorted(((b - a) - 0.07 * abs((a + b) / 2 - guess) - 0.05 * tier, word_begins(b)) for a, b, tier in pool
+                                      if b > last + 0.3 and abs((a + b) / 2 - guess) < 6.0)[::-1]]
+        # The likeliest eight first, then the rest: terse notes are all commas and brackets, and the pause before a
+        # sentence can be the shortest of twenty. Last, where the voice ran two sentences together with no pause at
+        # all ("KFC/Yum! Brands in China"), every dip between two words, nearest first, on an exact match only.
+        dips = sorted((abs(b - guess), b) for _, b in quiet_runs(env, 0.2, 3) if last + 0.3 < b < guess + 6.0 and not any(abs(b - t) < 0.05 for t in cands))
+        tries = [(cands[:8], True), (cands[:8], False), (cands[8:], True), (cands[8:], False), ([b for _, b in dips[:24]], True)]
+        found = next((t for some, exact in tries for t in some if hear.begins(sents[k + 1], listen(t), exact)), None)
         if found is not None:
             out.append(round(found, 2)), how.append('heard')
         elif cands:
-            out.append(round(cands[0][1], 2)), how.append('pause')   # no candidate was confirmed: the likeliest pause, and the build says so
+            out.append(round(cands[0], 2)), how.append('pause')      # no candidate was confirmed: the likeliest pause, and the build says so
         else:
             out.append(round(max(guess, last + 0.2), 2)), how.append('guess')
         last = out[-1]
@@ -803,9 +808,8 @@ def sentence_starts(samples, sents):
         STARTS['not checked'] = STARTS.get('not checked', 0) + len(sents) - 1
         return [0.0] + [t for t, _ in boundaries(samples, sents)]
     f = CACHE / ('starts2-' + hashlib.sha1(samples.tobytes() + '\n'.join(sents).encode()).hexdigest()[:20] + '.json')
-    if f.exists():
-        out, how = json.loads(f.read_text())
-    else:
+    out, how = json.loads(f.read_text()) if f.exists() else (None, ['not yet'])
+    if set(how) != {'heard'}:                                        # a start nothing confirmed is looked for again on every build
         out, how = heard_starts(samples, sents)
         CACHE.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps([out, how]))
@@ -950,7 +954,7 @@ def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None, strict=True):
     heads = [h for h in HEAD.finditer(masked) if h.start() > body and h.group(1) in levels]
     block = BLOCK if 'h2' in levels else BLOCK_H2            # an h2 inside an h1 section is read out as a title, and can be jumped to
     tags, data, gap, spoken = {} if tags is None else tags, [], np.zeros(int(0.15 * RATE), dtype=np.float32), 0
-    before, unheard = dict(STARTS), len(UNHEARD)
+    found_so_far, unheard = dict(STARTS), len(UNHEARD)
 
     figs = figures_in(masked, figures, strict)
 
@@ -995,7 +999,7 @@ def listen_read(s, levels=('h1', 'h2'), tags=None, figures=None, strict=True):
             spoken += len(text)
         data.append(dict(encode(np.concatenate(audio)), h=k, t=title, seg=seg))
     print('          read as written: %d headings, paragraphs, bullets and figures, %s characters spoken' % (len(tags), format(spoken, ',')))
-    starts_report(before)
+    starts_report(found_so_far)
     for sent, t, h in UNHEARD[unheard:]:
         print('            not confirmed (%s, put at %.2f s into its recording): %s' % (h, t, sent[:90]))
     return data, tags
