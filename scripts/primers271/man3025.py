@@ -108,10 +108,11 @@ ENV_PARTS = [
     ("Inside the company", 1.0, 2.6, "At the centre are the internal stakeholders: the people who work for, own and direct the company."),
     ("The task environment", 1.4, 3.0, "Around the company sit the outside groups it deals with day to day, from customers and suppliers to regulators."),
     ("The general environment", 1.4, 3.0, "Around all of that are broad forces no single company controls, such as the economy, technology and demographics."),
-    ("Forces press inward", 1.4, 3.8, "Changes in the general environment work their way in, reshaping the task environment and, through it, the company."),
+    ("Forces press inward", 1.4, 3.8, "General forces work their way inward, reshaping the task environment and, through it, the company."),
 ]
 ENV_CSS = r"""
 .@P .@P-env { padding:12px; }
+.@P .@P-nar { display:none; }
 .@P .@P-ring { border-radius:14px; padding:10px 10px 12px; transition:none; }
 .@P .@P-g { background:#eef3f9; border:2px solid #9aa6b8; }
 .@P .@P-t { background:#e6f2ff; border:2px solid #4b86c2; }
@@ -127,7 +128,7 @@ ENV_CSS = r"""
 .@P .@P-ars span { position:relative; width:0; }
 .@P .@P-ars span::before { content:""; position:absolute; left:-1.5px; top:3px; width:3px; height:10px; background:#c62828; }
 .@P .@P-ars span::after { content:""; position:absolute; left:-6px; top:12px; border:6px solid transparent; border-top:8px solid #c62828; border-bottom:0; }
-@media (max-width:600px) { .@P .@P-c { display:inline; font-size:.75rem; padding:0; border:0; background:none; border-radius:0; font-weight:600; }
+@media (max-width:600px) { .@P .@P-wide { display:none; } .@P .@P-nar { display:inline; } .@P .@P-c { display:inline; font-size:.75rem; padding:0; border:0; background:none; border-radius:0; font-weight:600; }
   .@P .@P-c:not(:last-child)::after { content:"\00A0\00B7"; color:#9aa6b8; font-weight:800; margin-right:.3em; }
   .@P .@P-o .@P-c { background:none; color:#fff; } .@P .@P-g > .@P-chipz .@P-c { background:none; }
   .@P .@P-chipz { display:block; line-height:1.3; } .@P .@P-env { padding:4px; }
@@ -139,11 +140,11 @@ ENV_CSS = r"""
 def env_stage(p):
     chips = lambda xs: "".join('<span class="%s-c">%s</span>' % (p, HT.escape(x)) for x in xs)
     return ('<div class="%s-env" role="img" aria-label="Nested boxes: the general environment contains the task environment, which contains the organization and its internal stakeholders.">'
-            '<div class="%s-ring %s-g"><div class="%s-h">General environment (macroenvironment): forces</div><div class="%s-chipz">%s</div>'
+            '<div class="%s-ring %s-g"><div class="%s-h">General environment<span class="%s-wide"> (macroenvironment)</span>: forces</div><div class="%s-chipz">%s</div>'
             '<div class="%s-ars" aria-hidden="true"><span></span><span></span><span></span></div>'
             '<div class="%s-ring %s-t"><div class="%s-h">Task environment</div><div class="%s-chipz">%s</div>'
-            '<div class="%s-ring %s-o"><div class="%s-h">The organization: internal stakeholders</div><div class="%s-chipz">%s</div></div>'
-            '</div></div></div>' % (p, p, p, p, p, chips(GENERAL), p, p, p, p, p, chips(TASK), p, p, p, p, chips(INTERNAL)))
+            '<div class="%s-ring %s-o"><div class="%s-h"><span class="%s-wide">The organization: i</span><span class="%s-nar">I</span>nternal stakeholders</div><div class="%s-chipz">%s</div></div>'
+            '</div></div></div>' % (p, p, p, p, p, p, chips(GENERAL), p, p, p, p, p, chips(TASK), p, p, p, p, p, p, chips(INTERNAL)))
 
 
 ENV_JS = r"""
