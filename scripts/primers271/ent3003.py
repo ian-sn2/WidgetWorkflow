@@ -1,0 +1,200 @@
+"""ENT3003 Spring '27 primer (Full): the page's diagrams, each built one idea at a time (2026-12-10).
+
+  01  Entrepreneurship Method       -> the six components arrive around a ring in the page's order (impact, means,
+                                        idea, action, stakeholders, affordable loss), "act, learn, build" fills the
+                                        centre, then the loop is run both ways, since the page says the method can
+                                        start anywhere and go in either direction.
+  02  value-creation matrix         -> see VALUE below.
+  03  stakeholder salience model    -> the power, legitimacy and urgency circles in turn, then each of the seven
+                                        stakeholder types lit as its region, with the attributes it holds.
+  04  opportunity evaluation matrix -> the two axes, then the four kinds of idea one quadrant at a time, ending on
+                                        innovation (high novelty, high value).
+Every word on a figure is the page's own name for the thing.
+
+    python scripts/primers271/ent3003.py SRC_FULL.html OUT_FULL.html
+"""
+import sys, os, re, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from biz_common import film, apply
+
+# ---------------------------------------------------------------- 1. the Entrepreneurship Method
+METHOD = [("Impact", "the impact you\nwant to have"), ("Means", "start with\nwhat you have"), ("Idea", "describe the\nidea today"),
+          ("Actions", "the first or\nnext action"), ("Stakeholders", "enroll\nstakeholders"), ("Affordable loss", "what you can\nafford to lose")]
+METH_PARTS = [
+    ("1 Impact", 0.9, 2.0, "Begin with purpose: what difference do you want to make? It points every later choice."),
+    ("2 Means", 0.9, 2.0, "Take stock of who you are, what you know and whom you know, rather than waiting for ideal resources."),
+    ("3 Idea", 0.9, 2.0, "Put the idea into words as it stands now, knowing it will change as you learn."),
+    ("4 Actions", 0.9, 2.0, "Pick one small, concrete step you can take right away; this is where thinking turns into doing."),
+    ("5 Stakeholders", 0.9, 2.0, "Bring other people in early. Their commitments add resources and reshape the idea."),
+    ("6 Affordable loss", 0.9, 2.2, "Before each step, decide how much you are willing to lose, so a failed test is survivable."),
+    ("7 Act, learn, build", 1.0, 2.4, "At the centre of the method: every action produces evidence, and that learning is built into the next pass."),
+    ("Round again, either way", 4.0, 1.6, "There is no fixed start or direction. Entrepreneurs cycle through the method again and again, going whichever way the situation needs."),
+]
+METH_JS = r"""
+  var M = @M;
+  var FIG = { draw: function (ctx, S, k, f, L) {
+    var nar = L.nar, cx = L.W / 2, cy = nar ? L.H / 2 + 2 : L.H / 2, R = nar ? 128 : 142, nr = nar ? 40 : 52, navy = '#003366', red = '#c62828';
+    var ang = function (i) { return -Math.PI / 2 + i * Math.PI / 3; };
+    // the ring
+    var ra = Math.max(S(0), 0);
+    ctx.save(); ctx.strokeStyle = '#c9d6e6'; ctx.lineWidth = nar ? 10 : 14; ctx.globalAlpha = seg(ra, 0, .5);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    // the loop, run both ways: a dot going each way round the ring, then a two-headed arrow in every gap
+    var s7 = S(7), dl = (nr + 8) / R;
+    if (s7 > 0) {
+      if (k === 7 && f < 1) for (var d = 0; d < 2; d++) { var aa = -Math.PI / 2 + (d ? -1 : 1) * f * Math.PI * 2;
+        ctx.save(); ctx.fillStyle = d ? '#c45d12' : red; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * R, cy + Math.sin(aa) * R, nar ? 7 : 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      var ga = seg(s7, .75, 1);
+      if (ga > 0) for (var i = 0; i < 6; i++) { var a0 = ang(i) + dl, a1 = ang(i + 1) - dl;
+        ctx.save(); ctx.globalAlpha *= ga; ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R, a0 + .05, a1 - .05); ctx.stroke(); ctx.restore();
+        [[a1, 1], [a0, -1]].forEach(function (e) { var x = cx + Math.cos(e[0]) * R, y = cy + Math.sin(e[0]) * R, tg = e[0] + e[1] * Math.PI / 2;
+          arrow(ctx, x - Math.cos(tg) * 10, y - Math.sin(tg) * 10, x, y, { head: 10, w: 3, a: ga }); }); }
+    }
+    for (var i = 0; i < 6; i++) { var a = S(i); if (a <= 0) continue;
+      var x = cx + Math.cos(ang(i)) * R, y = cy + Math.sin(ang(i)) * R, sc = .7 + .3 * seg(a, 0, .6), cur = k === i;
+      ctx.save(); ctx.globalAlpha *= seg(a, 0, .4); ctx.translate(x, y); ctx.scale(sc, sc);
+      ctx.fillStyle = cur ? navy : '#fff'; ctx.strokeStyle = navy; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      text(ctx, (i + 1) + '', x, y - (nar ? 18 : 24), { size: nar ? 11 : 13, weight: 900, align: 'center', color: cur ? '#9cc3ea' : '#5b6474', halo: false, a: seg(a, .3, 1) });
+      text(ctx, M[i][0].replace(' ', '\n'), x, y + (nar ? 2 : 0), { size: nar ? (i === 4 || i === 5 ? 10.5 : 12.5) : (i === 4 ? 14 : 15), weight: 900, align: 'center', color: cur ? '#fff' : navy, halo: false, a: seg(a, .3, 1) });
+      if (!nar) { var ox = Math.cos(ang(i)), oy = Math.sin(ang(i)), vert = Math.abs(ox) < .2;
+        var lx = vert ? x + nr + 16 : x + ox * (nr + 14), ly = vert ? y : y + oy * (nr + 14);
+        text(ctx, M[i][1], lx, ly, { size: 13, weight: 600, color: '#33415c', align: vert || ox > 0 ? 'left' : 'right', a: seg(a, .4, 1) }); }
+    }
+    var c = S(6);
+    if (c > 0) { var cr = (nar ? 52 : 62) * (.6 + .4 * seg(c, 0, .6));
+      ctx.save(); ctx.globalAlpha *= seg(c, 0, .5); ctx.fillStyle = '#e6f2ff'; ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      text(ctx, 'Act\nLearn\nBuild', cx, cy, { size: nar ? 14 : 17, weight: 900, align: 'center', color: navy, halo: false, a: seg(c, .3, 1) }); }
+  } };
+""".replace("@M", json.dumps(METHOD))
+
+# ---------------------------------------------------------------- 3. stakeholder salience
+# region membership: (power, legitimacy, urgency)
+TYPES = [("Dormant", (1, 0, 0)), ("Discretionary", (0, 1, 0)), ("Demanding", (0, 0, 1)), ("Dominant", (1, 1, 0)),
+         ("Dangerous", (1, 0, 1)), ("Dependent", (0, 1, 1)), ("Definitive", (1, 1, 1))]
+SAL_PARTS = [
+    ("Three circles", 1.6, 2.4, "Each circle is one attribute. A stakeholder's place in the diagram depends on which of the three it holds."),
+    ("Dormant", 0.8, 2.4, "Power alone. They could affect the venture but have no recognized claim and nothing pressing, for now."),
+    ("Discretionary", 0.8, 2.4, "Legitimacy alone. Their interest is welcome but they neither press nor can force anything, like many donors."),
+    ("Demanding", 0.8, 2.4, "Urgency alone. They are loud and insistent but lack the power or standing to make their demands stick."),
+    ("Dominant", 0.8, 2.4, "Power plus legitimacy: they can act and their claim is accepted, so their voice carries real weight."),
+    ("Dangerous", 0.8, 2.4, "Power plus urgency without legitimacy: able and impatient to act, with nothing holding them to proper means."),
+    ("Dependent", 0.8, 2.4, "Legitimacy plus urgency without power: they rely on others with power to carry their claim for them."),
+    ("Definitive", 0.8, 3.6, "All three attributes at once. These stakeholders have the strongest claim on the venture's attention."),
+]
+SAL_JS = r"""
+  var T = @T;
+  var FIG = { draw: function (ctx, S, k, f, L) {
+    var nar = L.nar, navy = '#003366';
+    var R = nar ? 92 : 124, d = nar ? 76 : 100, cx = nar ? L.W / 2 : 240, cy = nar ? 130 : 170;
+    var C = [{ x: cx - d / 2, y: cy - d * .29, n: 'Power', col: '#1d5a96', lx: -1 }, { x: cx + d / 2, y: cy - d * .29, n: 'Legitimacy', col: '#0f6b57', lx: 1 }, { x: cx, y: cy + d * .58, n: 'Urgency', col: '#c45d12', lx: 0 }];
+    function region(m) {   // clip to the region holding exactly the attributes in m
+      for (var j = 0; j < 3; j++) { var p = new Path2D(); if (!m[j]) p.rect(-10, -10, L.W + 20, L.H + 20); p.arc(C[j].x, C[j].y, R, 0, Math.PI * 2); ctx.clip(p, m[j] ? 'nonzero' : 'evenodd'); } }
+    function inside(x, y, m) { for (var j = 0; j < 3; j++) { var dd = Math.hypot(x - C[j].x, y - C[j].y) < R; if (dd !== !!m[j]) return false; } return true; }
+    if (!FIG.cent || FIG.nar !== nar) { FIG.nar = nar; FIG.cent = T.map(function (t) { var sx = 0, sy = 0, n = 0;
+      for (var x = cx - 2 * R; x <= cx + 2 * R; x += 3) for (var y = cy - 2 * R; y <= cy + 2 * R; y += 3) if (inside(x, y, t[1])) { sx += x; sy += y; n++; }
+      return [sx / n, sy / n]; }); }
+    var cur = k - 1;
+    // fills: every region revealed so far, the current one strongest
+    for (var i = 0; i < 7; i++) { var a = S(i + 1); if (a <= 0) continue;
+      ctx.save(); region(T[i][1]); ctx.globalAlpha = (i === cur ? .9 : .38) * seg(a, 0, .6); ctx.fillStyle = i === cur ? '#f2a900' : '#9cc3ea'; ctx.fillRect(0, 0, L.W, L.H); ctx.restore(); }
+    // the circles
+    for (var j = 0; j < 3; j++) { var a = seg(S(0), j * .25, j * .25 + .45); if (a <= 0) continue;
+      ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = C[j].col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(C[j].x, C[j].y, R * (.85 + .15 * a), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      var lx = C[j].x + (C[j].lx || -1) * R * .74, ly = C[j].lx ? C[j].y - R * .8 : C[j].y + R * .78;
+      text(ctx, C[j].n, lx, ly, { size: nar ? 14 : 17, weight: 900, align: C[j].lx > 0 ? 'left' : 'right', color: C[j].col, a: a }); }
+    // names in their regions
+    for (var i = 0; i < 7; i++) { var a = S(i + 1); if (a <= 0) continue; var p = FIG.cent[i];
+      text(ctx, T[i][0], p[0], p[1], { size: nar ? (i === 6 ? 10.5 : 11.5) : (i === 6 ? 12.5 : 14), weight: 800, align: 'center', color: i === cur ? '#1c2a44' : '#1c2a44', a: seg(a, .3, 1), halo: i === cur ? 'rgba(255,255,255,.0)' : 'rgba(255,255,255,.85)' }); }
+    // the attribute tally for the type being shown
+    if (cur >= 0) { var t = T[cur], px = nar ? 24 : 520, py = nar ? 334 : 120, al = seg(S(k), 0, .6);
+      text(ctx, t[0], px, py, { size: nar ? 18 : 24, weight: 900, color: navy, a: al });
+      for (var j = 0; j < 3; j++) { var on = t[1][j], by = py + (nar ? 26 : 40) + j * (nar ? 26 : 34), bx = nar ? px + (j * 96) : px;
+        if (nar) { by = py + 28; }
+        ctx.save(); ctx.globalAlpha *= al; ctx.fillStyle = on ? C[j].col : '#fff'; ctx.strokeStyle = on ? C[j].col : '#c9d6e6'; ctx.lineWidth = 2;
+        rr(ctx, bx, by - 12, nar ? 90 : 160, 24, 12); ctx.fill(); ctx.stroke(); ctx.restore();
+        text(ctx, (on ? '✓ ' : '– ') + C[j].n, bx + (nar ? 45 : 80), by, { size: nar ? 12 : 14, weight: 800, align: 'center', color: on ? '#fff' : '#9aa6b8', halo: false, a: al }); }
+    }
+  } };
+""".replace("@T", json.dumps(TYPES))
+
+# ---------------------------------------------------------------- 4. opportunity evaluation matrix
+# axes as the printed figure has them: NOVELTY_AXIS is "x" (across) or "y" (up)
+NOVELTY_AXIS = "x"
+QUADS = [("Irrelevant", 0, 0, "low novelty, low value"), ("Improvement", 0, 1, "low novelty, high value"),
+         ("Invention", 1, 0, "high novelty, low value"), ("Innovation", 1, 1, "high novelty, high value")]
+OPP_PARTS = [
+    ("Two questions", 1.2, 2.4, "Rate an idea twice: how new is it, and how valuable and useful is it to the people it is meant for?"),
+    ("Irrelevant", 0.9, 2.4, "Neither new nor useful: nothing makes anyone want it, so these ideas fade fast."),
+    ("Improvement", 0.9, 2.4, "Not new, but useful: a better version of something customers already want."),
+    ("Invention", 0.9, 2.4, "New, but of little use: a clever creation that too few people want to pay for."),
+    ("Innovation", 1.0, 3.6, "New and valuable at once: the corner worth aiming for, and the strongest starting point for an opportunity."),
+]
+OPP_JS = r"""
+  var Q = @Q, NX = @NX;
+  var FIG = { draw: function (ctx, S, k, f, L) {
+    var nar = L.nar, navy = '#003366', red = '#c62828';
+    var x0 = nar ? 50 : 150, x1 = L.W - (nar ? 12 : 150), y0 = nar ? 16 : 18, y1 = L.H - (nar ? 54 : 58), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    var s0 = S(0);
+    ctx.save(); ctx.strokeStyle = '#c9d6e6'; ctx.lineWidth = 1.5; ctx.globalAlpha = seg(s0, .2, .8);
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.beginPath(); ctx.moveTo(mx, y0); ctx.lineTo(mx, y1); ctx.moveTo(x0, my); ctx.lineTo(x1, my); ctx.stroke(); ctx.restore();
+    arrow(ctx, x0, y1, lerp(x0, x1 + 8, seg(s0, 0, .6)), y1, { color: navy, w: 2.6, head: 11 });
+    arrow(ctx, x0, y1, x0, lerp(y1, y0 - 8, seg(s0, 0, .6)), { color: navy, w: 2.6, head: 11 });
+    var xt = NX ? 'Degree of novelty' : 'Degree of value and usefulness', yt = NX ? 'Degree of value\nand usefulness' : 'Degree of\nnovelty';
+    text(ctx, xt + '  →', mx, y1 + (nar ? 32 : 36), { size: nar ? 13 : 15, weight: 800, align: 'center', color: navy, a: seg(s0, .5, 1) });
+    text(ctx, 'Low', x0 + 4, y1 + 14, { size: 12, weight: 700, color: '#5b6474', a: seg(s0, .5, 1) });
+    text(ctx, 'High', x1, y1 + 14, { size: 12, weight: 700, align: 'right', color: '#5b6474', a: seg(s0, .5, 1) });
+    if (!nar) { text(ctx, yt + '\n↑', x0 - 16, my, { size: 15, weight: 800, align: 'right', color: navy, a: seg(s0, .5, 1) });
+      text(ctx, 'High', x0 - 10, y0 + 8, { size: 12, weight: 700, align: 'right', color: '#5b6474', a: seg(s0, .5, 1) });
+      text(ctx, 'Low', x0 - 10, y1 - 8, { size: 12, weight: 700, align: 'right', color: '#5b6474', a: seg(s0, .5, 1) }); }
+    else { ctx.save(); ctx.translate(16, my); ctx.rotate(-Math.PI / 2); text(ctx, yt.replace('\n', ' ') + '  →', 0, 0, { size: 12.5, weight: 800, align: 'center', color: navy, a: seg(s0, .5, 1) }); ctx.restore();
+      text(ctx, 'High', x0 - 6, y0 + 8, { size: 11, weight: 700, align: 'right', color: '#5b6474', a: seg(s0, .5, 1) });
+      text(ctx, 'Low', x0 - 6, y1 - 8, { size: 11, weight: 700, align: 'right', color: '#5b6474', a: seg(s0, .5, 1) }); }
+    var fills = ['#e3e7ed', '#cfe2f6', '#cfe2f6', '#003366'];
+    for (var i = 0; i < 4; i++) { var a = S(i + 1); if (a <= 0) continue; var q = Q[i];
+      var hx = NX ? q[1] : q[2], hy = NX ? q[2] : q[1];   // high on x?, high on y?
+      var qx = hx ? mx : x0, qy = hy ? y0 : my, w = (x1 - x0) / 2, h = (y1 - y0) / 2, cur = k === i + 1;
+      ctx.save(); ctx.globalAlpha *= seg(a, 0, .6); ctx.fillStyle = fills[i]; rr(ctx, qx + 3, qy + 3, w - 6, h - 6, 8); ctx.fill();
+      if (cur) { ctx.strokeStyle = i === 3 ? '#f2a900' : red; ctx.lineWidth = 3; ctx.stroke(); } ctx.restore();
+      var tc = i === 3 ? '#fff' : navy;
+      text(ctx, q[0], qx + w / 2, qy + h / 2 - (nar ? 8 : 10), { size: nar ? 15 : 20, weight: 900, align: 'center', color: tc, halo: false, a: seg(a, .3, 1) });
+      text(ctx, q[3], qx + w / 2, qy + h / 2 + (nar ? 12 : 16), { size: nar ? 11 : 13.5, weight: 600, align: 'center', color: i === 3 ? '#cfe2f6' : '#33415c', halo: false, a: seg(a, .4, 1) });
+    }
+  } };
+""".replace("@Q", json.dumps(QUADS)).replace("@NX", "true" if NOVELTY_AXIS == "x" else "false")
+
+# ---------------------------------------------------------------- 2. value creation matrix
+# The page says only that the matrix shows examples; the examples are in the picture. VALUE holds them once read
+# from the printed figure, keyed (level, kind). Until then the picture stays as it is.
+VALUE = None
+
+
+def build(src, out):
+    t = open(src, encoding="utf-8").read()
+    imgs = re.findall(r"<img\b[^>]*>", t, re.S)
+    assert len(imgs) == 4, len(imgs)
+
+    def img(name):
+        hits = [i for i in imgs if name in i]
+        assert len(hits) == 1, name
+        return hits[0]
+
+    items = [
+        ("e30-meth", img("01-Entrepreneurship-Method"), film(
+            "p271meth", "The Entrepreneurship Method", METH_PARTS,
+            "A ring of six components (impact, means, idea, actions, stakeholders, affordable loss) around a centre reading act, learn, build.",
+            img("01-Entrepreneurship-Method"), METH_JS, W=720, H=440, nW=340, nH=340), None),
+        ("e30-sal", img("03-Stakeholder-Salience"), film(
+            "p271sal", "The Stakeholder Salience Model", SAL_PARTS,
+            "Three overlapping circles, power, legitimacy and urgency, whose seven regions are the dormant, discretionary, demanding, dominant, dangerous, dependent and definitive stakeholders.",
+            img("03-Stakeholder-Salience"), SAL_JS, W=720, H=400, nW=340, nH=400), None),
+        ("e30-opp", img("04-Opportunity-Evaluation"), film(
+            "p271opp", "Sorting Ideas: Novelty and Value", OPP_PARTS,
+            "A two-by-two matrix of degree of novelty against degree of value and usefulness: irrelevant, improvement, invention and innovation.",
+            img("04-Opportunity-Evaluation"), OPP_JS, W=720, H=380, nW=340, nH=340), None),
+    ]
+    assert img("02-Value-Creation-Matrix")
+    apply(src, out, items)
+
+
+if __name__ == "__main__":
+    build(sys.argv[1], sys.argv[2])
