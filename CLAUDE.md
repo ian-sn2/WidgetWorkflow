@@ -271,6 +271,12 @@ itself still forbids questions outright.
    PAGE [OUT]` does the move and adds the head line; `check_file.py` fails the
    page until it is done.
 
+   **No sticky-header bar** (Ian, 2026-12-10). Many older pages, the primers
+   among them, carry `<div id="sticky-header" class="sticky-header">…</div>`
+   under `<body>`. The house script fills it with the heading being read, so it
+   shows as a second copy of the first `<h1>` under the contents box. Delete
+   the div on every formatting pass, unasked; `check_file.py` fails it.
+
    **Glossary and Key Takeaways are `<h2>`s, on purpose.** They are not
    promoted sections and not a heading the source lacks: the house format
    ends every chapter with them at that level (Ian, 2026-10-12). Do not

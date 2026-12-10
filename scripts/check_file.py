@@ -466,6 +466,11 @@ def check_toc(src, r):
     matters is that it stays in step with the headings: a renamed heading
     silently breaks its own link."""
     body = src[src.find("<body"):] if "<body" in src else src
+    # The sticky-header bar repeats the heading being read, so on every page it
+    # sits as a second copy of the first <h1> under the contents box. Ian,
+    # 2026-12-10: remove it, it duplicates the main h1.
+    if re.search(r'<div\b[^>]*\bid="sticky-header"', body, re.I):
+        r.fail("toc", 'a <div id="sticky-header"> repeats the current heading as a bar under the contents box; delete the div')
     hs = [(int(m.group(1)), re.search(r'\bid="([^"]*)"', m.group(2)))
           for m in re.finditer(r"<h([123])\b([^>]*)>", body, re.I)]
     block = re.search(r'<details class="toc-box">(.*?)</details>', body, re.S)
@@ -486,6 +491,8 @@ def check_toc(src, r):
             if re.search(r'class="[^"]*\bdate\b', m.group(2)):
                 continue
             if re.search(r'\bid="intro-note"', m.group(2)) and mover:
+                continue
+            if re.search(r'\bid="sticky-header"', m.group(2)):
                 continue
             stray.append(m)
         if stray:
