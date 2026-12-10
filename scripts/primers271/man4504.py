@@ -200,7 +200,7 @@ assert BEST["max"] == "large" and VAL["max"]["large"] == 200000
 assert BEST["min"] == "none" and VAL["min"]["none"] == 0 and VAL["min"]["small"] == -20000
 DT_PARTS = [
     ("The decision", 1.2, 2.4, "The square is the choice the firm controls, and each branch out of it is one alternative."),
-    ("States of nature", 1.2, 2.6, "Each circle is out of the firm's hands: once a plant is built, the market turns out favorable or unfavorable."),
+    ("States of nature", 1.2, 2.6, "Each circle is out of the firm's hands: whatever is chosen, the market then turns out favorable or unfavorable."),
     ("Payoffs", 1.2, 2.8, "The tips carry the decision table's payoffs, one for each alternative under each state of nature."),
     ("Roll back the circles", 1.4, 3.0, {
         "eq": "With both markets weighted equally, each circle is replaced by the average of the two payoffs behind it.",
@@ -218,13 +218,14 @@ DT_JS = r"""
     var ang = Math.atan2(y1 - y0, x1 - x0), x = lerp(x0, x1, t), y = lerp(y0, y1, t);
     ctx.save(); ctx.translate(x + Math.sin(ang) * off, y - Math.cos(ang) * off); ctx.rotate(ang); text(ctx, s, 0, 0, o); ctx.restore(); }
   function money(v) { var s = '$' + Math.abs(v).toLocaleString('en-US'); return v < 0 ? '−' + s : s; }
+  function signed(v) { return (v < 0 ? '− ' : '+ ') + '$' + Math.abs(v).toLocaleString('en-US'); }
   var FIG = { draw: function (ctx, S, k, f, L) {
     var nar = L.nar, sc = L.sc || 'eq', navy = '#003366', red = '#c62828', green = '#0f6b57';
     var s0 = S(0), s1 = S(1), s2 = S(2), s3 = S(3), s4 = S(4);
     var dX = nar ? 22 : 48, dY = nar ? 200 : L.H / 2, cX = nar ? 156 : 360, lX = nar ? 236 : 560, alts = ['large', 'small', 'none'];
-    var aY = nar ? { large: 74, small: 200, none: 372 } : { large: 78, small: 214, none: 344 };
-    var spread = nar ? 50 : 46;
-    var names = nar ? { large: 'Large plant', small: 'Small plant', none: 'Do nothing' } : { large: 'Construct large plant', small: 'Construct small plant', none: 'Do nothing' };
+    var aY = nar ? { large: 66, small: 200, none: 334 } : { large: 70, small: 196, none: 322 };
+    var spread = nar ? 44 : 42;
+    var names = nar ? { large: 'Large Plant', small: 'Small Plant', none: 'Do Nothing' } : { large: 'Construct Large Plant', small: 'Construct Small Plant', none: 'Do Nothing' };
     function seg2(x0, y0, x1, y1, p, o) { if (p <= 0) return; ctx.save(); ctx.strokeStyle = o.col; ctx.lineWidth = o.w; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(lerp(x0, x1, p), lerp(y0, y1, p)); ctx.stroke(); ctx.restore(); }
     function cut(x0, y0, x1, y1, a) { if (a <= 0) return; var mx = lerp(x0, x1, .8), my = lerp(y0, y1, .8), ang = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2 + .5;
@@ -238,27 +239,23 @@ DT_JS = r"""
     var win = BEST[sc];
     alts.forEach(function (al, i) {
       var p = seg(s0, .15 + i * .15, .55 + i * .15), lose = s4 > 0 && al !== win, wide = s4 > 0 && al === win;
-      var endX = al === 'none' ? lX : cX;
-      seg2(dX + 14, dY, endX - (al === 'none' ? 0 : 14), aY[al], p, { col: wide ? green : '#1c2a44', w: wide ? 4 : 2.4 });
+      var endX = cX;
+      seg2(dX + 14, dY, endX - 14, aY[al], p, { col: wide ? green : '#1c2a44', w: wide ? 4 : 2.4 });
       // the alternative's name, along its branch
-      along(names[al], dX + 14, dY, endX, aY[al], al === 'none' ? (nar ? .5 : .5) : (nar ? .42 : .5), al === 'none' && !nar ? -14 : 13, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
-      if (lose) cut(dX + 14, dY, endX - (al === 'none' ? 0 : 14), aY[al], seg(s4, .3, .7));
-      if (al === 'none') {
-        text(ctx, money(0), lX + 10, aY[al], { size: nar ? 13 : 15, weight: 800, color: navy, a: seg(s2, .2, .8) });
-        return;
-      }
+      along(names[al], dX + 14, dY, endX, aY[al], nar ? .42 : .5, al === 'none' ? -13 : 13, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
+      if (lose) cut(dX + 14, dY, endX - 14, aY[al], seg(s4, .3, .7));
       // chance node and its two branches
       var ca = seg(s1, 0, .4);
       if (ca > 0) { ctx.save(); ctx.globalAlpha *= ca; ctx.fillStyle = '#fff'; ctx.strokeStyle = navy; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(cX, aY[al], nar ? 11 : 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
-      [[-1, 'Favorable market', 0], [1, 'Unfavorable market', 1]].forEach(function (b) {
+      [[-1, 'Favorable Market', 0], [1, 'Unfavorable Market', 1]].forEach(function (b) {
         var y2 = aY[al] + b[0] * spread, bp = seg(s1, .25, .9);
         var keep = s3 > 0 && ((sc === 'max' && b[2] === 0) || (sc === 'min' && b[2] === 1));
         seg2(cX + 12, aY[al] + b[0] * 8, lX, y2, bp, { col: '#1c2a44', w: 2.2 });
         along(nar ? (b[2] ? 'Unfavorable' : 'Favorable') : b[1], cX + 12, aY[al] + b[0] * 8, lX, y2, nar ? .6 : .52, b[0] < 0 ? 10 : -10, { size: nar ? 11 : 13, weight: 600, align: 'center', color: '#33415c', a: seg(bp, .5, 1) });
         var v = PAY[al][b[2]];
-        text(ctx, money(v), lX + 8, y2, { size: nar ? 13 : 15, weight: 800, color: v < 0 ? red : navy, a: seg(s2, .2 + b[2] * .2, .7 + b[2] * .2) });
+        text(ctx, signed(v), lX + 8, y2, { size: nar ? 13 : 15, weight: 800, color: v < 0 ? red : navy, a: seg(s2, .2 + b[2] * .2, .7 + b[2] * .2) });
         if (keep) { ctx.save(); ctx.globalAlpha *= seg(s3, 0, .5); ctx.strokeStyle = '#f2a900'; ctx.lineWidth = 2.5; ctx.font = '800 ' + (nar ? 13 : 15) + 'px ' + FONT;
-          var w = ctx.measureText(money(v)).width; rr(ctx, lX + 2, y2 - 13, w + 12, 26, 8); ctx.stroke(); ctx.restore(); }
+          var w = ctx.measureText(signed(v)).width; rr(ctx, lX + 2, y2 - 13, w + 12, 26, 8); ctx.stroke(); ctx.restore(); }
       });
       // rolled-back value of the circle
       pill(nar ? cX + 8 : cX, aY[al] + (nar ? (al === 'small' ? 28 : -26) : -30), money(VAL[sc][al]), seg(s3, .3, .9), '#c45d12', nar ? 'right' : undefined);
@@ -267,7 +264,12 @@ DT_JS = r"""
     var da = seg(s0, 0, .3);
     ctx.save(); ctx.globalAlpha *= da; ctx.fillStyle = navy; ctx.fillRect(dX - 13, dY - 13, 26, 26); ctx.restore();
     if (s4 > 0) pill(dX - 14, dY + (nar ? 34 : 36), money(VAL[sc][win]), seg(s4, .5, 1), green, 'left');
-    if (s3 > 0 && k >= 3) {}
+    // the key, as the printed tree gives it
+    if (!nar) { var ka = seg(s1, 0, .5), ky = L.H - 16;
+      ctx.save(); ctx.globalAlpha *= da; ctx.fillStyle = navy; ctx.fillRect(16, ky - 7, 14, 14); ctx.restore();
+      text(ctx, '= decision node (the firm chooses)', 38, ky, { size: 12.5, weight: 600, color: '#33415c', a: da });
+      ctx.save(); ctx.globalAlpha *= ka; ctx.fillStyle = '#fff'; ctx.strokeStyle = navy; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(283, ky, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      text(ctx, '= chance node (state of nature)', 296, ky, { size: 12.5, weight: 600, color: '#33415c', a: ka }); }
   } };
 """.replace("@PAY", json.dumps(PAY)).replace("@VAL", json.dumps(VAL)).replace("@BEST", json.dumps(BEST))
 
