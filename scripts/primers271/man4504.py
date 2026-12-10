@@ -44,16 +44,16 @@ INC_JS = r"""
     if (s2 > 0) { var ut = lerp(p0, u, seg(s2, 0, .7)); ctx.fillStyle = '#7cc7b5'; ctx.fillRect(bx, Y(ut), bw, Y(p0) - Y(ut)); }
     // where cost and utility started, once they move
     ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6; ctx.strokeStyle = '#5b6474';
-    if (S(3) > 0) { ctx.beginPath(); ctx.moveTo(bx - 14, Y(c0)); ctx.lineTo(bx + bw + 14, Y(c0)); ctx.stroke(); }
-    if (S(4) > 0) { ctx.beginPath(); ctx.moveTo(bx - 14, Y(u0)); ctx.lineTo(bx + bw + 14, Y(u0)); ctx.stroke(); }
+    if (S(3) > 0) { ctx.globalAlpha = seg(S(3), 0, .4); ctx.beginPath(); ctx.moveTo(bx - 14, Y(c0)); ctx.lineTo(bx + bw + 14, Y(c0)); ctx.stroke(); }
+    if (S(4) > 0) { ctx.globalAlpha = seg(S(4), 0, .4); ctx.beginPath(); ctx.moveTo(bx - 14, Y(u0)); ctx.lineTo(bx + bw + 14, Y(u0)); ctx.stroke(); }
     ctx.restore();
     // level lines and their names, left of the bar
     function level(v, name, a, col) { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(bx - 10, Y(v)); ctx.lineTo(bx + bw + 10, Y(v)); ctx.stroke(); ctx.restore();
       text(ctx, name, bx - 18, Y(v), { size: nar ? 14 : 16, weight: 800, align: 'right', color: col, a: a }); }
-    level(c, 'Cost', seg(s0, .3, 1), S(3) > 0 ? red : '#1c2a44');
+    level(c, 'Cost', seg(s0, .3, 1), mixc('#1c2a44', red, seg(S(3), 0, .4)));
     level(p0, 'Price', seg(s1, .3, 1), '#1c2a44');
-    level(u, 'Utility', seg(s2, .3, 1), S(4) > 0 ? red : '#1c2a44');
+    level(u, 'Utility', seg(s2, .3, 1), mixc('#1c2a44', red, seg(S(4), 0, .4)));
     // the moves
     if (S(3) > 0) arrow(ctx, bx + bw * .5, Y(c0) + 4, bx + bw * .5, Y(c0) + 4 + (Y(c) - Y(c0) - 6) * seg(S(3), 0, .8), { a: seg(S(3), 0, .3), head: 9 });
     if (S(4) > 0) arrow(ctx, bx + bw * .5, Y(u0) - 4, bx + bw * .5, Y(u0) - 4 + (Y(u) - Y(u0) + 6) * seg(S(4), 0, .8), { a: seg(S(4), 0, .3), head: 9 });
@@ -132,7 +132,7 @@ ECO_JS = r"""
         else arrow(ctx, pts[1][0], b1.y + b1.h / 2, lerp(pts[1][0], b1.x + b1.w + 8, ba), b1.y + b1.h / 2, { head: 11, w: 3, a: ba }); }
       var mid = !nar ? [(pts[1][0] + pts[2][0]) / 2, pts[1][1] + 18] : [pts[1][0] - 10, (pts[1][1] + pts[2][1]) / 2];
       if (!nar) text(ctx, 'Feedback Loop', mid[0], mid[1], { size: 16, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) });
-      else { ctx.save(); ctx.translate(pts[1][0] + 14, (pts[1][1] + pts[2][1]) / 2); ctx.rotate(-Math.PI / 2);
+      else { ctx.save(); ctx.translate(pts[1][0] + 19, (pts[1][1] + pts[2][1]) / 2); ctx.rotate(-Math.PI / 2);
         text(ctx, 'Feedback Loop', 0, 0, { size: 14, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) }); ctx.restore(); }
     }
   } };
@@ -171,7 +171,7 @@ TS_JS = r"""
       ctx.beginPath(); for (var q = 0; q <= 400 * upto; q++) { var t = q / 100; if (!q) ctx.moveTo(X(t), Y(fn(t))); else ctx.lineTo(X(t), Y(fn(t))); } ctx.stroke(); ctx.restore(); }
     line(function () { return A; }, seg(s[0], 0, .8), '#5b6474', 2, [7, 5], 1);
     if (s[1] > 0) line(trend, seg(s[1], 0, .8), '#3d6b2a', 3.6, [14, 8], 1);
-    if (k >= 3) line(cyc, seg(s[3], 0, .8), k === 3 ? red : navy, 2, [2, 4], 1);
+    if (k >= 3) line(cyc, seg(s[3], 0, .8), mixc(navy, red, L.E(3)), 2, [2, 4], 1);
     var upto = k >= 4 ? 4 : k >= 3 ? 3 : k >= 2 ? 2 : 0;
     if (upto >= 2) {
       if (k > 2) line(function (t) { return val(t, k - 1); }, 1, '#9aa6b8', 2, null, .5 * (1 - seg(f, .6, 1)));
@@ -179,12 +179,14 @@ TS_JS = r"""
     }
     // the seasonal peaks, pointed at
     if (k >= 2) { var a2 = seg(s[2], .6, 1), lx = X(nar ? 2.05 : 2.0), ly = Y(.70);
-      [.45, 1.45, 2.45, 3.45].forEach(function (tp) { var dx = X(tp) - lx, dy = Y(val(tp, upto)) - 7 - (ly + 9), dl = Math.hypot(dx, dy);
-        arrow(ctx, lx + dx / dl * 10, ly + 9 + dy / dl * 4, X(tp) - dx / dl * 5, Y(val(tp, upto)) - 7, { color: '#6b1030', w: 1.6, head: 7, a: a2 }); });
+      ctx.save(); ctx.font = '800 ' + (nar ? 12 : 14) + 'px ' + FONT; var hw = ctx.measureText('Seasonal Peaks').width / 2 + 5, hh = (nar ? 12 : 14) * .5 + 5; ctx.restore();
+      [.45, 1.45, 2.45, 3.45].forEach(function (tp) { var ex = X(tp), ey = Y(val(tp, upto)) - 7, dx = ex - lx, dy = ey - ly, dl = Math.hypot(dx, dy);
+        var u = Math.min(Math.abs(dx) > 1e-6 ? hw / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-6 ? hh / Math.abs(dy) : 1e9);   // leave from the edge of the name's box
+        arrow(ctx, lx + dx * u, ly + dy * u, ex - dx / dl * 5, ey, { color: '#6b1030', w: 1.6, head: 7, a: a2 }); });
       text(ctx, 'Seasonal Peaks', lx, ly, { size: nar ? 12 : 14, weight: 800, align: 'center', color: '#6b1030', a: a2 }); }
     // the key: one row per component, as it arrives
     var rows = [['dash', '#5b6474', nar ? 'Average demand' : 'Average demand over 4 years', s[0]], ['trend', '#3d6b2a', 'Trend Component', s[1]],
-                ['dot', k === 3 ? red : navy, 'Cyclical Component', k >= 3 ? s[3] : 0], ['red', red, nar ? 'Actual demand' : 'Actual demand line (with random variation)', k >= 4 ? s[4] : 0]];
+                ['dot', mixc(navy, red, L.E(3)), 'Cyclical Component', k >= 3 ? s[3] : 0], ['red', red, nar ? 'Actual demand' : 'Actual demand line (with random variation)', k >= 4 ? s[4] : 0]];
     var kx = x0 + (nar ? 10 : 16), ky = y0 + (nar ? 8 : 10), rh = nar ? 17 : 20, colW = nar ? 0 : 300;
     rows.forEach(function (r, i) { var a = seg(r[3], .2, .8); if (a <= 0) return;
       var cx = kx + (nar ? 0 : (i % 2) * colW), yy = ky + (nar ? i : Math.floor(i / 2)) * rh;

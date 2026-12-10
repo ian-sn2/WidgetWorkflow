@@ -94,11 +94,12 @@ FILM_CSS = r"""
   background:linear-gradient(180deg, #f8fbff 0%, #eef5fd 100%); }
 .@P canvas { display:block; width:100%; height:auto; cursor:pointer; }
 .@P .@P-say { display:grid; margin:0; padding:10px 4px 8px; }
-.@P .@P-say p { grid-area:1 / 1; margin:0; font-size:.96rem; line-height:1.45; visibility:hidden; }
-.@P .@P-say p.on { visibility:visible; }
+.@P .@P-say p { grid-area:1 / 1; margin:0; font-size:.96rem; line-height:1.45; visibility:hidden; opacity:0;
+  transition:opacity .35s ease, visibility 0s linear .35s; }
+.@P .@P-say p.on { visibility:visible; opacity:1; transition:opacity .35s ease .1s, visibility 0s; }
 .@P .@P-say b { color:var(--navy); font-weight:800; margin-right:.35em; }
 .@P .@P-bar { display:flex; align-items:center; gap:4px; padding:4px 0 0; border-top:1px solid var(--rule); }
-.@P button { font:inherit; width:44px; height:44px; min-width:44px; padding:0; border:0; border-radius:50%; cursor:pointer;
+.@P button { transition:background .2s, opacity .2s; font:inherit; width:44px; height:44px; min-width:44px; padding:0; border:0; border-radius:50%; cursor:pointer;
   background:transparent; color:var(--navy); display:inline-flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
 .@P button svg { width:22px; height:22px; fill:currentColor; }
 .@P button.@P-play { background:var(--navy); color:#fff; }
@@ -117,6 +118,7 @@ FILM_CSS = r"""
 .@P .@P-seek i { position:absolute; top:50%; width:2px; height:11px; margin:-5.5px 0 0 -1px; background:#fff; pointer-events:none; }
 .@P .@P-n { font-size:.82rem; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums; min-width:3em; text-align:right; padding-right:4px; }
 .@P .@P-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (prefers-reduced-motion: reduce) { .@P .@P-say p, .@P button { transition:none; } }
 @media (max-width:600px) {
   .@P { padding:10px 8px 6px; margin:16px 0; }
   .@P .@P-say p { font-size:.92rem; }
@@ -216,32 +218,42 @@ FILM_JS = r"""
     seek.setAttribute('aria-valuetext', ST[k][1] + ', part ' + (k + 1) + ' of ' + ST.length);
     if (shown !== k) { shown = k; paras.forEach(function (el, j) { el.classList.toggle('on', j === k); el.setAttribute('aria-hidden', j === k ? 'false' : 'true'); });
       sr.textContent = ST[k][1] + '. ' + ST[k][3]; nEl.textContent = (k + 1) + ' / ' + ST.length; root.setAttribute('data-k', k); }
-    var ic = playing ? 'pause' : tt >= TOT - 1e-6 ? 'replay' : 'play';
+    var ic = playing || (gl && gl.then) ? 'pause' : tt >= TOT - 1e-6 ? 'replay' : 'play';
     if (ic !== icon) { icon = ic; playB.innerHTML = SVG[ic]; playB.setAttribute('aria-label', ic === 'pause' ? 'Pause' : ic === 'replay' ? 'Play again' : 'Play'); }
     prevB.disabled = tt <= 0 || (reduce && k === 0); nextB.disabled = k >= ST.length - 1;
   }
-  function jump(t) { tt = cl(t, 0, TOT); locate(); ui(); draw(); }
+  function jump(t) { gl = null; tt = cl(t, 0, TOT); locate(); ui(); draw(); }
+  // Next, Back and a tap on the seek bar glide the timeline to where they point (eased, on requestAnimationFrame),
+  // forwards or in reverse, so nothing jumps; reduced motion jumps
+  var gl = null;
+  function glide(to, then) {
+    to = cl(to, 0, TOT); if (reduce) { jump(to); return; }
+    gl = { a: tt, b: to, t0: performance.now(), d: 1000 * cl(.32 + Math.abs(to - tt) * .04, .32, .75), then: then }; playing = false; started = true; ui(); kick();
+  }
   function endOf(j) { return START[j] + ST[j][2]; }
   function frame(now) {
     raf = 0; var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (seen && !reduce) clock += dt;
-    if (playing && seen) { tt += dt; if (tt >= TOT) { tt = TOT; playing = false; } locate(); ui(); }
+    if (gl) { var u = cl((now - gl.t0) / gl.d, 0, 1), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      tt = lerp(gl.a, gl.b, e); if (u >= 1) { tt = gl.b; playing = !!gl.then; gl = null; } locate(); ui(); }
+    else if (playing && seen) { tt += dt; if (tt >= TOT) { tt = TOT; playing = false; } locate(); ui(); }
     draw();
-    if (seen && (playing || !reduce)) raf = requestAnimationFrame(frame);
+    if ((seen || gl) && (playing || gl || !reduce)) raf = requestAnimationFrame(frame);
   }
   function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function setPlay(v) { playing = v; started = true; ui(); kick(); }
   function toggle() {
     if (reduce) { if (k < ST.length - 1) jump(endOf(k + 1)); else jump(endOf(0)); started = true; return; }
-    if (playing) { setPlay(false); return; } if (tt >= TOT - 1e-6) jump(0); setPlay(true);
+    if (gl) { gl = null; setPlay(false); return; }
+    if (playing) { setPlay(false); return; } if (tt >= TOT - 1e-6) { glide(0, true); return; } setPlay(true);
   }
   playB.addEventListener('click', toggle);
   cv.addEventListener('click', toggle);
   prevB.addEventListener('click', function () {
     if (reduce) { jump(endOf(Math.max(0, k - 1))); return; }
-    jump(tt - START[k] > 1.2 || k === 0 ? START[k] : START[k - 1]); setPlay(true); });
-  nextB.addEventListener('click', function () { if (k >= ST.length - 1) return; if (reduce) { jump(endOf(k + 1)); return; } jump(START[k + 1]); setPlay(true); });
-  seek.addEventListener('input', function () { playing = false; started = true; jump(seek.value / 1000 * TOT); });
+    glide(tt - START[k] > 1.2 || k === 0 ? START[k] : START[k - 1], true); });
+  nextB.addEventListener('click', function () { if (k >= ST.length - 1) return; if (reduce) { jump(endOf(k + 1)); return; } glide(START[k + 1], true); });
+  seek.addEventListener('input', function () { var to = seek.value / 1000 * TOT; if (Math.abs(to - tt) > .5 && !reduce) glide(to, false); else { playing = false; started = true; jump(to); } });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
     seen = es[0].isIntersecting; if (seen && !started && !reduce) setPlay(true); if (seen) kick();
   }, { threshold: .35 }).observe(root);

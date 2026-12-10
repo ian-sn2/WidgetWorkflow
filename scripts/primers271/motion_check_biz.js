@@ -7,7 +7,8 @@
 //     root.p271.jump(t), every chip in turn. Each frame's canvas is diffed against the last (pixels whose largest
 //     channel moved by more than 40); a POP is a frame whose change is over 150 px and over 4x the busiest of its
 //     8 neighbours' median, i.e. something that arrived or left in one frame while the frames around it were calm.
-//     Every 5th frame (83 ms) and at every rest state the canvas calls are logged by an init script (fillText with
+//     (Diffs are taken over 8x8-pixel blocks: a POP is 4 or more blocks changing in one frame and over 4x the
+//     neighbours' median.) Every 5th frame (83 ms) and at every rest state the canvas calls are logged by an init script (fillText with
 //     measureText and the transform; moveTo/lineTo/arc/arcTo/quadratic/bezier/rect/ellipse/strokeRect and
 //     stroke) and every stroked line is sampled every 1.5 px against every text's ink box, inflated by 1 px plus
 //     half the line's width: a sample inside is a COLLISION. Text under 5% opacity and strokes under 5% are skipped.
@@ -82,8 +83,8 @@ const COLLIDE = `(L) => {
     L.strokes.forEach(s => { const pad = (1 + s.lw / 2) / t.sc;
       for (let i = 1; i < s.pts.length; i++) { const p = s.pts[i - 1], q = s.pts[i], len = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(len / 1.5));
         for (let j = 0; j <= n; j++) { const x = p[0] + (q[0] - p[0]) * j / n, y = p[1] + (q[1] - p[1]) * j / n, lx = a * x + c * y + e, ly = b * x + d * y + f;
-          if (lx > t.box[0] - pad && lx < t.box[2] + pad && ly > t.box[1] - pad && ly < t.box[3] + pad && !hidden(x, y, s, t)) { hits++; return; } } } });
-    if (hits) out.push({ text: t.s, n: hits }); });
+          if (lx > t.box[0] - pad && lx < t.box[2] + pad && ly > t.box[1] - pad && ly < t.box[3] + pad && !hidden(x, y, s, t)) { hits++; if (!t.at) t.at = [Math.round(x), Math.round(y), +s.lw.toFixed(1), Math.round(s.pts[0][0]), Math.round(s.pts[0][1]), Math.round(s.pts[s.pts.length - 1][0]), Math.round(s.pts[s.pts.length - 1][1])]; return; } } } });
+    if (hits) out.push({ text: t.s, n: hits, at: t.at }); });
   return out; }`;
 
 // DOM check at rest: every text box in the figure against SVG strokes and visible borders
@@ -115,6 +116,7 @@ const DOMCHECK = `(root) => {
   const ctx = await b.newContext({ viewport: { width: WIDTH, height: WIDTH < 600 ? 844 : 1000 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(INIT);
   const p = await ctx.newPage(); const errs = [];
+  if (process.env.DBG) { await ctx.addInitScript('window.__dbg = 1'); p.on('console', m => { if (/^COLL/.test(m.text())) console.log(m.text()); }); }
   p.on('pageerror', e => errs.push(String(e)));
   await p.goto('file://' + path.resolve(FILE), { waitUntil: 'networkidle', timeout: 60000 }).catch(e => errs.push('goto ' + e.message));
   await p.addStyleTag({ content: '#sticky-header{display:none!important}' }).catch(() => {});
@@ -129,7 +131,7 @@ const DOMCHECK = `(root) => {
     // ---- 1. sweep
     if (F.canvas) {
       const sw = await p.evaluate(async ([id, COL]) => {
-        const root = document.getElementById(id), P = root.p271, cv = root.querySelector('canvas'), cx = cv.getContext('2d'), collide = eval(COL), L = window.__mc;
+        window.__dbgd = {}; const root = document.getElementById(id), P = root.p271, cv = root.querySelector('canvas'), cx = cv.getContext('2d'), collide = eval(COL), L = window.__mc;
         P.setPlay(false); const chips = root.querySelectorAll('[class$=-chips] button'); const nch = Math.max(1, chips.length);
         const pops = [], coll = {}; let ncoll = 0, frames = 0;
         const TOT = P.endOf(P.parts - 1) + 0.0001; let tot = 0; for (let j = 0; j < P.parts; j++) tot = Math.max(tot, P.endOf(j));
@@ -143,14 +145,18 @@ const DOMCHECK = `(root) => {
             const check = i % 5 === 0 || rest.has(i);
             if (check) { L.texts = []; L.strokes = []; L.fills = []; L.on = true; }
             P.jump(i / 60); L.on = false;
-            if (check) collide(L).forEach(h => { const key = h.text; coll[key] = (coll[key] || 0) + 1; ncoll++; });
-            const raw = cx.getImageData(0, 0, cv.width, cv.height).data, d = new Uint8Array(raw.length / 4 * 3);
-            for (let q = 0, o = 0; q < raw.length; q += 4, o += 3) { const al = raw[q + 3] / 255; d[o] = 255 - al * (255 - raw[q]); d[o + 1] = 255 - al * (255 - raw[q + 1]); d[o + 2] = 255 - al * (255 - raw[q + 2]); }
-            if (prev) { let n = 0; for (let q = 0; q < d.length; q += 3) { const m = Math.max(Math.abs(d[q] - prev[q]), Math.abs(d[q + 1] - prev[q + 1]), Math.abs(d[q + 2] - prev[q + 2])); if (m > 40) n++; } D.push(n); } else D.push(0);
+            if (check) collide(L).forEach(h => { const key = h.text; coll[key] = (coll[key] || 0) + 1; ncoll++; if (window.__dbg && !window.__dbgd[key]) { window.__dbgd[key] = 1; console.log('COLL', id, key, 't=' + (i / 60).toFixed(2), JSON.stringify(h.at)); } });
+            // the frame as 8x8 blocks, composited on white: a block counts as changed when its mean moves by more than 24
+            // in any channel, so a sub-pixel snap of something gliding does not count and a thing arriving at once does
+            const raw = cx.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height, BW = Math.ceil(W / 8), BH = Math.ceil(H / 8), d = new Float32Array(BW * BH * 3);
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = (y * W + x) * 4, al = raw[q + 3] / 255, o = ((y >> 3) * BW + (x >> 3)) * 3;
+              d[o] += 255 - al * (255 - raw[q]); d[o + 1] += 255 - al * (255 - raw[q + 1]); d[o + 2] += 255 - al * (255 - raw[q + 2]); }
+            for (let o = 0; o < d.length; o++) d[o] /= 64;
+            if (prev) { let n = 0; for (let q = 0; q < d.length; q += 3) if (Math.max(Math.abs(d[q] - prev[q]), Math.abs(d[q + 1] - prev[q + 1]), Math.abs(d[q + 2] - prev[q + 2])) > 24) n++; D.push(n); } else D.push(0);
             prev = d; frames++;
           }
           for (let i = 1; i < D.length; i++) { const nb = []; for (let j = i - 4; j <= i + 4; j++) if (j !== i && j > 0 && j < D.length) nb.push(D[j]); nb.sort((a, b) => a - b);
-            const med = nb[Math.floor(nb.length / 2)] || 0; if (D[i] > 150 && D[i] > 4 * Math.max(med, 10)) pops.push({ chip: c, t: +(i / 60).toFixed(2), px: D[i], med }); }
+            const med = nb[Math.floor(nb.length / 2)] || 0; if (D[i] >= 4 && D[i] > 4 * Math.max(med, 1)) pops.push({ chip: c, t: +(i / 60).toFixed(2), blocks: D[i], med }); }
         }
         return { pops, coll, ncoll, frames };
       }, [F.id, COLLIDE]);

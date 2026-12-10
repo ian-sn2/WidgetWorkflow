@@ -125,6 +125,9 @@ DRAW = r"""
     ctx.quadraticCurveTo(x + d * .5, m, x + d * .5, m + Math.min(8, (m - y0) * .3)); ctx.lineTo(x + d * .5, y1 - Math.min(10, (m - y0) * .4));
     ctx.quadraticCurveTo(x + d * .5, y1, x, y1); ctx.stroke(); ctx.restore();
   }
+  function mixc(c1, c2, u) {   // a colour part-way from c1 to c2 (#rrggbb), for a colour that changes by tweening
+    var p = function (c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }, x = p(c1), y = p(c2); u = cl(u, 0, 1);
+    return '#' + [0, 1, 2].map(function (i) { var v = Math.round(x[i] + (y[i] - x[i]) * u).toString(16); return v.length < 2 ? '0' + v : v; }).join(''); }
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 """

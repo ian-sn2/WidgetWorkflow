@@ -25,16 +25,24 @@ PARTS = [
 
 JS = r"""
   var NSW = 15, WALL = 470, FLOOR = 340;
-  function levelAt(k, f) {   // switches lit, as a fraction of the row
-    if (k < 2) return 0; if (k === 2) return f > .45 ? 1 / NSW : 0;
-    if (k === 3) return (1 + Math.floor(seg(f, 0, .92) * 10)) / NSW; if (k === 4) return 11 / NSW;
-    return (11 + Math.round(seg(f, 0, .7) * 4)) / NSW;
+  function levelAt(k, f) {   // switches lit, as a fraction of the row; each new switch comes on over part of its shock
+    if (k < 2) return 0; if (k === 2) return seg(f, .4, .62) / NSW;
+    if (k === 3) { var c = Math.min(10, seg(f, 0, .92) * 10), w = Math.floor(c); return (1 + (w >= 10 ? 10 : w + seg(c - w, 0, .6))) / NSW; }
+    if (k === 4) return 11 / NSW;
+    return (11 + 4 * seg(f, 0, .7)) / NSW;
   }
   function pulseAt(k, f) {   // position of a shock pulse along the wire, or -1
     if (k === 2) return f > .45 && f < .95 ? (f - .45) / .5 : -1;
-    if (k === 3) { var c = seg(f, 0, .92) * 10, p = c - Math.floor(c); return f < .95 ? p : -1; }
+    if (k === 3) { var c = seg(f, 0, .92) * 10, p = c - Math.floor(c); return f < .92 ? p : -1; }
     return -1;
   }
+  function joltAt(k, f) {   // how strongly the learner's jolt shows, 0..1, rising as a pulse lands and dying away after
+    if (k === 2) return seg(f, .86, .95) * (1 - seg(f, .95, 1));
+    if (k === 3) { var c = seg(f, 0, .92) * 10, p = c - Math.floor(c); if (f >= .92) return 1 - seg(f, .92, 1);
+      return p > .82 ? seg(p, .82, 1) : c >= 1 ? 1 - seg(p, 0, .3) : 0; }
+    return 0;
+  }
+  function bump(x, a, b) { return x <= a || x >= b ? 0 : Math.sin(Math.PI * (x - a) / (b - a)); }
   var WIRE = [[452, 252], [470, 252], [470, 262], [492, 262], [548, 266], [572, 268]];
   function wirePt(t) { var L = 0, segs = []; for (var i = 1; i < WIRE.length; i++) { var d = Math.hypot(WIRE[i][0] - WIRE[i - 1][0], WIRE[i][1] - WIRE[i - 1][1]); segs.push(d); L += d; }
     var s = t * L; for (i = 0; i < segs.length; i++) { if (s <= segs[i]) { var u = s / segs[i]; return [lerp(WIRE[i][0], WIRE[i + 1][0], u), lerp(WIRE[i][1], WIRE[i + 1][1], u)]; } s -= segs[i]; } return WIRE[WIRE.length - 1]; }
@@ -88,33 +96,41 @@ JS = r"""
     ctx.fillStyle = '#8b6a4f'; ctx.fillRect(318, 270, 142, 8); ctx.fillRect(324, 278, 7, FLOOR - 278); ctx.fillRect(447, 278, 7, FLOOR - 278);
     rr(ctx, 326, 212, 128, 58, 6); ctx.fillStyle = '#3b4250'; ctx.fill();
     ctx.fillStyle = '#20252f'; ctx.fillRect(336, 222, 108, 10);
-    var lit = Math.round(lv * NSW);
+    var lit = lv * NSW;
     if (lv > 0) { var gr = ctx.createLinearGradient(336, 0, 444, 0); gr.addColorStop(0, '#f2c94c'); gr.addColorStop(.6, '#f2994a'); gr.addColorStop(1, '#d62828'); ctx.fillStyle = gr; ctx.fillRect(336, 222, 108 * lv, 10); }
-    for (var i = 0; i < NSW; i++) { var sx = 336 + i * 7.3; ctx.fillStyle = i < lit ? (i === NSW - 1 ? '#ff3b3b' : '#f2994a') : '#9aa3b2'; ctx.fillRect(sx, 244, 4.5, 12); }
+    for (var i = 0; i < NSW; i++) { var sx = 336 + i * 7.3, on = cl(lit - i, 0, 1); ctx.fillStyle = '#9aa3b2'; ctx.fillRect(sx, 244, 4.5, 12);
+      if (on > 0) { ctx.save(); ctx.globalAlpha *= on; ctx.fillStyle = i === NSW - 1 ? '#ff3b3b' : '#f2994a'; ctx.fillRect(sx, 244, 4.5, 12); ctx.restore(); } }
     if (k === 5) { var gl = seg(S(5), .65, 1); ctx.save(); ctx.globalAlpha = gl * .5; ctx.beginPath(); ctx.arc(336 + 14 * 7.3 + 2, 250, 12, 0, 6.283); ctx.fillStyle = '#ff3b3b'; ctx.fill(); ctx.restore(); }
     ctx.restore();
     // wire
     ctx.save(); ctx.globalAlpha = seg(s0, .3, .7); ctx.beginPath(); ctx.moveTo(WIRE[0][0], WIRE[0][1]); WIRE.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
-    ctx.strokeStyle = fake > 0 ? 'rgba(120,128,140,' + (1 - .45 * fake) + ')' : '#2a2f3a'; ctx.lineWidth = 3; if (fake > .5) ctx.setLineDash([6, 6]); ctx.stroke(); ctx.restore();
-    if (pu >= 0) { var wp = wirePt(pu); ctx.save(); ctx.beginPath(); ctx.arc(wp[0], wp[1], 8, 0, 6.283); ctx.fillStyle = 'rgba(255,200,40,.55)'; ctx.fill(); bolt(ctx, wp[0], wp[1], .9, '#e0a800'); ctx.restore(); }
+    ctx.lineWidth = 3; var wa = ctx.globalAlpha;
+    if (fake < 1) { ctx.globalAlpha = wa * (1 - fake); ctx.strokeStyle = '#2a2f3a'; ctx.stroke(); }
+    if (fake > 0) { ctx.globalAlpha = wa * fake; ctx.strokeStyle = 'rgba(120,128,140,.55)'; ctx.setLineDash([6, 6]); ctx.stroke(); }
+    ctx.restore();
+    if (pu >= 0) { var wp = wirePt(pu), ps = seg(pu, 0, .25) * (1 - seg(pu, .85, 1)); if (ps > 0) { ctx.save(); ctx.translate(wp[0], wp[1]); ctx.scale(ps, ps);
+      ctx.beginPath(); ctx.arc(0, 0, 8, 0, 6.283); ctx.fillStyle = 'rgba(255,200,40,.55)'; ctx.fill(); bolt(ctx, 0, 0, .9, '#e0a800'); ctx.restore(); } }
     // people
-    var press = (k === 2 && f > .3 && f < .55) || (k === 3 && pu >= 0 && pu < .25) || (k === 5 && S(5) < .7) ? 6 : 0;
+    var press = 6 * (k === 2 ? bump(f, .28, .6) : k === 3 && pu >= 0 ? bump(pu, 0, .4) : k === 5 ? seg(S(5), 0, .12) * (1 - seg(S(5), .6, .75)) : 0);
     experimenter(ctx, 120, seg(s0, .3, .7));
     seated(ctx, 262, 1, '#1f4e8c', '#5a3d2b', [336 + Math.max(0, lit - 1) * 7.3 + 2, 244 + press - 6], seg(s0, .45, .85));
     seated(ctx, 620, -1, '#2f8f83', '#2b2b2b', [572, 268], seg(s0, .6, 1));
     // the learner's straps and electrode
     ctx.save(); ctx.globalAlpha = seg(s0, .6, 1); ctx.fillStyle = '#6b4b2b'; ctx.fillRect(566, 258, 6, 20); ctx.fillRect(612, 220, 6, 50);
-    ctx.beginPath(); ctx.arc(572, 268, 4.5, 0, 6.283); ctx.fillStyle = fake > .5 ? '#9aa3b2' : '#c62828'; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(572, 268, 4.5, 0, 6.283); ctx.fillStyle = '#c62828'; ctx.fill(); if (fake > 0) { ctx.globalAlpha *= fake; ctx.fillStyle = '#9aa3b2'; ctx.fill(); } ctx.restore();
     // a jolt on the learner, as the teacher believes it
-    if (pu > .9 || (k === 3 && pu >= 0 && pu < .08 && f > .1)) { ctx.save(); ctx.strokeStyle = '#e0a800'; ctx.lineWidth = 3; for (var j = 0; j < 5; j++) { var an = j * 1.25; ctx.beginPath(); ctx.moveTo(620 + Math.cos(an) * 34, 180 + Math.sin(an) * 34); ctx.lineTo(620 + Math.cos(an) * 46, 180 + Math.sin(an) * 46); ctx.stroke(); } ctx.restore(); }
+    var jo = joltAt(k, f); if (jo > 0) { ctx.save(); ctx.globalAlpha = jo; ctx.strokeStyle = '#e0a800'; ctx.lineWidth = 3; for (var j = 0; j < 5; j++) { var an = j * 1.25; ctx.beginPath(); ctx.moveTo(620 + Math.cos(an) * 34, 180 + Math.sin(an) * 34); ctx.lineTo(620 + Math.cos(an) * 46, 180 + Math.sin(an) * 46); ctx.stroke(); } ctx.restore(); }
     // speech
-    if (k === 1) { var b1 = seg(f, .1, .5); bubble(ctx, 560, 96, 62, 48, 600, 150, b1); ctx.save(); ctx.globalAlpha = b1; ctx.strokeStyle = '#c62828'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    var b1 = seg(S(1), .1, .5) * (1 - seg(S(2), 0, .25));
+    if (b1 > 0) { bubble(ctx, 560, 96, 62, 48, 600, 150, b1); ctx.save(); ctx.globalAlpha = b1; ctx.strokeStyle = '#c62828'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(548, 84); ctx.lineTo(572, 108); ctx.moveTo(572, 84); ctx.lineTo(548, 108); ctx.stroke(); ctx.restore(); }
-    if (k === 2 || k === 3 || (k === 5 && S(5) < .75)) { var b2 = k === 2 ? seg(f, 0, .3) : 1; bubble(ctx, 190, 86, 62, 48, 140, 150, b2); ctx.save(); ctx.globalAlpha = b2; bolt(ctx, 190, 86, 1.7, '#c62828'); ctx.restore(); }
-    if (k === 3 && f > .3 || k === 5) { var b3 = k === 3 ? seg(f, .3, .45) : seg(S(5), .2, .5); bubble(ctx, 600, 92, 86, 58, 616, 146, b3, true);
+    var b2 = seg(S(2), 0, .3) * (1 - seg(S(4), 0, .25)) + (k === 5 ? seg(S(5), 0, .15) * (1 - seg(S(5), .65, .8)) : 0);
+    if (b2 > 0) { bubble(ctx, 190, 86, 62, 48, 140, 150, b2); ctx.save(); ctx.globalAlpha = b2; bolt(ctx, 190, 86, 1.7, '#c62828'); ctx.restore(); }
+    var b3 = seg(S(3), .3, .45) * (1 - seg(S(4), 0, .25)) + (k === 5 ? seg(S(5), .2, .5) : 0);
+    if (b3 > 0) { bubble(ctx, 600, 92, 86, 58, 616, 146, b3, true);
       text(ctx, '!!!', 600, 93, { size: 26, weight: 900, color: '#c62828', align: 'center', a: b3, halo: false }); }
     if (k >= 4) { var xm = wirePt(.62), xa = seg(S(4), .3, .7);
-      ctx.save(); ctx.globalAlpha = k === 4 ? xa : 1; ctx.strokeStyle = '#c62828'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.save(); ctx.globalAlpha = xa; ctx.strokeStyle = '#c62828'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
       ctx.moveTo(xm[0] - 9, xm[1] - 9); ctx.lineTo(xm[0] + 9, xm[1] + 9); ctx.moveTo(xm[0] + 9, xm[1] - 9); ctx.lineTo(xm[0] - 9, xm[1] + 9); ctx.stroke(); ctx.restore(); }
     ctx.restore();
     // labels, at reading size whatever the scale
@@ -132,8 +148,10 @@ JS = r"""
       text(ctx, 'Learner', Lr[0], top, { size: fs, weight: 800, align: 'center', a: la * (1 - fake), color: '#0f2a5c' });
       text(ctx, 'Confederate\n(actor)', Lr[0] - 4, top + 8, { size: fs, weight: 900, align: 'center', a: fake, color: '#c62828' });
     }
-    if (k >= 1) { var g450 = P(452, 204); text(ctx, '450 V', g450[0], g450[1], { size: n ? 12 : 14, weight: 900, align: 'right', color: k === 5 ? '#c62828' : '#3b4250', a: seg(S(1), 0, .4) }); }
-    if (k >= 4) { var wm = P(wirePt(.62)[0], wirePt(.62)[1] + 30); text(ctx, n ? 'no shock' : 'no shock\ndelivered', wm[0], wm[1] + (n ? 2 : 10), { size: n ? 12 : 14, weight: 900, align: 'center', color: '#c62828', a: k === 4 ? seg(S(4), .5, .9) : 1 }); }
+    if (k >= 1) { var g450 = P(452, 204), rd = seg(S(5), 0, .4), va = seg(S(1), 0, .4);
+      if (rd < 1) text(ctx, '450 V', g450[0], g450[1], { size: n ? 12 : 14, weight: 900, align: 'right', color: '#3b4250', a: va * (1 - rd) });
+      if (rd > 0) text(ctx, '450 V', g450[0], g450[1], { size: n ? 12 : 14, weight: 900, align: 'right', color: '#c62828', a: rd }); }
+    if (k >= 4) { var wm = P(wirePt(.62)[0], wirePt(.62)[1] + 30); text(ctx, n ? 'no\nshock' : 'no shock\ndelivered', n ? P(527, 0)[0] : wm[0], wm[1] + (n ? 6 : 10), { size: n ? 12 : 14, weight: 900, align: 'center', color: '#c62828', a: seg(S(4), .5, .9) }); }
     if (k === 5) { var ea = P(120, FLOOR + 6); text(ctx, n ? 'no real\nauthority' : 'no real authority', ea[0] + (n ? 0 : 10), ea[1] + (n ? 24 : 26), { size: n ? 12 : 14, weight: 900, align: 'center', color: '#c62828', a: seg(S(5), .6, 1) }); }
   } };
 """

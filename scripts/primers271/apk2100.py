@@ -39,10 +39,19 @@ RG_CSS = r"""<style>
   background:#fff; color:var(--navy); padding:6px 8px; -webkit-tap-highlight-color:transparent; }
 .p271rg .p271rg-tabs button + button { border-left:1.5px solid var(--navy); }
 .p271rg .p271rg-tabs button[aria-pressed="true"] { background:var(--navy); color:#fff; }
+.p271rg .p271rg-tabs button { transition:background-color .3s, color .3s; }
 .p271rg .p271rg-bar { display:none; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0 0 8px; padding:6px 8px 6px 12px;
   border:1px solid #d7e0ec; border-radius:10px; background:#f6f9fd; font-size:.95rem; line-height:1.3; min-height:56px; }
 .p271rg.js .p271rg-bar { display:flex; }
-.p271rg .p271rg-msg { flex:1 1 12em; min-width:0; color:#33415c; }
+.p271rg .p271rg-mbox, .p271rg .p271rg-bbox { display:grid; flex:1 1 100%; min-width:0; }
+.p271rg .p271rg-mbox { min-height:2.6em; align-items:center; }
+.p271rg .p271rg-bbox { min-height:44px; }
+.p271rg .p271rg-mbox > *, .p271rg .p271rg-bbox > * { grid-area:1 / 1; }
+.p271rg .p271rg-msg { min-width:0; color:#33415c; }
+.p271rg .p271rg-in { animation:p271rg-in .3s ease both; }
+.p271rg .p271rg-out { animation:p271rg-out .25s ease both; pointer-events:none; }
+@keyframes p271rg-in { from { opacity:0; } to { opacity:1; } }
+@keyframes p271rg-out { from { opacity:1; } to { opacity:0; } }
 .p271rg .p271rg-msg b { color:#0f2a52; }
 .p271rg .p271rg-msg .n { color:#5b6b85; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .p271rg .p271rg-msg .no { color:#b3261e; }
@@ -53,22 +62,24 @@ RG_CSS = r"""<style>
 .p271rg button.b.pri { background:var(--navy); border-color:var(--navy); color:#fff; }
 .p271rg button:focus { outline:none; }
 .p271rg button:focus-visible, .p271rg .p271rg-chip:focus-visible { outline:2px solid #2a78d6; outline-offset:2px; }
-.p271rg.js .p271rg-view { display:none; }
-.p271rg.js .p271rg-view.on { display:block; }
+.p271rg.js .p271rg-views { display:grid; }
+.p271rg.js .p271rg-view { grid-area:1 / 1; opacity:0; visibility:hidden; transition:opacity .35s ease, visibility 0s linear .35s; }
+.p271rg.js .p271rg-view.on { opacity:1; visibility:visible; transition:opacity .35s ease, visibility 0s; }
 .p271rg .p271rg-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:6px; }
 .p271rg .p271rg-stage { position:relative; width:100%; }
 .p271rg .p271rg-stage img { width:100% !important; max-width:none !important; margin:0 !important; display:block; float:none !important; }
-.p271rg.quiz .p271rg-stage { min-width:var(--min, 0px); }
+.p271rg.js .p271rg-stage { min-width:var(--min, 0px); }   /* zoomed for tapping on a phone, in and out of the quiz, so the figure keeps one height */
 .p271rg .p271rg-chip { position:absolute; padding:0; margin:0; border:1.5px dashed #7f9cc4; border-radius:5px; background:#e9f0fa; cursor:pointer;
   opacity:0; pointer-events:none; transition:opacity .2s, background-color .2s, border-color .2s; min-height:0; }
 .p271rg.quiz .p271rg-chip { opacity:1; pointer-events:auto; }
 .p271rg.quiz .p271rg-chip.done { opacity:0; pointer-events:none; }
-.p271rg .p271rg-chip.ok { opacity:1 !important; background:transparent; border:2px solid #1d9a4a; transition:none; }
-.p271rg .p271rg-chip.gave { opacity:1 !important; background:transparent; border:2px solid #d98b00; transition:none; }
+.p271rg .p271rg-chip.ok { opacity:1 !important; background:transparent; border:2px solid #1d9a4a; }
+.p271rg .p271rg-chip.gave { opacity:1 !important; background:transparent; border:2px solid #d98b00; }
 .p271rg .p271rg-chip.no { background:#fbe3e1; border-color:#c4473d; border-style:solid; animation:p271rg-shake .32s; }
 @keyframes p271rg-shake { 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
-@media (prefers-reduced-motion: reduce) { .p271rg .p271rg-chip.no { animation:none; } }
-@media (max-width:600px) { .p271rg { width:100%; padding:10px 8px; } .p271rg .p271rg-bar { padding:6px 6px 6px 10px; } }
+@media (prefers-reduced-motion: reduce) { .p271rg .p271rg-chip.no, .p271rg .p271rg-in, .p271rg .p271rg-out { animation:none; }
+  .p271rg .p271rg-chip, .p271rg.js .p271rg-view, .p271rg .p271rg-tabs button { transition:none; } }
+@media (max-width:600px) { .p271rg { width:100%; padding:10px 8px; } .p271rg .p271rg-bar { padding:6px 6px 6px 10px; } .p271rg .p271rg-mbox { min-height:3.9em; } }
 </style>"""
 
 RG_JS = r"""<script>
@@ -78,7 +89,11 @@ RG_JS = r"""<script>
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   var views = root.querySelectorAll('.p271rg-view'), tabs = root.querySelectorAll('.p271rg-tabs button');
-  var msg = root.querySelector('.p271rg-msg'), btns = root.querySelector('.p271rg-btns');
+  var mbox = root.querySelector('.p271rg-mbox'), bbox = root.querySelector('.p271rg-bbox'), msg = root.querySelector('.p271rg-msg'), btns = root.querySelector('.p271rg-btns');
+  function retire(el) { var o = el.cloneNode(true); o.classList.remove('p271rg-in'); o.classList.add('p271rg-out'); o.removeAttribute('role'); o.setAttribute('aria-hidden', 'true');
+    o.querySelectorAll('button').forEach(function (b) { b.tabIndex = -1; }); el.parentNode.appendChild(o); setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 300); }
+  function setMsg(h) { if (msg.innerHTML === h) return; if (msg.innerHTML) retire(msg); msg.innerHTML = h; msg.classList.remove('p271rg-in'); void msg.offsetWidth; msg.classList.add('p271rg-in'); }
+  function newBtns() { if (btns.children.length) retire(btns); btns.innerHTML = ''; btns.classList.remove('p271rg-in'); void btns.offsetWidth; btns.classList.add('p271rg-in'); }
   var v = 0, chips = [], names = [], order = [], k = 0, wrong = 0, gave = 0, live = false, lock = false;
   function btn(label, fn, pri) { var b = document.createElement('button'); b.type = 'button'; b.className = 'b' + (pri ? ' pri' : ''); b.textContent = label; b.addEventListener('click', fn); btns.appendChild(b); return b; }
   function setView(i) {
@@ -88,21 +103,21 @@ RG_JS = r"""<script>
     idle();
   }
   function idle() {
-    live = false; root.classList.remove('quiz'); btns.innerHTML = '';
+    live = false; root.classList.remove('quiz'); newBtns();
     root.querySelectorAll('.p271rg-chip').forEach(function (c) { c.className = 'p271rg-chip'; c.tabIndex = -1; });
-    msg.innerHTML = 'Hide the <b>' + names.length + '</b> region names on the ' + (v ? 'back' : 'front') + ' view and find them one at a time.';
+    setMsg('Hide the <b>' + names.length + '</b> region names on the ' + (v ? 'back' : 'front') + ' view and find them one at a time.');
     btn('Quiz me', start, true);
   }
   function start() {
     live = true; order = shuffle(names.slice()); k = 0; wrong = 0; gave = 0;
     root.classList.add('quiz'); chips.forEach(function (c) { c.className = 'p271rg-chip'; c.tabIndex = 0; });
-    btns.innerHTML = ''; btn('Show me', give); btn('End', idle); ask('');
+    newBtns(); btn('Show me', give); btn('End', idle); ask('');
     var sc = views[v].querySelector('.p271rg-scroll'); if (sc) sc.scrollLeft = 0;
   }
-  function ask(pre) { if (k >= order.length) { finish(); return; } msg.innerHTML = pre + 'Find: <b>' + esc(order[k]) + '</b> <span class="n">' + (k + 1) + ' of ' + names.length + '</span>'; }
+  function ask(pre) { if (k >= order.length) { finish(); return; } setMsg(pre + 'Find: <b>' + esc(order[k]) + '</b> <span class="n">' + (k + 1) + ' of ' + names.length + '</span>'); }
   function finish() {
-    live = false; btns.innerHTML = ''; var miss = wrong + gave;
-    msg.innerHTML = '<span class="yes"><b>All ' + names.length + ' found.</b></span> ' + (miss ? (wrong ? wrong + ' wrong tap' + (wrong > 1 ? 's' : '') : '') + (wrong && gave ? ', ' : '') + (gave ? gave + ' shown' : '') + '.' : 'No wrong taps.');
+    live = false; newBtns(); var miss = wrong + gave;
+    setMsg('<span class="yes"><b>All ' + names.length + ' found.</b></span> ' + (miss ? (wrong ? wrong + ' wrong tap' + (wrong > 1 ? 's' : '') : '') + (wrong && gave ? ', ' : '') + (gave ? gave + ' shown' : '') + '.' : 'No wrong taps.'));
     btn('Again', start, true); btn('Done', idle);
   }
   function of(n) { return chips.filter(function (c) { return c.dataset.n === n; }); }
@@ -114,7 +129,7 @@ RG_JS = r"""<script>
     var n = order[k];
     if (c.dataset.n === n) { mark(n, 'ok'); k++; ask('<span class="yes">Yes.</span> '); return; }
     wrong++; c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); setTimeout(function () { c.classList.remove('no'); }, 700);
-    msg.innerHTML = '<span class="no">That is <b>' + esc(c.dataset.n) + '</b>.</span> Find: <b>' + esc(n) + '</b> <span class="n">' + (k + 1) + ' of ' + names.length + '</span>';
+    setMsg('<span class="no">That is <b>' + esc(c.dataset.n) + '</b>.</span> Find: <b>' + esc(n) + '</b> <span class="n">' + (k + 1) + ' of ' + names.length + '</span>');
   }
   views.forEach(function (vw) { vw.querySelector('.p271rg-stage').addEventListener('click', function (e) {
     if (!live) return;
@@ -150,8 +165,9 @@ def regional(img_a, img_b):
     return ('<div class="p271rg" id="p271rg">\n<div class="p271rg-title">Regional Terms: Find Each Region</div>\n'
             '<div class="p271rg-tabs" role="group" aria-label="View"><button type="button" aria-pressed="true">Front (anterior)</button>'
             '<button type="button" aria-pressed="false">Back (posterior)</button></div>\n'
-            '<div class="p271rg-bar" role="status" aria-live="polite"><span class="p271rg-msg"></span><span class="p271rg-btns"></span></div>\n'
-            + "\n".join(views) + "\n" + RG_CSS + "\n" + RG_JS + "\n</div>")
+            '<div class="p271rg-bar"><div class="p271rg-mbox"><span class="p271rg-msg" role="status" aria-live="polite"></span></div>'
+            '<div class="p271rg-bbox"><span class="p271rg-btns"></span></div></div>\n'
+            '<div class="p271rg-views">' + "\n".join(views) + "</div>\n" + RG_CSS + "\n" + RG_JS + "\n</div>")
 
 
 # ====================================================================== 2. planes
@@ -278,8 +294,10 @@ EP_CSS = r"""
 .p271ep .p271ep-stage { border-radius:8px; background:#fbfdff; border:1px solid #e3eaf3; overflow:hidden; }
 .p271ep canvas { display:block; width:100%; height:auto; }
 .p271ep .p271ep-caps { display:grid; padding:10px 4px 6px; }
-.p271ep .p271ep-cap { grid-area:1 / 1; visibility:hidden; font-size:.98rem; line-height:1.45; }
-.p271ep .p271ep-cap.on { visibility:visible; }
+.p271ep .p271ep-cap { grid-area:1 / 1; visibility:hidden; opacity:0; font-size:.98rem; line-height:1.45; transition:opacity .35s ease, visibility 0s linear .35s; }
+.p271ep .p271ep-cap.on { visibility:visible; opacity:1; transition:opacity .35s ease, visibility 0s; }
+.p271ep .p271ep-grp button { transition:background-color .3s, color .3s; }
+@media (prefers-reduced-motion: reduce) { .p271ep .p271ep-cap, .p271ep .p271ep-cap.on, .p271ep .p271ep-grp button { transition:none; } }
 .p271ep .p271ep-cap b { color:var(--navy); font-weight:800; margin-right:.35em; }
 .p271ep .p271ep-bar { display:flex; align-items:center; gap:8px; border-top:1px solid #e3eaf3; padding:6px 0 0; }
 .p271ep .p271ep-tour { font:inherit; font-size:.92rem; font-weight:800; min-height:44px; padding:6px 16px 6px 12px; border-radius:22px; border:0; cursor:pointer;
@@ -360,17 +378,23 @@ EP_JS = r"""
     var tt = reduce ? 1 : cl((performance.now() - t0) / 1100, 0, 1);
     if (prev >= 0 && tt < .3) tissue(prev, 1, 1 - seg(tt, 0, .25));
     var G = tissue(cur, seg(tt, .15, 1), 1), T = TYPES[cur], fs = nar ? 14 : 15, aa = seg(tt, .55, 1);
-    text(ctx, T[1], G.x0, nar ? 24 : 28, { size: nar ? 20 : 24, weight: 900, color: '#003366' });
-    var desc = (T[2] === 'simple' ? 'one layer' : T[2] === 'strat' ? 'more than one layer' : 'one layer that looks like several') + ' · ' + (T[3] === 'squamous' ? 'flat' : T[3] === 'cuboidal' ? 'cube-shaped' : 'tall') + ' apical cells';
-    text(ctx, desc, G.x0, nar ? 50 : 56, { size: fs, weight: 700, color: '#5b6474' });
-    // the apical surface, and the row that names the tissue
-    var topY = G.rows[0].pseudo ? G.base - G.rows[0].h : G.top;
-    if (!G.rows[0].pseudo) { var ar = G.rows[G.rows.length - 1]; ctx.save(); ctx.globalAlpha = aa; ctx.beginPath(); ctx.rect(G.x0, 0, G.x1 - G.x0, LH); ctx.clip();
-      ctx.strokeStyle = '#003366'; ctx.lineWidth = 2.6; ar.cells.forEach(function (c) { rr(ctx, c.x + .8, c.y + .8, c.w - 1.6, c.h - 1.6, Math.min(7, c.h * .3, c.w * .2)); ctx.stroke(); }); ctx.restore(); }
-    var ax = G.x1 - (nar ? 4 : 10), ay = topY - (G.rows[0].pseudo ? 30 : 14);
-    arrow(ctx, ax, ay - 16, ax, ay - 2, { color: '#003366', w: 2.2, head: 8, a: aa });
-    text(ctx, 'apical surface', ax - 8, ay - 12, { size: fs - 1, weight: 800, color: '#003366', align: 'right', a: aa });
-    if (G.rows[0].pseudo) text(ctx, 'every cell rests on the base', (G.x0 + G.x1) / 2, G.base + 14, { size: fs - 1, weight: 800, color: '#003366', align: 'center', a: aa });
+    function heading(T, a) { if (a <= 0) return;
+      text(ctx, T[1], G.x0, nar ? 24 : 28, { size: nar ? 20 : 24, weight: 900, color: '#003366', a: a });
+      var desc = (T[2] === 'simple' ? 'one layer' : T[2] === 'strat' ? 'more than one layer' : 'one layer that looks like several') + ' · ' + (T[3] === 'squamous' ? 'flat' : T[3] === 'cuboidal' ? 'cube-shaped' : 'tall') + ' apical cells';
+      text(ctx, desc, G.x0, nar ? 50 : 56, { size: fs, weight: 700, color: '#5b6474', a: a }); }
+    if (prev >= 0) heading(TYPES[prev], 1 - seg(tt, 0, .28));
+    heading(T, prev >= 0 ? seg(tt, .2, .5) : 1);
+    // the apical surface, and the row that names the tissue (the previous tissue's marks fade with it)
+    function marks(G, aa) { if (aa <= 0) return;
+      var topY = G.rows[0].pseudo ? G.base - G.rows[0].h : G.top;
+      if (!G.rows[0].pseudo) { var ar = G.rows[G.rows.length - 1]; ctx.save(); ctx.globalAlpha = aa; ctx.beginPath(); ctx.rect(G.x0, 0, G.x1 - G.x0, LH); ctx.clip();
+        ctx.strokeStyle = '#003366'; ctx.lineWidth = 2.6; ar.cells.forEach(function (c) { rr(ctx, c.x + .8, c.y + .8, c.w - 1.6, c.h - 1.6, Math.min(7, c.h * .3, c.w * .2)); ctx.stroke(); }); ctx.restore(); }
+      var ax = G.x1 - (nar ? 4 : 10), ay = topY - (G.rows[0].pseudo ? 30 : 14);
+      arrow(ctx, ax, ay - 16, ax, ay - 2, { color: '#003366', w: 2.2, head: 8, a: aa });
+      text(ctx, 'apical surface', ax - 8, ay - 12, { size: fs - 1, weight: 800, color: '#003366', align: 'right', a: aa });
+      if (G.rows[0].pseudo) text(ctx, 'every cell rests on the base', (G.x0 + G.x1) / 2, G.base + 14, { size: fs - 1, weight: 800, color: '#003366', align: 'center', a: aa }); }
+    if (prev >= 0) marks(layout(prev), 1 - seg(tt, 0, .25));
+    marks(G, aa);
     if (!reduce && tt < 1) raf = requestAnimationFrame(draw); else raf = 0;
   }
   function show(i, user) {

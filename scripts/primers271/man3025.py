@@ -32,7 +32,7 @@ CSR = [("Economic", "Be profitable", "required by global capitalism", "#003366")
 CSR_JS = r"""
   var LV = @LV;
   var FIG = { draw: function (ctx, S, k, f, L) {
-    var nar = L.nar, px = nar ? 22 : 40, pw = nar ? 132 : 300, top = nar ? 22 : 20, bot = L.H - (nar ? 18 : 22), h = (bot - top) / 4;
+    var nar = L.nar, px = nar ? 22 : 40, pw = nar ? 150 : 300, top = nar ? 22 : 44, bot = L.H - (nar ? 18 : 22), h = (bot - top) / 4;
     var cx = px + pw / 2, tx = px + pw + (nar ? 10 : 34);
     function xAt(y, side) { var u = (y - top) / (bot - top); return cx + side * u * pw / 2; }
     for (var i = 0; i < 4; i++) { var a = S(i); if (a <= 0) continue;
@@ -41,7 +41,11 @@ CSR_JS = r"""
       ctx.beginPath(); ctx.moveTo(xAt(yb, -1), yb); ctx.lineTo(xAt(yb, 1), yb); ctx.lineTo(xAt(yt, 1), yt); ctx.lineTo(xAt(yt, -1), yt); ctx.closePath();
       ctx.fillStyle = LV[i][3]; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
       var ym = yb - h / 2 + drop, la = seg(a, .4, 1);
-      if (i < 3 || !nar) text(ctx, LV[i][0], cx, ym + (i === 3 ? h * .26 : 0), { size: nar ? (i === 2 ? 12.5 : 13.5) : (i === 3 ? 13.5 : 17), weight: 900, align: 'center', color: i === 3 ? '#003366' : '#fff', halo: false, a: la });
+      var base = nar ? 13.5 : 17, sz = base, lyy = ym + (i === 3 ? h * .2 : 0);
+      ctx.save(); ctx.font = '900 ' + base + 'px ' + FONT; var tw0 = ctx.measureText(LV[i][0]).width; ctx.restore();
+      var room = 2 * (xAt(lyy - base * .55, 1) - cx) - 10; if (tw0 > room) sz = base * room / tw0;
+      if (sz >= 11) text(ctx, LV[i][0], cx, lyy, { size: sz, weight: 900, align: 'center', color: i === 3 ? '#003366' : '#fff', halo: false, a: la });
+      else if (!nar) text(ctx, LV[i][0], cx, top - 16 + drop, { size: 15, weight: 900, align: 'center', color: '#003366', a: la });   // above the apex
       // the description, right of the pyramid, with a leader into the level
       var ly = ym;
       ctx.save(); ctx.globalAlpha *= la; ctx.strokeStyle = '#9aa6b8'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
@@ -83,7 +87,9 @@ RISK_JS = r"""
         var hgt = 34 + i * 40, hh = hgt * seg(a, 0, .7), x = x0 + i * bw + 3;
         ctx.save(); ctx.fillStyle = cols[i]; rr(ctx, x, base - hh, bw - 6, hh, 6); ctx.fill(); ctx.restore();
         text(ctx, String(i + 1), x + (bw - 6) / 2, base - hh + 16, { size: 15, weight: 900, align: 'center', color: i < 2 ? navy : '#fff', halo: false, a: seg(a, .5, 1) });
-        text(ctx, M[i], x + (bw - 6) / 2, base - hgt - 10, { size: 14, weight: 800, align: 'center', base: 'bottom', color: k === i + 1 ? navy : '#33415c', a: seg(a, .4, 1) });
+        var em = L.E(i + 1);   // the step's own label darkens as it arrives and greys as the next one comes
+        text(ctx, M[i], x + (bw - 6) / 2, base - hgt - 10, { size: 14, weight: 800, align: 'center', base: 'bottom', color: '#33415c', a: seg(a, .4, 1) * (1 - em) });
+        if (em > 0) text(ctx, M[i], x + (bw - 6) / 2, base - hgt - 10, { size: 14, weight: 800, align: 'center', base: 'bottom', color: navy, a: seg(a, .4, 1) * em, halo: false });
       }
     } else {
       var x0 = 14, x1 = L.W - 14, ay = L.H - 40, top = 16, rh = (ay - 30 - top) / 5;
@@ -93,7 +99,9 @@ RISK_JS = r"""
       for (var i = 0; i < 5; i++) { var a = S(i + 1); if (a <= 0) continue;
         var y = ay - 26 - (i + 1) * rh, len = (x1 - x0) * (.2 + .2 * i) * seg(a, 0, .7);
         ctx.save(); ctx.fillStyle = cols[i]; rr(ctx, x0, y + rh * .5, len, rh * .42, 5); ctx.fill(); ctx.restore();
-        text(ctx, (i + 1) + '  ' + M[i].replace(/\n/g, ' '), x0, y + rh * .3, { size: 13, weight: 800, color: k === i + 1 ? navy : '#33415c', a: seg(a, .4, 1) });
+        var em = L.E(i + 1);
+        text(ctx, (i + 1) + '  ' + M[i].replace(/\n/g, ' '), x0, y + rh * .3, { size: 13, weight: 800, color: '#33415c', a: seg(a, .4, 1) * (1 - em) });
+        if (em > 0) text(ctx, (i + 1) + '  ' + M[i].replace(/\n/g, ' '), x0, y + rh * .3, { size: 13, weight: 800, color: navy, a: seg(a, .4, 1) * em, halo: false });
       }
     }
   } };
@@ -129,7 +137,7 @@ ENV_CSS = r"""
 .@P .@P-ars span::before { content:""; position:absolute; left:-1.5px; top:3px; width:3px; height:10px; background:#c62828; }
 .@P .@P-ars span::after { content:""; position:absolute; left:-6px; top:12px; border:6px solid transparent; border-top:8px solid #c62828; border-bottom:0; }
 @media (max-width:600px) { .@P .@P-wide { display:none; } .@P .@P-nar { display:inline; } .@P .@P-c { display:inline; font-size:.75rem; padding:0; border:0; background:none; border-radius:0; font-weight:600; }
-  .@P .@P-c:not(:last-child)::after { content:"\00A0\00B7"; color:#9aa6b8; font-weight:800; margin-right:.3em; }
+  .@P .@P-c:not(:last-child)::after { content:"\00A0\00B7\0020"; color:#9aa6b8; font-weight:800; }
   .@P .@P-o .@P-c { background:none; color:#fff; } .@P .@P-g > .@P-chipz .@P-c { background:none; }
   .@P .@P-chipz { display:block; line-height:1.3; } .@P .@P-env { padding:4px; }
   .@P .@P-ring { padding:5px 6px 6px; border-radius:10px; } .@P .@P-h { font-size:.78rem; margin:0 1px 2px; line-height:1.25; } .@P .@P-ars { height:16px; }
@@ -150,14 +158,15 @@ def env_stage(p):
 ENV_JS = r"""
   var FIG = { draw: function (ctx, S, k, f, L) {
     var r = L.root, g = r.querySelector('.@P-g'), t = r.querySelector('.@P-t'), o = r.querySelector('.@P-o'), ars = r.querySelector('.@P-ars');
-    function show(el, a, strip) {   // a ring fades in; until then only its border-less space is kept, so nothing jumps
-      el.style.background = ''; el.style.borderColor = '';
-      var kids = el.children; for (var i = 0; i < kids.length; i++) if (!kids[i].classList.contains('@P-ring') && !kids[i].classList.contains('@P-ars')) kids[i].style.opacity = a;
-      if (a <= 0) { el.style.background = 'transparent'; el.style.borderColor = '#c9d6e6'; el.style.borderStyle = 'dashed'; for (var j = 0; j < kids.length; j++) if (!kids[j].classList.contains('@P-ring') && !kids[j].classList.contains('@P-ars')) kids[j].style.opacity = .18; }
-      else el.style.borderStyle = '';
-      el.style.boxShadow = a > 0 && a < 1 ? '0 0 0 ' + (3 * (1 - a)).toFixed(1) + 'px rgba(198,40,40,.35)' : '';
+    function mix(c1, c2, u) { var p = function (c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }, x = p(c1), y = p(c2);
+      return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(x[i] + (y[i] - x[i]) * u); }).join(',') + ')'; }
+    function show(el, a, bg, bd) {   // a ring fades in: its fill, its border (from the pale outline it starts as) and its words together
+      el.style.background = 'rgba(' + [parseInt(bg.substr(1, 2), 16), parseInt(bg.substr(3, 2), 16), parseInt(bg.substr(5, 2), 16), a.toFixed(3)].join(',') + ')';
+      el.style.borderColor = mix('#d7e0ec', bd, a); el.style.borderStyle = 'solid';
+      var kids = el.children; for (var i = 0; i < kids.length; i++) if (!kids[i].classList.contains('@P-ring') && !kids[i].classList.contains('@P-ars')) kids[i].style.opacity = (.18 + .82 * a).toFixed(3);
+      el.style.boxShadow = a > 0 && a < 1 ? '0 0 0 ' + (3 * (1 - a)).toFixed(1) + 'px rgba(198,40,40,' + (.35 * Math.sin(Math.PI * a)).toFixed(3) + ')' : '';
     }
-    show(o, seg(S(0), 0, .8)); show(t, seg(S(1), 0, .8)); show(g, seg(S(2), 0, .8));
+    show(o, seg(S(0), 0, .8), '#003366', '#003366'); show(t, seg(S(1), 0, .8), '#e6f2ff', '#4b86c2'); show(g, seg(S(2), 0, .8), '#eef3f9', '#9aa6b8');
     var chipsT = t.querySelector('.@P-chipz').children; for (var i = 0; i < chipsT.length; i++) chipsT[i].style.opacity = seg(S(1), i / chipsT.length * .6, i / chipsT.length * .6 + .4);
     var chipsG = g.querySelector('.@P-chipz').children; for (var i = 0; i < chipsG.length; i++) chipsG[i].style.opacity = seg(S(2), i / chipsG.length * .6, i / chipsG.length * .6 + .4);
     ars.style.opacity = seg(S(3), 0, .6); ars.style.transform = 'translateY(' + (-8 * (1 - seg(S(3), 0, .8))).toFixed(1) + 'px)';
@@ -165,6 +174,12 @@ ENV_JS = r"""
   } };
 """
 
+
+# mechanical prose fixes (BRIEF2.md 1)
+FIXES = [
+    ("<strong>Laurence Kohlberg's model of personal moral development</strong>", "<strong>Lawrence Kohlberg's model of personal moral development</strong>", 1),
+    ("of management—which expanding beyond the task orientation", "of management—which expanded beyond the task orientation", 1),
+]
 
 def build(src, out):
     t = open(src, encoding="utf-8").read()
@@ -191,7 +206,7 @@ def build(src, out):
             "p271env", "A Company and Its Environments", ENV_PARTS, "", "<p>The general environment contains the task environment, which contains the organization and its internal stakeholders.</p>",
             ENV_JS, canvas=False, stage_html=env_stage("p271env"), extra_css=ENV_CSS), env_anchor),
     ]
-    apply(src, out, items)
+    apply(src, out, items, FIXES)
 
 
 if __name__ == "__main__":

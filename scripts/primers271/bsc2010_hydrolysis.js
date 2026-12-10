@@ -1,7 +1,6 @@
   // ---------- sucrose hydrolysis: one molecule, one water, one bond ----------
   var WC = '#1565c0', WB = '#6f9fd8';   // the water's own atoms stay blue, so the reader can see where they go
   var GC = [-88, 0], FC = [92, 4], RG = 50, RF = 44, D2R = Math.PI / 180;
-  var BG = []; for (var bi = 0; bi < 18; bi++) BG.push({ x: rnd(bi + 3), y: rnd(bi + 11), a: rnd(bi + 23) * 6.28, s: .4 + rnd(bi + 41) });
   function v(c, r, a) { return [c[0] + r * Math.cos(a * D2R), c[1] + r * Math.sin(a * D2R)]; }
   function bond(a, b, ta, tb, col, w, alpha) {          // a line between two atoms, trimmed clear of their letters
     var dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
@@ -23,10 +22,6 @@
   function scene(g) {
     var nar = g.nar, s = nar ? .84 : 1.22, ox = g.W / 2 + (nar ? -2 : 0), oy = nar ? g.H * .46 : g.H * .47;
     var k = g.k, f = g.f, F = g.F;
-    // the water around it: faint molecules drifting in the background
-    BG.forEach(function (b, i) { var x = (b.x * g.W + g.clock * 6 * b.s) % g.W, y = b.y * g.H + 6 * Math.sin(g.clock * .6 + b.a);
-      ctx.save(); ctx.globalAlpha = .16; ctx.translate(x, y); ctx.rotate(b.a + g.clock * .2 * b.s); ctx.strokeStyle = '#2a78d6'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(-6, 5); ctx.lineTo(0, 0); ctx.lineTo(6, 5); ctx.stroke(); dot(0, 0, 2.6, '#2a78d6'); ctx.restore(); });
     var cond = k === 4, apart = cond ? 1 - ss(0, .3, f) : F(3), drift = (nar ? 12 : 46) * ss(0, 1, apart);
     var cut = cond ? 1 - ss(.55, .85, f) : ss(.05, .3, F(2));                    // 1 = the O-fructose bond is broken
     var move = cond ? 1 - ss(.3, .65, f) : ss(.3, .95, F(2));                    // 1 = the water's parts are on the sugars
@@ -78,7 +73,7 @@
       var hb = [wo[0] + 15, wo[1] + 16]; bond(wo, hb, 9, 7, WB, 2.2); atom('H', hb, WC, 15);
       bond(fv[4], wo, 0, 10, '#33465c', 2.6, ss(.8, 1, m)); atom('O', wo, WC, 17);
     } else {
-      var lp = [lerp(home[0], nar ? 70 : 120, leave), lerp(home[1], 150, leave)];
+      var lp = [lerp(home[0], nar ? 70 : 120, leave), lerp(home[1], 120, leave)];   // clear of the equation's box below
       water(lp, -90 + 40 * leave, 1 - ss(.7, 1, leave));
     }
     ctx.restore();
@@ -93,18 +88,23 @@
     if (nar && k === 4) sucA = 0;
     if (sucA > 0) lab('Sucrose (a disaccharide)', g.W / 2, nar ? ny + 44 : ry2, { size: nar ? 13 : 14, color: '#5b6474', weight: 700, alpha: sucA });
     if (monoA > 0) lab('(monosaccharides)', g.W / 2, ry2, { size: nar ? 13 : 14, color: '#5b6474', weight: 700, alpha: monoA });
-    if (k === 0 && f > .45) { var lo = T(ob); if (nar) lab('Glycosidic\nlinkage', lo[0] + 2, oy + 104, { size: 13, tx: lo[0] + 2, ty: lo[1] + 11, alpha: ss(.45, .7, f) });
-      else lab('Glycosidic\nlinkage', lo[0] + 70, oy - 140, { size: 14, tx: lo[0] + 2, ty: lo[1] - 12, alpha: ss(.45, .7, f) }); }
-    if (k === 1 && f > .3) { var wl = T(wp); lab(nar ? 'H₂O' : 'Water (H₂O)', wl[0] + 2, oy + (nar ? 92 : 118), { size: nar ? 14 : 15, color: WC, alpha: ss(.3, .6, f) }); }
+    // each name fades in with its part and out over the start of the next
+    var linkA = k === 0 ? ss(.45, .7, f) : k === 1 ? 1 - ss(0, .3, f) : 0;
+    if (linkA > 0) { var lo = T(ob); if (nar) lab('Glycosidic\nlinkage', lo[0] + 2, oy + 104, { size: 13, tx: lo[0] + 2, ty: lo[1] + 11, alpha: linkA });
+      else lab('Glycosidic\nlinkage', lo[0] - 55, oy - 140, { size: 14, tx: lo[0] + 2, ty: lo[1] - 12, alpha: linkA }); }
+    var watA = k === 1 ? ss(.3, .6, f) : k === 2 ? 1 - ss(0, .25, f) : 0;
+    if (watA > 0) { var wl = T(wp); lab(nar ? 'H₂O' : 'Water (H₂O)', wl[0] + 2, oy + (nar ? 92 : 118), { size: nar ? 14 : 15, color: WC, alpha: watA }); }
     // banner and equation
-    var hyd = k < 4, bt = hyd ? 'HYDROLYSIS' : 'CONDENSATION', bc = hyd ? '#c62828' : '#003366';
-    lab(bt, 16, 22, { size: 15, weight: 900, align: 'left', color: bc, halo: false });
-    var eqA = hyd ? (k === 3 ? ss(.4, .8, f) : 0) : ss(.75, 1, f);
-    if (eqA > 0) {
+    // the banner and equation crossfade from hydrolysis to condensation
+    var cA = k === 4 ? ss(0, .2, f) : 0;
+    if (cA < 1) lab('HYDROLYSIS', 16, 22, { size: 15, weight: 900, align: 'left', color: '#c62828', halo: false, alpha: 1 - cA });
+    if (cA > 0) lab('CONDENSATION', 16, 22, { size: 15, weight: 900, align: 'left', color: '#003366', halo: false, alpha: cA });
+    [[true, k === 3 ? ss(.4, .8, f) : k === 4 ? 1 - ss(0, .2, f) : 0], [false, k === 4 ? ss(.75, 1, f) : 0]].forEach(function (q) {
+      var hyd = q[0], eqA = q[1]; if (eqA <= 0) return;
       var eq = hyd ? 'Sucrose + H₂O  →  Glucose + Fructose' : 'Glucose + Fructose  →  Sucrose + H₂O';
       lab(eq, g.W / 2, g.H - (nar ? 26 : 24), { size: nar ? 14 : 16, color: '#003366', alpha: eqA, box: '#e6f2ff', boxLine: '#c5d7ec' });
       var en = hyd ? 'energy released (exergonic)' : 'energy needed (endergonic)';
       if (!nar) lab(en, g.W - 16, 22, { size: 13, align: 'right', color: hyd ? '#a0521b' : '#5b6474', alpha: eqA, halo: false });
       else lab(en, g.W - 12, 22, { size: 12, align: 'right', color: hyd ? '#a0521b' : '#5b6474', alpha: eqA, halo: false });
-    }
+    });
   }

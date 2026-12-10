@@ -125,18 +125,26 @@ const DOM_HITS = (root) => {
   const svgs = [...root.querySelectorAll('svg')].filter(s => { const b = s.getBoundingClientRect(); return b.width > 0 && b.height > 0 && eff(s) > .05; });
   const opaque = el => { const cs = getComputedStyle(el), m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/);
     const a = m ? (m[1].split(',').length > 3 ? parseFloat(m[1].split(',')[3]) : 1) : 0; return (a > .8 || cs.backgroundImage !== 'none') && eff(el) > .8; };
+  // a label's rects, cut to what its overflow-clipping ancestors let show (a collapsed panel's text is not drawn)
+  const clip = (el, rects) => { for (let e = el.parentElement; e && e !== root.parentNode; e = e.parentElement) {
+      const cs = getComputedStyle(e); if (cs.overflow === 'visible' && cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const c = e.getBoundingClientRect();
+      rects = rects.map(r => ({ left: Math.max(r.left, c.left), right: Math.min(r.right, c.right), top: Math.max(r.top, c.top), bottom: Math.min(r.bottom, c.bottom) }))
+        .filter(r => r.right - r.left > 1 && r.bottom - r.top > 1); }
+    return rects; };
   // labels: SVG text, and HTML text lines lying over a drawing (an svg's box, or a thin bar's)
   const labels = [];
   root.querySelectorAll('svg text').forEach(t => { if (eff(t) <= .05 || !t.textContent.trim()) return; const r = t.getBoundingClientRect();
-    if (!r.width) return; const cs = getComputedStyle(t);
-    labels.push({ el: t, s: t.textContent.trim(), rects: [r], halo: cs.stroke !== 'none' && parseFloat(cs.strokeWidth) >= 2 && /stroke/.test(cs.paintOrder) && !/^normal|fill/.test(cs.paintOrder) }); });
+    if (!r.width) return; const cs = getComputedStyle(t); const rc = clip(t, [r]); if (!rc.length) return;
+    labels.push({ el: t, s: t.textContent.trim(), rects: rc, halo: cs.stroke !== 'none' && parseFloat(cs.strokeWidth) >= 2 && /stroke/.test(cs.paintOrder) && !/^normal|fill/.test(cs.paintOrder) }); });
   const bars = [...root.querySelectorAll('*')].filter(e => { if (e.closest('svg') || e.closest('button')) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && (r.width <= 4 || r.height <= 4) && Math.max(r.width, r.height) >= 12 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && eff(e) > .05; });
   const zones = svgs.map(s => s.getBoundingClientRect()).concat(bars.map(b => b.getBoundingClientRect()));
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n; (n = tw.nextNode());) {
     const el = n.parentElement; if (!n.textContent.trim() || el.closest('svg') || el.closest('script,style,noscript') || eff(el) <= .05) continue;
-    const rg = document.createRange(); rg.selectNodeContents(n); const rects = [...rg.getClientRects()].filter(r => r.width > 0);
+    const rg = document.createRange(); rg.selectNodeContents(n); const rects = clip(el, [...rg.getClientRects()].filter(r => r.width > 0));
+    if (!rects.length) continue;
     if (!rects.some(r => zones.some(z => !(z.right < r.left || z.left > r.right || z.bottom < r.top || z.top > r.bottom)))) continue;
     labels.push({ el, s: n.textContent.trim(), rects, halo: false });
   }
@@ -155,6 +163,8 @@ const DOM_HITS = (root) => {
   const test = (pts, e, name, lw) => {
     for (const L of labels) {
       if (L.el === e || e.contains && e.contains(L.el)) continue;
+      // sd-graph: an axis title is anchored to its own axis by design (CLAUDE.md rule 5)
+      if (L.el.closest && L.el.closest('.axlbl') && e.classList && e.classList.contains('ax')) continue;
       const hit = pts.find(p => L.rects.some(r => p.x >= r.left - 1 - lw && p.x <= r.right + 1 + lw && p.y >= r.top - 1 - lw && p.y <= r.bottom + 1 + lw) &&
         !(L.halo && (e.compareDocumentPosition(L.el) & Node.DOCUMENT_POSITION_FOLLOWING)) && !covered(p, e, L));
       if (hit) hits.push(`"${L.s.slice(0, 40)}" x ${name}`);

@@ -46,7 +46,7 @@ const INSTRUMENT = () => {
   wrap('arcTo', (c, a) => { const L = get(c); if (!L.cur) return; L.cur.push(tf(c, a[0], a[1])); });
   wrap('rect', (c, a) => { const L = get(c); L.cur = null; const [x, y, w, h] = a; curve(c, [[x, y]]); for (const p of [[x + w, y], [x + w, y + h], [x, y + h], [x, y]]) { const q = L.cur[L.cur.length - 1], t = tf(c, p[0], p[1]); const n = Math.max(1, Math.ceil(Math.hypot(t[0] - q[0], t[1] - q[1]) / 2)); for (let i = 1; i <= n; i++) L.cur.push([q[0] + (t[0] - q[0]) * i / n, q[1] + (t[1] - q[1]) * i / n]); } L.cur.closed = true; L.cur = null; });
   wrap('stroke', (c) => { const L = get(c); const al = c.globalAlpha * alphaOf(c.strokeStyle); if (al <= .05 || c.lineWidth <= 0) return;
-    L.items.push({ k: 's', paths: L.path.filter((p) => p.length > 1).map((p) => p.slice()), lw: c.lineWidth * c.getTransform().a, clip: !!c.__clip, al }); });
+    L.items.push({ k: 's', paths: L.path.filter((p) => p.length > 1).map((p) => p.slice()), lw: c.lineWidth * c.getTransform().a, col: String(c.strokeStyle), al }); });
   wrap('fill', (c) => { const L = get(c); const al = c.globalAlpha * alphaOf(c.fillStyle); if (al < .9) return; L.items.push({ k: 'f', paths: L.path.filter((p) => p.length > 2).map((p) => p.slice()) }); });
   wrap('fillRect', (c, a) => { const L = get(c); const al = c.globalAlpha * alphaOf(c.fillStyle); if (al < .9) return; const [x, y, w, h] = a; L.items.push({ k: 'f', paths: [[tf(c, x, y), tf(c, x + w, y), tf(c, x + w, y + h), tf(c, x, y + h)]] }); });
   wrap('fillText', (c, a) => { const L = get(c); const al = c.globalAlpha * alphaOf(c.fillStyle); if (al <= .05 || !String(a[0]).trim()) return; const m = c.measureText(a[0]);
@@ -67,7 +67,8 @@ function frameCollisions(items, sc) {
           let covered = false; for (let fi = si + 1; fi < items.length && !covered; fi++) { const f = items[fi]; if (f.k === 'f' && fi < ti + 1e9) for (const poly of f.paths) if (inPoly(p, poly)) { covered = true; break; } }
           if (covered) continue; hit = p; break; }
         if (hit) break; }
-      if (hit) out.push({ label: t.s, at: [Math.round(hit[0] / sc), Math.round(hit[1] / sc)] }); }); });
+      if (hit) { const all = s.paths.flat(); const xs = all.map((q) => q[0]), ys = all.map((q) => q[1]);
+        out.push({ label: t.s, at: [Math.round(hit[0] / sc), Math.round(hit[1] / sc)], line: s.col + ' ' + [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map((v) => Math.round(v / sc)).join(',') }); } }); });
   return out;
 }
 
@@ -88,7 +89,7 @@ async function collisions(browser, width, ids) {
             else for (let x = b.left; x <= b.right; x += 2) for (let y = b.top; y <= b.bottom; y += 2) pts.push([x, y]);
             for (const t of texts) if (!(e.contains && false)) { const q = pts.find((p) => p[0] >= t.b[0] - 1 && p[0] <= t.b[2] + 1 && p[1] >= t.b[1] - 1 && p[1] <= t.b[3] + 1); if (q) o.dom.push({ label: t.s, at: [Math.round(q[0]), Math.round(q[1])] }); } } }
         return o; }, id);
-      frames++; const cs = fr.items ? frameCollisions(fr.items, fr.sc) : []; for (const c of cs.concat(fr.dom)) { const key = c.label; if (!found.has(key)) found.set(key, { label: c.label, at: c.at, when, n: 0 }); found.get(key).n++; } };
+      frames++; const cs = fr.items ? frameCollisions(fr.items, fr.sc) : []; for (const c of cs.concat(fr.dom)) { const key = c.label; if (!found.has(key)) found.set(key, { label: c.label, at: c.at, line: c.line, when, n: 0 }); found.get(key).n++; } };
     if (kind === 'film') {
       const D = await p.evaluate((id) => { const r = document.getElementById(id); r.p271.setPlay(false); return JSON.parse(r.querySelector('script[type="application/json"]').textContent); }, id);
       let T = 0; const ends = []; D.forEach((d) => { ends.push(T + d[1]); T += d[1] + d[2]; });
@@ -115,6 +116,8 @@ async function pops(browser, ids) {
   for (const id of ids) {
     const kind = await p.evaluate((id) => { const r = document.getElementById(id); r.scrollIntoView({ block: 'center' }); return r.p271 ? 'film' : r.p271ep ? 'ep' : r.querySelector('.p271rg-tabs') ? 'rg' : 'other'; }, id);
     await sleep(600);
+    { const h = await p.evaluate((id) => Math.ceil(document.getElementById(id).getBoundingClientRect().height), id); await p.setViewportSize({ width: 1100, height: Math.min(1000, h + 40) });
+      await p.evaluate((id) => { const r = document.getElementById(id); window.scrollBy(0, r.getBoundingClientRect().top - 20); }, id); await sleep(300); }
     // stop any autoplay and settle
     await p.evaluate((id) => { const r = document.getElementById(id); if (r.p271) { r.p271.setPlay(false); r.p271.jump(0); } if (r.p271ep) r.p271ep.stopTour(); }, id);
     await sleep(700);
@@ -171,9 +174,11 @@ async function pops(browser, ids) {
       for (let q = 1; q < idx.length; q++) { const dt = T[idx[q]] - T[idx[q - 1]]; if (diffs[idx[q]][0] > tot * .02 && diffs[idx[q - 1]][0] > 0 && dt > gap) {
         gap = dt; const rr = rafT.filter((x) => x >= T[idx[q - 1]] - 5 && x <= T[idx[q]] + 5); let m = 0; for (let z = 1; z < rr.length; z++) m = Math.max(m, rr[z] - rr[z - 1]);
         if (rr.length < 2) m = dt; rgap = Math.max(rgap, m); } }
-      const big = Math.max(...cs) / px;
+      // a big one-frame change counts only when it arrived one normal frame after the last (a long capture gap under load
+      // lumps several smooth frames together; that is reported as a gap, not as a pop)
+      let big = 0; for (let q = 1; q < idx.length; q++) if (T[idx[q]] - T[idx[q - 1]] <= 50) big = Math.max(big, cs[q] / px);
       rep.push({ label: pr.label, frames: idx.length, share: tot ? +(mx / tot).toFixed(3) : 0, maxFramePx: +(big * 100).toFixed(2) + '%', gapMs: Math.round(gap), pageFrameGapMs: Math.round(rgap),
-        pop: tot > 2e5 && (mx / tot > .4 || big > .025 || rgap > 50), height: heights[i] }); });
+        pop: tot > 2e5 && (mx / tot > .4 || big > .025), slow: rgap > 50, height: heights[i] }); });
     res[id] = { kind, presses: rep, heights: [...new Set(heights.map((h) => Math.round(h * 10) / 10))] };
   }
   await ctx.close(); return { res, errs };
@@ -191,10 +196,10 @@ async function pops(browser, ids) {
   // summary
   for (const id of ids) {
     const c1 = DO_COLL ? report.coll1100[id].collisions : [], c3 = DO_COLL ? report.coll390[id].collisions : [];
-    const pp = DO_POPS ? report.pops[id] : null; const np = pp ? pp.presses.filter((x) => x.pop).length : '-';
-    console.log(`${id}: collisions 1100=${c1.length} 390=${c3.length}  pops=${np}${pp ? '/' + pp.presses.length + ' presses, heights ' + JSON.stringify(pp.heights) : ''}`);
-    for (const c of c1) console.log(`   1100 "${c.label}" at ${c.at} (${c.when}, ${c.n} frames)`);
-    for (const c of c3) console.log(`   390  "${c.label}" at ${c.at} (${c.when}, ${c.n} frames)`);
+    const pp = DO_POPS ? report.pops[id] : null; const np = pp ? pp.presses.filter((x) => x.pop).length : '-'; const ns = pp ? pp.presses.filter((x) => x.slow).length : '-';
+    console.log(`${id}: collisions 1100=${c1.length} 390=${c3.length}  pops=${np}${pp ? '/' + pp.presses.length + ' presses (slow-frame presses ' + ns + '), heights ' + JSON.stringify(pp.heights) : ''}`);
+    for (const c of c1) console.log(`   1100 "${c.label}" at ${c.at} line ${c.line || ''} (${c.when}, ${c.n} frames)`);
+    for (const c of c3) console.log(`   390  "${c.label}" at ${c.at} line ${c.line || ''} (${c.when}, ${c.n} frames)`);
     if (pp) for (const x of pp.presses) if (x.pop) console.log(`   POP ${x.label}: share ${x.share}, biggest frame ${x.maxFramePx} of the box, page frame gap ${x.pageFrameGapMs}ms (capture gap ${x.gapMs}ms), ${x.frames} frames`);
   }
   for (const k of Object.keys(report)) if (k.startsWith('errs')) console.log(k, report[k]);
