@@ -90,10 +90,10 @@ def glyph(kind, x, y, sc=1.0):
         return strand(x, y, w, DNA_L, -1, 9 * sc, 2.5, 3.6 * sc, math.pi) + strand(x, y, w, DNA_D, 1, 9 * sc, 2.5, 4.2 * sc)
     if kind == "gapDNA":    # a double helix with a stretch of one strand missing
         a = strand(x, y, w, DNA_L, -1, 9 * sc, 2.5, 3.6 * sc, math.pi)
-        pts = wave_pts(x - w / 2 + w * .32, y, w * .68, 9 * sc, 2.5 * .68, phase=2 * math.pi * 2.5 * .32)
+        pts = wave_pts(x - w / 2 + w * .42, y, w * .58, 9 * sc, 2.5 * .58, phase=2 * math.pi * 2.5 * .42)
         b = (f'<path d="{poly(pts[:-2])}" fill="none" stroke="{DNA_D}" stroke-width="{4.2*sc}" stroke-linecap="round"/>'
              + head(pts[-1], pts[-4], 4.2 * sc * 2.6, DNA_D))
-        stub = wave_pts(x - w / 2, y, w * .12, 9 * sc, 2.5 * .12)
+        stub = wave_pts(x - w / 2, y, w * .1, 9 * sc, 2.5 * .1)
         c = f'<path d="{poly(stub)}" fill="none" stroke="{DNA_D}" stroke-width="{4.2*sc}" stroke-linecap="round"/>'
         return a + b + c
     if kind == "dsRNA":
@@ -444,3 +444,282 @@ def apply(src, edits):
         back = back.replace(b, orig)
     assert back == src, "removing the figures does not give the source back"
     return out
+
+
+# ===================================================================================================== bacterial figures
+# Shared by MCB2000-A, MCB3020-A and MCB3020B. Every label is a term the pages use; no figure carries a number the
+# page does not state.
+import random as _random
+
+
+def _rod(x, y, ang, fill, L=13, Wd=6.5):
+    return (f'<rect x="{x - L/2:.1f}" y="{y - Wd/2:.1f}" width="{L}" height="{Wd}" rx="{Wd/2}" fill="{fill}" '
+            f'transform="rotate({ang:.0f} {x:.1f} {y:.1f})"/>')
+
+
+def _flask(L):
+    """An Erlenmeyer flask of medium; returns (svg, sampler) where sampler(n, seed) gives points in the liquid."""
+    if L == "w":
+        cx, top, neck, bot, half = 636, 52, 16, 262, 92
+        liq = 150
+    else:
+        cx, top, neck, bot, half = 150, 282, 12, 398, 70
+        liq = 330
+    nb = top + (bot - top) * .3
+    d = (f"M{cx-neck} {top} L{cx-neck} {nb:.0f} L{cx-half} {bot-10} Q{cx-half} {bot} {cx-half+12} {bot} L{cx+half-12} {bot} "
+         f"Q{cx+half} {bot} {cx+half} {bot-10} L{cx+neck} {nb:.0f} L{cx+neck} {top} Z")
+    # liquid: the flask's shape below the liquid line
+    def wx(y):
+        if y <= nb:
+            return neck
+        return neck + (half - neck) * (y - nb) / (bot - 10 - nb)
+    lw = wx(liq)
+    liquid = (f'<path d="M{cx-lw:.1f} {liq} L{cx-half} {bot-10} Q{cx-half} {bot} {cx-half+12} {bot} L{cx+half-12} {bot} '
+              f'Q{cx+half} {bot} {cx+half} {bot-10} L{cx+lw:.1f} {liq} Z" fill="#fbf0c9"/>'
+              f'<path d="M{cx-lw:.1f} {liq} L{cx+lw:.1f} {liq}" stroke="#e8cf86" stroke-width="2"/>')
+    glass = (f'<path d="{d}" fill="#f4f9fd" stroke="#8aa3bd" stroke-width="2.4" stroke-linejoin="round"/>'
+             f'<rect x="{cx-neck-4}" y="{top-6}" width="{2*neck+8}" height="8" rx="2" fill="#d8e3ee" stroke="#8aa3bd" stroke-width="1.6"/>')
+    def sample(n, seed):
+        r = _random.Random(seed)
+        pts = []
+        while len(pts) < n:
+            y = r.uniform(liq + 10, bot - 10)
+            x = r.uniform(cx - wx(y) + 10, cx + wx(y) - 10)
+            if all((x - a) ** 2 + (y - b) ** 2 > 120 for a, b in pts):
+                pts.append((x, y))
+        return pts
+    return glass + liquid, sample
+
+
+GPLOT = {"w": (70, 470, 50, 250), "t": (46, 286, 40, 226)}
+
+
+def _gp(L, u, v):
+    x0, x1, yt, yb = GPLOT[L]
+    return (x0 + (x1 - x0) * u, yb - (yb - yt) * v)
+
+
+def _gseg(L, pts, s, width=5, color="#111", dash=None):
+    d = "M" + " L".join("%.1f %.1f" % _gp(L, u, v) for u, v in pts)
+    da = f' stroke-dasharray="{dash}"' if dash else ""
+    return (f'<g data-s="{s}" class="ar"><path class="dr" pathLength="1" d="{d}" fill="none" stroke="{color}" '
+            f'stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"{da}/></g>')
+
+
+def _smooth(pts, n=10):
+    out = [pts[0]]
+    for i in range(len(pts) - 1):
+        p0 = pts[max(0, i - 1)]; p1 = pts[i]; p2 = pts[i + 1]; p3 = pts[min(len(pts) - 1, i + 2)]
+        for j in range(1, n + 1):
+            t = j / n; t2 = t * t; t3 = t2 * t
+            out.append(tuple(.5 * ((2 * p1[c]) + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2
+                                  + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3) for c in range(2)))
+    return out
+
+
+# phase: (name, u0, u1, band colour, label colour)
+PHASES = [("Lag", .0, .2, "#eef2f8", "#3d5a80"), ("Log (exponential)", .2, .53, "#e3f4e6", "#2f7a3c"),
+          ("Stationary", .53, .78, "#fcf3dc", "#9a6a00"), ("Death", .78, 1.0, "#fbe6e6", "#b0302a")]
+CURVE = [(.02, .16), (.12, .165), (.2, .19), (.24, .25), (.5, .76), (.54, .8), (.6, .815), (.72, .815), (.78, .79),
+         (.82, .74), (.98, .5)]
+
+
+def growth_svg(L, ylab):
+    o = []
+    x0, x1, yt, yb = GPLOT[L]
+    small = L == "t"
+    fs = 11.5 if small else 12.5
+    for i, (name, u0, u1, band, col) in enumerate(PHASES):
+        s = [0, 1, 3, 4][i]          # the generation-time step (2) adds no new phase
+        bx0, _ = _gp(L, u0, 0); bx1, _ = _gp(L, u1, 0)
+        o.append(f'<g data-s="{s}"><rect x="{bx0:.1f}" y="{yt}" width="{bx1-bx0:.1f}" height="{yb-yt}" fill="{band}"/>'
+                 + (text((bx0 + bx1) / 2, yt + 16, name if not (small and i == 1) else ["Log", "(exponential)"], fs, 900, col)
+                    if True else "") + "</g>")
+    o.append(f'<path d="M{x0} {yt-6} L{x0} {yb} L{x1+6} {yb}" fill="none" stroke="#111" stroke-width="2"/>')
+    ylx = x0 - 14
+    o.append(text(ylx, (yt + yb) / 2, ylab, fs, 800, INK).replace("<text ", f'<text transform="rotate(-90 {ylx} {(yt+yb)/2})" '))
+    o.append(text(x1 + 4, yb + 20, "Time", 13, 800, INK, "end"))
+    pts = _smooth(CURVE, 8)
+    cuts = [0, .2, .53, .78, 1.01]
+    for i in range(4):
+        seg = [p for p in pts if cuts[i] - .001 <= p[0] <= cuts[i + 1] + .02]
+        if i:
+            prev = [p for p in pts if p[0] <= cuts[i]][-1]
+            seg = [prev] + seg
+        o.append(_gseg(L, seg, [0, 1, 3, 4][i], 4.6))
+    # generation time: equal steps in time, each one a doubling
+    stair = []
+    u = .27
+    for j in range(3):
+        a = _gp(L, u, .25 + (u - .24) / (.5 - .24) * .51)
+        u2 = u + .065
+        b = _gp(L, u2, .25 + (u2 - .24) / (.5 - .24) * .51)
+        stair.append(f'<path d="M{a[0]:.1f} {a[1]:.1f} L{b[0]:.1f} {a[1]:.1f} L{b[0]:.1f} {b[1]:.1f}" fill="none" stroke="#c0262d" '
+                     f'stroke-width="2" stroke-dasharray="4 3"/>')
+        if j == 0:
+            stair.append(text((a[0] + b[0]) / 2, a[1] + 15, "GT", fs, 900, "#c0262d"))
+            stair.append(text(b[0] + 5, (a[1] + b[1]) / 2 + 4, "doubles", fs - 1, 800, "#c0262d", "start"))
+        u = u2
+    o.append(f'<g data-s="2" class="pop">{"".join(stair)}</g>')
+    # the culture itself
+    fl, sample = _flask(L)
+    if L == "w":
+        o.append(text(636, 34, "In the culture", 12.5, 800, INK))
+    else:
+        o.append(text(150, 266, "In the culture", 12, 800, INK))
+    o.append(fl)
+    sets = [(0, 1, 6, 0, 0), (1, 3, 18, 0, 0), (3, 4, 34, 9, 8), (4, 9, 34, 26, 8)]
+    for k, (s, u_, n, dead, waste) in enumerate(sets):
+        pts_ = sample(n + waste, 11 + k)
+        r = _random.Random(5 + k)
+        g = ""
+        for j, (x, y) in enumerate(pts_[:n]):
+            g += _rod(x, y, r.uniform(0, 180), "#b6bcc6" if j < dead else "#3f86c9", 14 if k else 11, 6.5 if k else 6)
+        for x, y in pts_[n:]:
+            g += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="#a0742c" fill-opacity=".75"/>'
+        uu = f' data-u="{u_}"' if u_ < 9 else ""
+        o.append(f'<g data-s="{s}"{uu}>{g}</g>')
+    # key
+    if L == "w":
+        ky = 286
+        o.append(f'<g data-s="3">{_rod(560, ky-4, 0, "#3f86c9")}{text(572, ky, "living", 11, 700, INK, "start")}'
+                 f'{_rod(624, ky-4, 0, "#b6bcc6")}{text(636, ky, "dead", 11, 700, INK, "start")}'
+                 f'<circle cx="684" cy="{ky-4}" r="3" fill="#a0742c"/>{text(692, ky, "waste", 11, 700, INK, "start")}</g>')
+        W, Hh = 760, 296
+    else:
+        ky = 414
+        o.append(f'<g data-s="3">{_rod(78, ky-4, 0, "#3f86c9")}{text(90, ky, "living", 11, 700, INK, "start")}'
+                 f'{_rod(140, ky-4, 0, "#b6bcc6")}{text(152, ky, "dead", 11, 700, INK, "start")}'
+                 f'<circle cx="198" cy="{ky-4}" r="3" fill="#a0742c"/>{text(206, ky, "waste", 11, 700, INK, "start")}</g>')
+        W, Hh = 300, 422
+    return svg(W, Hh, "".join(o), "P-" + L, "Bacterial growth curve in a batch culture: lag, log (exponential), stationary and death phases")
+
+
+GROWTH_STEPS = [
+    ("Lag", "The cells are adjusting to the fresh medium and building the enzymes they need, so their number barely changes yet."),
+    ("Log", "Now every cell divides at the top speed it can manage. Steady doubling at a fixed pace plots as a straight line on a log scale."),
+    ("Generation time", "Along that line, every equal step in time is one generation (GT) and one doubling. That steady pace is why GT is measured here."),
+    ("Stationary", "Nutrients run short and waste builds up. Cells still divide, but as many die, so the count holds level."),
+    ("Death", "Deaths now outpace divisions, and the number of living cells falls."),
+]
+
+
+def growth_block(prefix, img=None, ylab="Log of number of cells"):
+    return block(prefix, "The Bacterial Growth Curve",
+                 [{"name": "", "wide": growth_svg("w", ylab), "tall": growth_svg("t", ylab), "steps": GROWTH_STEPS}],
+                 img=img, maxw=920)
+
+
+# ----------------------------------------------------------------------------------------------------- Gram stain
+CV, CVI, CLEAR, PINK = "#8a4fc0", "#5b2386", "#f3efe6", "#e36d9b"
+REAGENT = [None, ("Crystal violet", CV), ("Iodine", "#9a6b1f"), ("Alcohol", "#cfe7f5"), ("Safranin", "#d9446f")]
+
+
+def _cellrod(cx, cy, Lr, h, fill):
+    r = h / 2
+    return f'<rect x="{cx-Lr/2:.1f}" y="{cy-r:.1f}" width="{Lr}" height="{h}" rx="{r}" fill="{fill}"/>'
+
+
+def gram_svg(L, decol):
+    o = []
+    if L == "w":
+        W, Hh = 760, 300
+        cells = [(220, 200, 280, 116, True), (540, 200, 280, 116, False)]
+        dx, dy = 380, 22
+        fsz, lab_y = 14, 112
+    else:
+        W, Hh = 300, 330
+        cells = [(150, 140, 230, 74, True), (150, 262, 230, 74, False)]
+        dx, dy = 272, 18
+        fsz, lab_y = 12.5, None
+    # slide
+    if L == "w":
+        o.append('<rect x="40" y="128" width="680" height="148" rx="6" fill="#eef5fb" stroke="#c6d6e6" stroke-width="1.5"/>')
+    else:
+        o.append('<rect x="14" y="88" width="272" height="228" rx="6" fill="#eef5fb" stroke="#c6d6e6" stroke-width="1.5"/>')
+    states = {True: [CLEAR, CV, CVI, CVI, CVI], False: [CLEAR, CV, CVI, CLEAR, PINK]}
+    for (cx, cy, Lr, h, pos) in cells:
+        wall = 12 if pos else 3.5
+        if L == "t":
+            wall = 9 if pos else 3
+        # stained cytoplasm and wall colour, one layer per state
+        for k, col in enumerate(states[pos]):
+            last = k + 1 < 5 and states[pos][k + 1] == col
+            # draw a state layer that lasts while the colour is unchanged
+            if k and states[pos][k - 1] == col:
+                continue
+            u = next((j for j in range(k + 1, 5) if states[pos][j] != col), None)
+            uu = f' data-u="{u}"' if u is not None else ""
+            body = (_cellrod(cx, cy, Lr, h, "#fff") + _cellrod(cx, cy, Lr, h, col if col != CLEAR else "#faf7f0")
+                    + (f'<rect x="{cx-Lr/2:.1f}" y="{cy-h/2:.1f}" width="{Lr}" height="{h}" rx="{h/2}" fill="none" '
+                       f'stroke="{col if col != CLEAR else "#c9c2b4"}" stroke-opacity="{.85 if col != CLEAR else 1}" stroke-width="{wall}"/>'))
+            if col != CLEAR:
+                rr = _random.Random(int(cx + cy))
+                for j in range(26 if L == "w" else 16):
+                    px = rr.uniform(cx - Lr / 2 + h * .45, cx + Lr / 2 - h * .45); py = rr.uniform(cy - h * .3, cy + h * .3)
+                    if k == 2 or (k >= 2 and col == CVI):
+                        body += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.3" fill="#3b0f5c" fill-opacity=".55"/>'
+            o.append(f'<g data-s="{k}"{uu}>{body}</g>')
+        # membrane just inside the wall (both), outer membrane outside a thin wall (gram-negative)
+        ins = wall / 2 + 3
+        o.append(f'<rect x="{cx-Lr/2+ins:.1f}" y="{cy-h/2+ins:.1f}" width="{Lr-2*ins:.1f}" height="{h-2*ins:.1f}" rx="{h/2-ins:.1f}" '
+                 f'fill="none" stroke="#6b5a45" stroke-width="1.4" stroke-opacity=".7"/>')
+        if not pos:
+            om = 5
+            outer = (f'x="{cx-Lr/2-om:.1f}" y="{cy-h/2-om:.1f}" width="{Lr+2*om:.1f}" height="{h+2*om:.1f}" rx="{h/2+om:.1f}" fill="none" '
+                     f'stroke="#6b5a45" stroke-width="2"')
+            o.append(f'<g data-s="0" data-u="3"><rect {outer}/></g>')
+            o.append(f'<g data-s="3"><rect {outer} stroke-dasharray="3 7" stroke-opacity=".55"/></g>')
+        name = "Gram-positive" if pos else "Gram-negative"
+        if L == "w":
+            o.append(text(cx, cy - h / 2 - 22, name, 15, 900, INK))
+            o.append(f'<g data-s="0" data-u="1">' + text(cx, cy + h / 2 + 26 if False else cy + 4,
+                     "thick peptidoglycan wall" if pos else "thin wall + outer membrane", 12.5, 800, "#6b5a45") + "</g>")
+        else:
+            o.append(text(cx, cy - h / 2 - 14, name, 13.5, 900, INK))
+            o.append(f'<g data-s="0" data-u="1">' + text(cx, cy + 4, "thick wall" if pos else "thin wall + outer membrane",
+                     11.5, 800, "#6b5a45") + "</g>")
+        # the colour each ends up, on the last step
+        o.append(f'<g data-s="4" class="pop">' + text(cx, cy + 5, "purple" if pos else "pink / red", fsz, 900, "#fff") + "</g>")
+    # dropper and the reagent of the step
+    for k in range(1, 5):
+        nm, col = REAGENT[k]
+        if k == 3:
+            nm = decol
+        dr = (f'<path d="M{dx-9} {dy} L{dx+9} {dy} L{dx+9} {dy+26} L{dx+4} {dy+40} L{dx-4} {dy+40} L{dx-9} {dy+26} Z" fill="#e9eef4" stroke="#6b7383" stroke-width="1.6"/>'
+              f'<rect x="{dx-11}" y="{dy-14}" width="22" height="16" rx="6" fill="#2f3b4c"/>'
+              f'<path d="M{dx-8} {dy+12} L{dx+8} {dy+12} L{dx+8} {dy+26} L{dx+4} {dy+38} L{dx-4} {dy+38} L{dx-8} {dy+26} Z" fill="{col}"/>')
+        drops = "".join(f'<circle class="drop" style="animation-delay:{j*.45:.2f}s" cx="{dx}" cy="{dy+48}" r="4" fill="{col}" stroke="#555" stroke-opacity=".3"/>'
+                        for j in range(3))
+        if L == "w":
+            lab = text(dx + 22, dy + 24, nm, 15, 900, INK, "start")
+        else:
+            lab = text(dx - 18, dy + 22, nm, 13, 900, INK, "end")
+        o.append(f'<g data-s="{k}" data-u="{k+1}">{dr}{drops}{lab}</g>')
+    return svg(W, Hh, "".join(o), "P-" + L, "Gram stain: a Gram-positive and a Gram-negative cell through crystal violet, iodine, decolorizer and safranin")
+
+
+GRAM_CSS = """
+.P .drop { opacity:0; }
+.P.js .now .drop { animation:P-drip 1.35s ease-in infinite; }
+@keyframes P-drip { 0% { opacity:0; transform:translateY(0); } 15% { opacity:1; } 80% { opacity:1; } 100% { opacity:0; transform:translateY(46px); } }
+@media (max-width:640px) { @keyframes P-drip { 0% { opacity:0; transform:translateY(0); } 15% { opacity:1; } 100% { opacity:0; transform:translateY(30px); } } }
+"""
+
+
+def gram_steps(decol):
+    return [
+        ("Smear", "Two kinds of cell on one heat-fixed smear. Unstained they look alike, but a Gram-positive wall is thick peptidoglycan, and a Gram-negative wall is thin, inside an outer membrane."),
+        ("Crystal violet", "The primary stain floods the slide, and both kinds of cell turn purple."),
+        ("Iodine", "Iodine locks crystal violet into large dye-iodine complexes inside the cells. Both are still purple."),
+        (decol, "The decolorizer dissolves the outer membrane, and the thin wall cannot hold the complexes, so Gram-negative cells lose their color. The thick wall holds it in Gram-positive cells."),
+        ("Safranin", "The red counterstain colors the now-clear Gram-negative cells pink to red. Gram-positive cells stay purple."),
+    ]
+
+
+def gram_block(prefix, decol="Alcohol"):
+    b = block(prefix, "The Gram Stain, Step by Step",
+              [{"name": "", "wide": gram_svg("w", decol), "tall": gram_svg("t", decol), "steps": gram_steps(decol)}],
+              maxw=880)
+    css = GRAM_CSS.replace(".P", "." + prefix).replace("P-drip", prefix + "-drip")
+    return b.replace("</style>", css + "</style>", 1)

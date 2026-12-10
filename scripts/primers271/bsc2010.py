@@ -16,6 +16,8 @@
 
 The original images are kept untouched in each figure's <noscript>.
 """
+import html as H
+import json
 import os
 import sys
 
@@ -54,9 +56,202 @@ def hydrolysis(img):
                 HYD_STEPS, js("bsc2010_hydrolysis.js"), img, wide=(720, 380), narrow=(360, 330))
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# 2. Plant vs animal cell: a sort that builds the Venn diagram
+# ---------------------------------------------------------------------------------------------------------------
+# (name, region, why) -- region a = animal only, b = both, p = plant only. Every placement is one the page makes.
+VENN = [
+    ("Cell membrane", "b", "Every cell, plant or animal, is bounded by a cell membrane."),
+    ("Nucleus", "b", "Both are eukaryotic cells, and both keep their chromosomes in a nucleus."),
+    ("Ribosomes", "b", "Both build proteins on ribosomes, free in the cytosol or bound to the ER."),
+    ("Endoplasmic reticulum", "b", "The ER belongs to the endomembrane system, which both kinds of cell have."),
+    ("Golgi apparatus", "b", "The Golgi is part of the shared endomembrane system: it modifies and ships ER products."),
+    ("Mitochondria", "b", "Plant cells respire too, so they carry mitochondria as well as chloroplasts."),
+    ("Cytoskeleton", "b", "Both need this scaffolding to hold their shape and move organelles around."),
+    ("Extracellular matrix", "a", "Animal cells sit in an extracellular matrix; plant cells have a wall instead."),
+    ("Tight junctions", "a", "One of the three junctions found between animal cells. Plant cells connect only by plasmodesmata."),
+    ("Desmosomes", "a", "Anchoring junctions between animal cells. Plant cells connect only by plasmodesmata."),
+    ("Gap junctions", "a", "One of the three junctions found between animal cells. Plant cells connect only by plasmodesmata."),
+    ("Cell wall", "p", "Of these two, only plant cells build a cell wall outside the membrane."),
+    ("Chloroplasts", "p", "Chloroplasts carry out photosynthesis, which animal cells do not do."),
+    ("Plasmodesmata", "p", "The only junctions plant cells have: channels that let cytoplasm flow between neighbours."),
+]
+VENN_ORDER = [10, 3, 12, 0, 7, 5, 13, 1, 9, 4, 11, 6, 8, 2]   # the order the cards are dealt: mixed, not grouped
+assert sorted(VENN_ORDER) == list(range(len(VENN)))
+
+VENN_CSS = r"""
+.bh-venn { --ink:#1c2a44; --muted:#5b6474; --rule:#d6e2f0; --navy:#003366; --sky:#e6f2ff; --an:#c2571a; --pl:#2e7d32;
+  max-width:860px; margin:20px auto; padding:14px 14px 12px; background:#fff; border:1px solid var(--rule); border-radius:12px;
+  box-sizing:border-box; font-family:"Red Hat Display", system-ui, sans-serif; color:var(--ink); clear:both; box-shadow:0 4px 18px rgba(0,51,102,.08); }
+.bh-venn * { box-sizing:border-box; }
+.bh-venn .bh-venn-title { font-weight:800; font-size:1.04rem; margin:0 0 2px; color:var(--navy); }
+.bh-venn .bh-venn-lede { font-size:.9rem; color:var(--muted); margin:0 0 10px; }
+.bh-venn .bh-venn-deal { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.bh-venn .bh-venn-card { flex:1 1 220px; min-height:44px; display:flex; align-items:center; justify-content:center; padding:6px 14px; border-radius:10px;
+  background:var(--sky); border:2px dashed #9fbbe0; font-weight:900; font-size:1.08rem; color:var(--navy); text-align:center; }
+.bh-venn .bh-venn-card.shake { animation:bh-venn-shake .42s; border-color:#c62828; }
+.bh-venn .bh-venn-card.done { border-style:solid; border-color:#9fbbe0; color:var(--muted); font-weight:700; font-size:.95rem; }
+@keyframes bh-venn-shake { 20% { transform:translateX(-7px); } 45% { transform:translateX(6px); } 70% { transform:translateX(-4px); } 90% { transform:translateX(2px); } }
+.bh-venn .bh-venn-go { display:flex; gap:6px; flex:2 1 300px; }
+.bh-venn button { font:inherit; font-size:.92rem; font-weight:800; min-height:44px; padding:6px 12px; border-radius:9px; cursor:pointer; flex:1;
+  border:1.5px solid #c5d2e4; background:#fff; color:var(--navy); -webkit-tap-highlight-color:transparent; line-height:1.15; }
+.bh-venn button[data-r=a] { color:var(--an); border-color:#efc3a6; }
+.bh-venn button[data-r=p] { color:var(--pl); border-color:#b4d7b6; }
+.bh-venn button[data-r=b] { color:#5a3d8a; border-color:#cdbfe3; }
+.bh-venn button:hover:not(:disabled) { background:#f4f8fd; }
+.bh-venn button:focus { outline:none; }
+.bh-venn button:focus-visible { outline:2px solid #2a78d6; outline-offset:2px; }
+.bh-venn button:disabled { opacity:.4; cursor:default; }
+.bh-venn .bh-venn-say { margin:8px 0 6px; min-height:2.9em; font-size:.93rem; line-height:1.42; padding:5px 10px; border-left:4px solid var(--rule); border-radius:0 6px 6px 0; }
+.bh-venn .bh-venn-say.ok { border-left-color:#2e7d32; background:#f1f8f1; }
+.bh-venn .bh-venn-say.no { border-left-color:#c62828; background:#fdf2f1; }
+.bh-venn .bh-venn-say b { font-weight:900; }
+.bh-venn svg { display:block; width:100%; height:auto; }
+.bh-venn svg .rg { cursor:pointer; transition:fill-opacity .25s; }
+.bh-venn svg .rg.flash-ok { fill-opacity:.42; }
+.bh-venn svg .rg.flash-no { fill:#c62828 !important; fill-opacity:.25; }
+.bh-venn svg text { font-family:"Red Hat Display", system-ui, sans-serif; }
+.bh-venn svg .it { font-weight:800; fill:var(--ink); opacity:0; transition:opacity .45s, transform .45s; transform-box:fill-box; transform-origin:center; transform:scale(.6); }
+.bh-venn svg .it.on { opacity:1; transform:none; }
+.bh-venn svg .it.new { fill:var(--navy); }
+.bh-venn .bh-venn-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 0; }
+.bh-venn .bh-venn-n { flex:1 1 auto; font-size:.86rem; font-weight:800; color:var(--muted); }
+.bh-venn .bh-venn-foot button { flex:0 0 auto; }
+.bh-venn .bh-venn-wide { display:block; } .bh-venn .bh-venn-tall { display:none; }
+@media (max-width:600px) {
+  .bh-venn { padding:10px 8px 10px; margin:16px 0; }
+  .bh-venn .bh-venn-wide { display:none; } .bh-venn .bh-venn-tall { display:block; }
+  .bh-venn .bh-venn-go button { padding:6px 4px; font-size:.86rem; }
+  .bh-venn .bh-venn-lede { display:none; }
+}
+@media (prefers-reduced-motion: reduce) { .bh-venn svg .it { transition:none; } .bh-venn .bh-venn-card.shake { animation:none; } }
+"""
+
+
+VENN_LAYOUT = {
+    "wide": dict(vb=(720, 380), A=(255, 200, 215, 165), P=(465, 200, 215, 165), size=15,
+                 tA=(146, 108), tP=(574, 108), tB=(360, 102),
+                 a=lambda i: (136, 148 + i * 28), b=lambda i: (360, 200 + (i - 3) * 25), p=lambda i: (584, 148 + i * 28)),
+    "tall": dict(vb=(360, 500), A=(180, 170, 165, 160), P=(180, 330, 165, 160), size=15,
+                 tA=(180, 40), tP=(180, 464), tB=(180, 182),
+                 a=lambda i: (180, 70 + i * 23), b=lambda i: (180, 199 + i * 19.2), p=lambda i: (180, 366 + i * 23)),
+}
+
+
+def venn_svg(kind):
+    L = VENN_LAYOUT[kind]
+    W, Hh = L["vb"]
+    (ax, ay, arx, ary), (px, py, prx, pry) = L["A"], L["P"]
+    s = kind[0]
+    out = [f'<svg class="bh-venn-{kind}" viewBox="0 0 {W} {Hh}" role="img" aria-label="Venn diagram: animal cells on one side, '
+           f'plant cells on the other, structures both share in the overlap">',
+           f'<defs><clipPath id="bhv-cA{s}"><ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}"/></clipPath>'
+           f'<mask id="bhv-nP{s}"><rect width="{W}" height="{Hh}" fill="#fff"/><ellipse cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#000"/></mask>'
+           f'<mask id="bhv-nA{s}"><rect width="{W}" height="{Hh}" fill="#fff"/><ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="#000"/></mask></defs>',
+           f'<ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="#fbe2d0" fill-opacity=".65"/>',
+           f'<ellipse cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#d5ecd6" fill-opacity=".65"/>',
+           f'<ellipse class="rg" data-r="a" cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="#c2571a" fill-opacity="0" mask="url(#bhv-nP{s})"/>',
+           f'<ellipse class="rg" data-r="p" cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#2e7d32" fill-opacity="0" mask="url(#bhv-nA{s})"/>',
+           f'<ellipse class="rg" data-r="b" cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#6a4c9c" fill-opacity="0" clip-path="url(#bhv-cA{s})"/>',
+           f'<ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="none" stroke="#c2571a" stroke-width="2.5" pointer-events="none"/>',
+           f'<ellipse cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="none" stroke="#2e7d32" stroke-width="2.5" pointer-events="none"/>',
+           f'<text x="{L["tA"][0]}" y="{L["tA"][1]}" text-anchor="middle" font-size="{L["size"] + 3}" font-weight="900" fill="#c2571a" pointer-events="none">Animal cells</text>',
+           f'<text x="{L["tP"][0]}" y="{L["tP"][1]}" text-anchor="middle" font-size="{L["size"] + 3}" font-weight="900" fill="#2e7d32" pointer-events="none">Plant cells</text>',
+           f'<text x="{L["tB"][0]}" y="{L["tB"][1]}" text-anchor="middle" font-size="{L["size"] - 2}" font-weight="900" fill="#6a4c9c" pointer-events="none" letter-spacing=".06em">BOTH</text>']
+    n = {"a": 0, "b": 0, "p": 0}
+    for i, (name, r, _) in enumerate(VENN):
+        x, y = L[r](n[r]); n[r] += 1
+        out.append(f'<text class="it" data-i="{i}" x="{x}" y="{y}" text-anchor="middle" dominant-baseline="middle" '
+                   f'font-size="{L["size"]}" pointer-events="none">{H.escape(name)}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+VENN_JS = r"""
+(function () {
+  var root = document.getElementById('bh-venn'); if (!root) return;
+  var D = JSON.parse(root.querySelector('.bh-venn-data').textContent), IT = D.items, ORD = D.order;
+  var card = root.querySelector('.bh-venn-card'), say = root.querySelector('.bh-venn-say'), nEl = root.querySelector('.bh-venn-n');
+  var go = root.querySelectorAll('.bh-venn-go button'), allB = root.querySelector('.bh-venn-all'), resetB = root.querySelector('.bh-venn-reset');
+  var NAME = { a: 'Animal only', b: 'Both', p: 'Plant only' };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var placed = {}, timer = 0, tries = 0;
+  function cur() { for (var j = 0; j < ORD.length; j++) if (!placed[ORD[j]]) return ORD[j]; return -1; }
+  function count() { return Object.keys(placed).length; }
+  function flash(r, ok) {
+    root.querySelectorAll('.rg[data-r=' + r + ']').forEach(function (el) { var c = ok ? 'flash-ok' : 'flash-no'; el.classList.add(c); setTimeout(function () { el.classList.remove(c); }, 650); });
+  }
+  function place(i, quiet) {
+    placed[i] = 1;
+    root.querySelectorAll('.it').forEach(function (el) { el.classList.remove('new'); });
+    root.querySelectorAll('.it[data-i="' + i + '"]').forEach(function (el) { el.classList.add('on'); if (!quiet) el.classList.add('new'); });
+  }
+  function ui() {
+    var c = cur(), n = count();
+    card.classList.toggle('done', c < 0);
+    card.textContent = c < 0 ? 'All sorted: this is the finished diagram.' : IT[c][0];
+    go.forEach(function (b) { b.disabled = c < 0; });
+    allB.disabled = c < 0; resetB.disabled = n === 0;
+    nEl.textContent = n + ' of ' + IT.length + ' placed';
+    root.setAttribute('data-placed', n);
+  }
+  function choose(r) {
+    var i = cur(); if (i < 0 || timer) return;
+    if (IT[i][1] === r) {
+      place(i); flash(r, true); tries = 0;
+      say.className = 'bh-venn-say ok'; say.innerHTML = '<b>' + NAME[r] + '.</b> ' + IT[i][2];
+    } else {
+      tries++; flash(r, false); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      say.className = 'bh-venn-say no';
+      say.innerHTML = tries > 1 ? '<b>It goes in ' + NAME[IT[i][1]] + '.</b> ' + IT[i][2] : '<b>Not ' + NAME[r] + '.</b> Think about which kind of cell the chapter gives it to, then try again.';
+    }
+    ui();
+  }
+  go.forEach(function (b) { b.addEventListener('click', function () { choose(b.dataset.r); }); });
+  root.querySelectorAll('svg').forEach(function (svg) {
+    svg.addEventListener('click', function (e) {
+      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; var m = svg.getScreenCTM(); if (!m) return; var q = pt.matrixTransform(m.inverse());
+      function inE(el) { var cx = +el.getAttribute('cx'), cy = +el.getAttribute('cy'), rx = +el.getAttribute('rx'), ry = +el.getAttribute('ry'); return Math.pow((q.x - cx) / rx, 2) + Math.pow((q.y - cy) / ry, 2) <= 1; }
+      var a = inE(svg.querySelector('.rg[data-r=a]')), p = inE(svg.querySelector('.rg[data-r=p]'));
+      if (a || p) choose(a && p ? 'b' : a ? 'a' : 'p');
+    });
+  });
+  allB.addEventListener('click', function () {
+    if (timer) return; say.className = 'bh-venn-say'; say.innerHTML = 'Everything a plant cell and an animal cell share sits in the overlap: far more than what sets them apart.';
+    (function next() { var i = cur(); if (i < 0) { timer = 0; ui(); return; } place(i); flash(IT[i][1], true); ui(); timer = setTimeout(next, reduce ? 0 : 280); })();
+  });
+  resetB.addEventListener('click', function () {
+    clearTimeout(timer); timer = 0; placed = {}; tries = 0;
+    root.querySelectorAll('.it').forEach(function (el) { el.classList.remove('on', 'new'); });
+    say.className = 'bh-venn-say'; say.innerHTML = D.hello; ui();
+  });
+  say.innerHTML = D.hello; ui();
+})();
+"""
+
+
+def venn(img):
+    data = {"items": [list(v) for v in VENN], "order": VENN_ORDER,
+            "hello": "Sort each structure into the diagram. Use the three buttons, or tap the part of the diagram where it belongs."}
+    return (f'<div class="bh-venn" id="bh-venn">\n<style>{VENN_CSS}</style>\n'
+            f'<p class="bh-venn-title">Animal Cell, Plant Cell, or Both?</p>\n'
+            f'<p class="bh-venn-lede">Each structure below is one the chapter names. Place it, and the diagram fills in.</p>\n'
+            f'<div class="bh-venn-deal"><div class="bh-venn-card" aria-live="polite"></div>'
+            f'<div class="bh-venn-go" role="group" aria-label="Where does it belong?">'
+            f'<button type="button" data-r="a">Animal only</button><button type="button" data-r="b">Both</button>'
+            f'<button type="button" data-r="p">Plant only</button></div></div>\n'
+            f'<p class="bh-venn-say" aria-live="polite"></p>\n'
+            f'{venn_svg("wide")}{venn_svg("tall")}<noscript>{img}</noscript>\n'
+            f'<div class="bh-venn-foot"><span class="bh-venn-n"></span>'
+            f'<button type="button" class="bh-venn-all">Show all</button><button type="button" class="bh-venn-reset">Start over</button></div>\n'
+            f'<script type="application/json" class="bh-venn-data">{json.dumps(data)}</script>\n'
+            f'<script>{VENN_JS}</script>\n</div>')
+
+
 def build(src):
     p = Page(src)
     p.replace_img("BSC2010-252b-Overview-01-sucrose-hydrolysis-reaction.png", hydrolysis)
+    p.replace_img("BSC2010-252b-Overview-02-animal-plant-cell-venn-diagram.png", venn)
     return p
 
 
