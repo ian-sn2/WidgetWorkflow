@@ -1,13 +1,13 @@
   // ---------- alternation of generations: one trip round the cycle ----------
   var D2 = Math.PI / 180;
   var LAYW = { c: [360, 205], rx: 235, ry: 150, sc: 1,
-    lab: { spo: [404, 352, 'left'], spg: [582, 297, 'left'], spr: [570, 104, 'left'], gam: [430, 50, 'left'],
+    lab: { spo: [412, 386, 'left'], spg: [582, 297, 'left'], spr: [570, 104, 'left'], gam: [430, 50, 'left'],
       anth: [140, 92, 'right'], arch: [140, 130, 'right'], zyg: [140, 296, 'right'], emb: [242, 382, 'center'],
       mei: [582, 190, 'right'], fer: [138, 190, 'left'], mit: [[452, 96], [268, 96], [214, 312]] } };
-  var LAYN = { c: [180, 212], rx: 146, ry: 170, sc: .8,
-    lab: { spo: [180, 332, 'center'], spg: [282, 300, 'right'], spr: [272, 122, 'right'], gam: [180, 88, 'center'],
-      anth: [92, 98, 'left'], arch: [92, 120, 'left'], zyg: [82, 296, 'left'], emb: [96, 340, 'center'],
-      mei: [318, 198, 'right'], fer: [42, 198, 'left'], mit: [[232, 106], [128, 106], [118, 262]] } };
+  var LAYN = { c: [180, 212], rx: 146, ry: 170, sc: .8,          // label x here is mirrored at draw time, like the stations
+    lab: { spo: [204, 402, 'left'], spg: [280, 309, 'right'], spr: [270, 128, 'right'], gam: [180, 80, 'center'],
+      anth: [94, 96, 'left'], arch: [94, 114, 'left'], zyg: [78, 309, 'left'], emb: [120, 336, 'center'],
+      mei: [318, 198, 'right'], fer: [42, 198, 'left'], mit: [[290, 38], [70, 38], [42, 394]] } };
   var GREEN = '#2e7d32';
   // mirrored so the cycle runs as in the original figure: meiosis on the left, fertilization on the right
   function P(L, a) { return [L.c[0] - L.rx * Math.cos(a * D2), L.c[1] + L.ry * Math.sin(a * D2)]; }
@@ -72,9 +72,10 @@
     ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(255,152,0,.11)'; ctx.fill();
     ctx.setLineDash([6, 6]); ctx.lineWidth = 1.6; ctx.strokeStyle = '#7b8794'; ctx.beginPath(); ctx.moveTo(c[0] - L.rx - 26, c[1]); ctx.lineTo(c[0] + L.rx + 26, c[1]); ctx.stroke(); ctx.restore();
     lab(g.nar ? 'HAPLOID (n)' : 'HAPLOID (n)', c[0], c[1] - (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#1565c0', alpha: h0 });
-    lab('DIPLOID (2n)', c[0], c[1] + (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#e65100', alpha: h0 });
-    // dominance at the end: bryophyte balance first, then the later lineages'
+        // dominance at the end: bryophyte balance first, then the later lineages'
     var dm = k === 6 ? ss(.05, .3, f) * (1 - ss(.5, .8, f)) : 0, dl = k === 6 ? ss(.5, .8, f) : 0;
+    lab('DIPLOID (2n)', c[0], c[1] + (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#e65100', alpha: h0 * (g.nar ? 1 - Math.max(dm, dl) : 1) });
+    var by = c[1] + (g.nar ? 40 : 0);
     var gS = s * (1 + .7 * dm - .45 * dl), pS = s * (1 - .4 * dm + .75 * dl);
     // stations
     var spo = P(L, 90), spg = P(L, 35), spr = P(L, -40), gam = P(L, -90), gmt = P(L, -140), zyg = P(L, 145), emb = P(L, 118);
@@ -115,7 +116,7 @@
     mi.forEach(function (a, i) { lab('mitosis', g.W - L.lab.mit[i][0], L.lab.mit[i][1], { size: 12, weight: 700, color: '#5b6474', alpha: a }); });
     if (k === 6) {
       var t1 = dm, t2 = dl;
-      if (t1 > .05) lab(g.nar ? 'Bryophytes:\ngametophyte dominant' : 'Bryophytes: gametophyte dominant', c[0], c[1] - (g.nar ? 12 : 8) * 0 + 0, { size: g.nar ? 12.5 : 14, color: '#33691e', alpha: t1, box: '#f1f8e9', boxLine: '#c5e1a5' });
-      if (t2 > .05) lab(g.nar ? 'Later lineages:\nsporophyte dominant' : 'Later lineages: sporophyte dominant', c[0], c[1], { size: g.nar ? 12.5 : 14, color: '#e65100', alpha: t2, box: '#f3e5f5', boxLine: '#e1bee7' });
+      if (t1 > .05) lab(g.nar ? 'Bryophytes:\ngametophyte dominant' : 'Bryophytes: gametophyte dominant', c[0], by, { size: g.nar ? 11.5 : 14, color: '#33691e', alpha: t1, box: '#f1f8e9', boxLine: '#c5e1a5' });
+      if (t2 > .05) lab(g.nar ? 'Later lineages:\nsporophyte dominant' : 'Later lineages: sporophyte dominant', c[0], by, { size: g.nar ? 11.5 : 14, color: '#e65100', alpha: t2, box: '#f3e5f5', boxLine: '#e1bee7' });
     }
   }
