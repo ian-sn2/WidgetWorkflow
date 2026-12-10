@@ -118,6 +118,9 @@
     name('ant', g.nar ? 'Antipodal\ncells' : 'Antipodal cells', A(3, .6, .85) * until(5));
     if (k === 4) lab('Pollen tube', g.nar ? LAB.tube[2] : LAB.tube[0], g.nar ? LAB.tube[3] : LAB.tube[1], { size: g.nar ? 12.5 : 14, weight: 800, align: 'left', color: '#c77800', alpha: ss(.1, .3, f) * (1 - ss(.95, 1, f)) });
     // a running count while the nuclei multiply
-    if (k === 2) { var n = r3 > .5 ? 8 : r2 > .5 ? 4 : r1 > .5 ? 2 : 1, rd = r3 > .5 ? 3 : r2 > .5 ? 2 : r1 > .5 ? 1 : 0;
-      pill(n + (n === 1 ? ' nucleus' : ' nuclei') + (rd ? '  ·  mitosis ' + rd + ' of 3' : ''), g.nar ? 128 : 250, g.nar ? 404 : 364, { fill: '#0d1b5e', size: 12.5 }); }
+    // (each count crossfades into the next, and the pill fades in and out with its part)
+    var pa = k === 2 ? ss(0, .1, f) : k === 3 ? 1 - ss(0, .2, f) : 0;
+    if (pa > 0) { var u1 = ss(.4, .6, r1), u2 = ss(.4, .6, r2), u3 = ss(.4, .6, r3);
+      [[1 - u1, '1 nucleus'], [u1 * (1 - u2), '2 nuclei  ·  mitosis 1 of 3'], [u2 * (1 - u3), '4 nuclei  ·  mitosis 2 of 3'], [u3, '8 nuclei  ·  mitosis 3 of 3']].forEach(function (q) {
+        if (q[0] * pa > .01) pill(q[1], g.nar ? 128 : 250, g.nar ? 404 : 364, { fill: '#0d1b5e', size: 12.5, alpha: q[0] * pa }); }); }
   }

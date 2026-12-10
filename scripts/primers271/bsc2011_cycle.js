@@ -81,7 +81,7 @@
     // stations
     var spo = P(L, 90), spg = P(L, 35), spr = P(L, -40), gam = P(L, -90), gmt = P(L, -140), zyg = P(L, 145), emb = P(L, 118);
     var glowAt = function (p, on) { if (on > 0) glow(p[0], p[1], 34 * s, 'rgba(255,193,7,.55)', on); };
-    glowAt(spo, k === 5 ? ss(.7, 1, f) : 0); glowAt(gam, k === 2 ? ss(.6, 1, f) : 0);
+    glowAt(spo, k === 5 ? ss(.7, 1, f) : k === 6 ? 1 - ss(0, .2, f) : 0); glowAt(gam, k === 2 ? ss(.6, 1, f) : k === 3 ? 1 - ss(0, .2, f) : 0);
     sporophyte(spo[0], spo[1] - 4, pS * (k === 5 ? 1 + .15 * Math.sin(Math.PI * ss(.7, 1, f)) : 1), ss(.2, .6, F(0)));
     thallus(gam[0] - 30 * s, gam[1], gS, ss(.3, .7, F(0))); thallus(gam[0] + 30 * s, gam[1], gS, ss(.3, .7, F(0)));
     sporangium(spg[0], spg[1], s, k >= 1 ? ss(0, .25, F(1)) : 0);
