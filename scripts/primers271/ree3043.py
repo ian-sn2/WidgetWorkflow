@@ -36,13 +36,13 @@ assert round(1000 * 1.10 ** 5, 4) == 1610.5100
 
 CALCS = {
     "02-CalculatorInputExample": dict(hp="tvm", n="5", iyr="8", fv="7500", pyr="1", solve="PV", order="N,I/YR,PV,FV",
-                                      expect="-5,104.37"),
-    "04-Calculator1Year5Percent": dict(hp="tvm", n="1", iyr="5", pv="-1000", pmt="0", solve="FV", expect="1,050.0000"),
-    "05-Calculator5Years5Percent": dict(hp="tvm", n="5", iyr="5", pv="-1000", pmt="0", solve="FV", timeline="0",
+                                      disp="2", regs="typed", expect="-5,104.37"),
+    "04-Calculator1Year5Percent": dict(hp="tvm", n="1", iyr="5", pv="-1000", pmt="0", solve="FV", regs="typed", expect="1,050.0000"),
+    "05-Calculator5Years5Percent": dict(hp="tvm", n="5", iyr="5", pv="-1000", pmt="0", solve="FV", regs="typed", timeline="0",
                                         expect="1,276.2816"),
-    "07-Calculator5Years10Percent": dict(hp="tvm", n="5", iyr="10", pv="-1000", pmt="0", solve="FV", timeline="0",
+    "07-Calculator5Years10Percent": dict(hp="tvm", n="5", iyr="10", pv="-1000", pmt="0", solve="FV", regs="typed", timeline="0",
                                          expect="1,610.5100"),
-    "09-CalculatorSolveInterestRate": dict(hp="tvm", n="5", iyr="0", pv="-1000", pmt="0", fv="1610.51", solve="I/YR",
+    "09-CalculatorSolveInterestRate": dict(hp="tvm", n="5", iyr="0", pv="-1000", pmt="0", fv="1610.51", regs="typed", solve="I/YR",
                                            expect="10.0000"),
 }
 
@@ -65,8 +65,53 @@ HP_WRAP_CSS = """<style>
   .p271hp .hp-prog { white-space:nowrap; font-size:12px; }
 }
 @media (max-width:420px) { .p271hp .hp-tl { display:none; } .p271hp .hp-prog { display:none; } }
+.p271hp .hp-k button { transition: background .22s, color .22s, border-color .22s, box-shadow .22s, transform .05s; }
+.p271hp .hp-lcd-num { transition: opacity .15s; }
+@media (prefers-reduced-motion: reduce) { .p271hp .hp-k button { transition: none; } }
 </style>
 <script>
+/* motion for the calculator widgets: a caption crossfades instead of swapping, its box is held at the tallest
+   step's height so the figure never changes height, and a lit key fades rather than blinking */
+(function () {
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setup(w) {
+    var P = w.hpPlayer, cap = w.querySelector('.hp-caption'); if (!P || !cap || cap.__p271) return; cap.__p271 = 1;
+    var side = cap.parentNode; if (getComputedStyle(side).position === 'static') side.style.position = 'relative';
+    function texts() {
+      var out = [P.steps.intro || ''], i, j, n, evs;
+      P.restart();
+      for (n = 0; n < P.steps.length; n++) {
+        P.engine.reset();
+        for (i = 0; i < n; i++) for (j = 0; j < P.steps[i].keys.length; j++) P.engine.press(P.steps[i].keys[j]);
+        evs = []; for (j = 0; j < P.steps[n].keys.length; j++) evs.push(P.engine.press(P.steps[n].keys[j]));
+        try { out.push(P.steps[n].text(evs)); } catch (e) {}
+      }
+      P.restart(); return out;
+    }
+    var all = texts();
+    function reserve() {
+      var m = cap.cloneNode(false); m.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;min-height:0;width:' + cap.clientWidth + 'px';
+      side.appendChild(m); var h = 0; all.forEach(function (t) { m.innerHTML = t; h = Math.max(h, m.offsetHeight); }); side.removeChild(m);
+      cap.style.minHeight = h + 'px';
+    }
+    reserve(); var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(reserve, 120); });
+    var prev = cap.innerHTML;
+    new MutationObserver(function () {
+      var now = cap.innerHTML; if (now === prev) return;
+      if (!RM && prev) {
+        var g = cap.cloneNode(false); g.innerHTML = prev; g.setAttribute('aria-hidden', 'true');
+        g.style.cssText = 'position:absolute;pointer-events:none;margin:0;min-height:0;left:' + cap.offsetLeft + 'px;top:' + cap.offsetTop + 'px;width:' + cap.clientWidth + 'px';
+        side.appendChild(g);
+        var a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+        a.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+      }
+      if (!RM && now) cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: prev ? 140 : 0, easing: 'ease-in-out', fill: 'backwards' });
+      prev = now;
+    }).observe(cap, { childList: true, characterData: true, subtree: true });
+  }
+  function all() { Array.prototype.forEach.call(document.querySelectorAll('.p271hp .hp-widget'), setup); }
+  if (document.readyState === 'complete') all(); else window.addEventListener('load', all);
+})();
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('.p271hp-kb'); if (!b) return;
   var w = b.closest('.p271hp'), open = w.classList.toggle('p271hp-open');
@@ -119,7 +164,8 @@ TL_JS = r"""
       if (!L.nar || n === 1) text(ctx, C.hop, (xa + xb) / 2, ya - 15, { size: 14, weight: 800, align: 'center', color: red, a: seg(hp, .3, .8) });
     }
     if (L.nar && n > 1 && s2 > 0) {   // no room over a narrow gap: the rate is named once, top right
-      var ha = seg(s2, 0, .15); arrow(ctx, L.W - 74, 20, L.W - 52, 20, { head: 8, w: 2.2, a: ha });
+      var ha = seg(s2, 0, .15); ctx.save(); ctx.font = '800 13px ' + FONT; var tw = ctx.measureText(C.hop + ' a year').width; ctx.restore();
+      arrow(ctx, L.W - 10 - tw - 34, 20, L.W - 10 - tw - 10, 20, { head: 8, w: 2.2, a: ha });
       text(ctx, C.hop + ' a year', L.W - 10, 20, { size: 13, weight: 800, align: 'right', color: red, a: ha });
     }
     // the moving balance
@@ -130,10 +176,10 @@ TL_JS = r"""
     // labels: the present value at 0, the future value at n
     var lsz = L.nar ? 14 : 16;
     text(ctx, C.pv, X(0), top(1) - (L.nar ? 16 : 18), { size: lsz, weight: 800, align: L.nar ? 'left' : 'center', color: navy, a: seg(s1, .4, 1) });
-    if (C.ask && s2 > .6 && s3 <= 0) text(ctx, C.ask, X(n), top(Math.pow(1 + r, n)) - 18, { size: lsz, weight: 800, align: L.nar ? 'right' : 'center', color: '#c45d12', a: seg(s2, .85, 1) });
+    if (C.ask && s2 > .6 && s3 < .5) text(ctx, C.ask, X(n), top(Math.pow(1 + r, n)) - 18, { size: lsz, weight: 800, align: L.nar ? 'right' : 'center', color: '#c45d12', a: seg(s2, .85, 1) * (1 - seg(s3, 0, .45)) });   // hands over to the answer
     if (s3 > 0) {
       var fy = top(Math.pow(1 + r, n)) - 18;
-      text(ctx, C.fv, X(n) + (L.nar ? 4 : 0), fy - 8 * (1 - seg(s3, 0, .6)), { size: lsz + 1, weight: 900, align: L.nar ? 'right' : 'center', color: navy, a: seg(s3, 0, .6) });
+      text(ctx, C.fv, X(n) + (L.nar ? 4 : 0), fy - 8 * (1 - seg(s3, 0, .6)), { size: lsz + 1, weight: 900, align: L.nar ? 'right' : 'center', color: navy, a: seg(s3, .35, .8) });
       // the key: what the two colours are
       var ka = seg(s3, .4, 1), ky = L.nar ? 18 : 22, kx = L.nar ? 14 : 18;
       ctx.save(); ctx.globalAlpha *= ka; ctx.fillStyle = navy; ctx.fillRect(kx, ky - 7, 14, 14); ctx.fillStyle = green; ctx.fillRect(kx, ky + 15, 14, 14); ctx.restore();
@@ -186,6 +232,12 @@ T08_PARTS = [
 ]
 
 
+# mechanical prose fixes (BRIEF2.md 1): a wrong word form, and the stray </p> after image 04 that closes nothing
+FIXES = [
+    ("As automation valuation models become more sophisticated", "As automated valuation models become more sophisticated", 1),
+    ("\n        </p>\n\n        <p>(Note that you type in the number <em>before</em>", "\n\n        <p>(Note that you type in the number <em>before</em>", 1),
+]
+
 def build(src, out):
     t = open(src, encoding="utf-8").read()
     imgs = re.findall(r"<img\b[^>]*>", t, re.S)
@@ -221,8 +273,7 @@ def build(src, out):
         img("08-Timeline5Years1610")), None))
     # 01 stays the picture it is (see the docstring); nothing is inserted for it
     assert img("01-HP10bIICalculatorDisplay")
-    # the source opens a <p> it never closes before image 04 (the stray </p> noted in CHANGES.md); untouched
-    apply(src, out, items)
+    apply(src, out, items, FIXES)
 
 
 if __name__ == "__main__":

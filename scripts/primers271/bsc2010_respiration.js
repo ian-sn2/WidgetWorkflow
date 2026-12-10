@@ -2,7 +2,7 @@
   var LW = { mito: [305, 58, 397, 296, 92], kc: [505, 182], kr: 56, g: [150, 180], p1: [150, 120], p2: [150, 240],
     a1: [392, 140], a2: [392, 224], gy: [[100, 322], [205, 322]], kyield: [[628, 128], [628, 176], [628, 224]],
     etc: [428, 488, 548], syn: 604, memY: 342, o2: [562, 306], ox: [[628, 128], [628, 170]],
-    fer: { g: [150, 92], p: [150, 196], l: [150, 296] } };
+    fer: { g: [150, 92], p: [150, 180], l: [150, 262] } };
   var LN = { mito: [12, 112, 336, 300, 58], kc: [180, 250], kr: 46, g: [180, 50], p1: [92, 50], p2: [268, 50],
     a1: [92, 174], a2: [268, 174], gy: [[180, 68], [180, 94]], kyield: [[70, 318], [180, 318], [290, 318]],
     etc: [86, 146, 206], syn: 282, memY: 401, o2: [238, 372], ox: [[92, 300], [92, 326]],
@@ -90,7 +90,7 @@
     }
     var pya = k === 1 ? ss(.6, .8, gl) : k === 2 ? 1 - ss(0, .15, f) : 0;
     if (pya > 0) { lab('Pyruvate', L.p1[0], L.p1[1] + (g.nar ? -20 : 25), { size: 13, color: '#a3520f', alpha: pya }); lab('Pyruvate', L.p2[0], L.p2[1] + (g.nar ? -20 : 25), { size: 13, color: '#a3520f', alpha: pya }); }
-    var gya = k === 1 ? ss(.62, .82, f) : k === 2 ? 1 - .45 * ss(0, .3, f) : k > 2 ? .55 + .45 * ferm : 0;   // dimmed, then bright again without oxygen
+    var gya = k === 1 ? ss(.62, .82, f) : k === 2 ? 1 - .45 * ss(0, .3, f) : k > 2 ? (g.nar ? .55 * (1 - ferm) : .55 + .45 * ferm) : 0;   // dimmed, then bright again without oxygen (on a phone the fermentation row replaces them)
     tok('+2 ATP', L.gy[0], gya, k === 1 ? undefined : 1); tok('+2 NADH', L.gy[1], gya, k === 1 ? undefined : 1);
     var gna = k === 1 ? ss(.62, .82, f) : k === 2 ? 1 - ss(0, .2, f) : 0;
     if (gna > 0 && !g.nar) lab('Glycolysis: net', (L.gy[0][0] + L.gy[1][0]) / 2, L.gy[0][1] - 24, { size: 12.5, color: '#5b6474', alpha: gna });
@@ -138,12 +138,12 @@
       if (k === 4) {
         [L.kyield[1], L.kyield[2]].forEach(function (p, j) { var t = ss(.02 + j * .06, .32 + j * .06, f); if (t > 0 && t < 1) tok(j ? 'FADH₂' : 'NADH', [lerp(p[0], L.etc[0] - 4, t), lerp(p[1], L.memY - 26, t)], 1 - ss(.8, 1, t), 1); });
         var o2a = ss(.3, .45, f), wat = ss(.5, .7, f);
-        if (o2a * (1 - wat) > 0) lab('O₂', L.o2[0] + (g.nar ? 0 : 14), L.o2[1] - 2, { size: 13, color: '#c62828', alpha: o2a * (1 - wat) });   // oxygen becomes water
-        if (o2a * wat > 0) lab('H₂O', L.o2[0] + (g.nar ? 0 : 14), L.o2[1] - 2, { size: 13, color: '#1565c0', alpha: o2a * wat });
+        if (o2a * (1 - wat) > 0) lab('O₂', L.o2[0] + (g.nar ? 20 : 14), L.o2[1] - 2, { size: 13, color: '#c62828', alpha: o2a * (1 - wat) });   // oxygen becomes water
+        if (o2a * wat > 0) lab('H₂O', L.o2[0] + (g.nar ? 20 : 14), L.o2[1] - 2, { size: 13, color: '#1565c0', alpha: o2a * wat });
         tok('3 ATP per NADH', L.ox[0], ss(.6, .78, f), undefined); tok('2 ATP per FADH₂', L.ox[1], ss(.7, .88, f), undefined);
       } else {
         tok('3 ATP per NADH', L.ox[0], 1 - ferm, 1); tok('2 ATP per FADH₂', L.ox[1], 1 - ferm, 1);
-        lab('H₂O', L.o2[0] + (g.nar ? 0 : 14), L.o2[1] - 2, { size: 13, color: '#1565c0', alpha: 1 - ferm });   // no oxygen, no water: it fades away
+        lab('H₂O', L.o2[0] + (g.nar ? 20 : 14), L.o2[1] - 2, { size: 13, color: '#1565c0', alpha: 1 - ferm });   // no oxygen, no water: it fades away
       }
     }
     // no oxygen: fermentation in the cytosol

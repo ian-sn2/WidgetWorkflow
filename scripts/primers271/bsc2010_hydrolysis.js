@@ -91,7 +91,7 @@
     // each name fades in with its part and out over the start of the next
     var linkA = k === 0 ? ss(.45, .7, f) : k === 1 ? 1 - ss(0, .3, f) : 0;
     if (linkA > 0) { var lo = T(ob); if (nar) lab('Glycosidic\nlinkage', lo[0] + 2, oy + 104, { size: 13, tx: lo[0] + 2, ty: lo[1] + 11, alpha: linkA });
-      else lab('Glycosidic\nlinkage', lo[0] - 55, oy - 140, { size: 14, tx: lo[0] + 2, ty: lo[1] - 12, alpha: linkA }); }
+      else lab('Glycosidic\nlinkage', lo[0] - 80, oy - 140, { size: 14, tx: lo[0] + 2, ty: lo[1] - 12, alpha: linkA }); }
     var watA = k === 1 ? ss(.3, .6, f) : k === 2 ? 1 - ss(0, .25, f) : 0;
     if (watA > 0) { var wl = T(wp); lab(nar ? 'H₂O' : 'Water (H₂O)', wl[0] + 2, oy + (nar ? 92 : 118), { size: nar ? 14 : 15, color: WC, alpha: watA }); }
     // banner and equation

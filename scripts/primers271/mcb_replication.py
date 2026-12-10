@@ -28,6 +28,7 @@ def render(spec, L):
     fs = 13 if big else 12
     efs = 11.5 if big else 10.5
     nodes = {}
+    boxes = {}   # each node label's box, so no arrow starts or ends across its own label
     out = []
     for nd in spec["nodes"]:
         nid, kind, s = nd["id"], nd["kind"], nd["s"]
@@ -48,10 +49,12 @@ def render(spec, L):
             if kind == "virus":
                 base = y + 58 * sc
             elif kind == "proteins":
-                base = y + 40 * sc
+                base = y + 40 * sc + (0 if big else 5)
             else:
                 base = y + ry * sc + 14
             inner += text(x + ldx, base + ldy, lab, fs)
+            lw = max(len(l) for l in lab) * fs * .62
+            boxes[nid] = (x + ldx - lw / 2, base + ldy - fs * .82, x + ldx + lw / 2, base + ldy + (len(lab) - 1) * fs * 1.18 + fs * .25)
         for extra in nd.get("extra" + L, []):
             inner += extra
         out.append(node(s, inner, u=nd.get("u")))
@@ -72,6 +75,24 @@ def render(spec, L):
             return 1 / math.sqrt((ux / (rx * sc)) ** 2 + (uy / (ry * sc)) ** 2) + 7
         t0 = ed.get("t0" + L, tr(ka) if not ed.get("dot") else 36 * sc)
         t1 = ed.get("t1" + L, tr(kb) if kb else 4)
+        def clear(x, y, sx, sy, t, box, pad=5):
+            """Push the arrow's end past its node's own label wherever the arrow's line would cross it."""
+            if not box:
+                return t
+            lo, hi = -1e9, 1e9
+            for o, s_, b0, b1 in ((x, sx, box[0] - pad, box[2] + pad), (y, sy, box[1] - pad, box[3] + pad)):
+                if abs(s_) < 1e-9:
+                    if not b0 < o < b1:
+                        return t
+                    continue
+                ta, tb = sorted(((b0 - o) / s_, (b1 - o) / s_))
+                lo, hi = max(lo, ta), min(hi, tb)
+            if lo < hi and hi > t and lo < d:
+                return max(t, hi + 1)
+            return t
+        t0 = clear(xa, ya, ux, uy, t0, boxes.get(a))
+        if kb:
+            t1 = clear(xb, yb, -ux, -uy, t1, boxes.get(b))
         if ed.get("dot"):
             arrows.append(arrow((xa, ya), (xb, yb), s, color=LAV_D, trim0=t0, trim1=t1, dotted=True, hs=8))
         else:

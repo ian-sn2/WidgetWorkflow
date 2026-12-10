@@ -202,7 +202,9 @@ const PLANS = {
   const exe = require('child_process').execSync('ls /opt/pw-browsers/chromium-*/chrome-linux*/chrome | head -1').toString().trim();
   const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--ignore-certificate-errors'], proxy: { server: process.env.HTTPS_PROXY } });
   const report = {};
-  for (const W of [1100, 390]) {
+  // three passes: 1100px recorded (nothing else running in the page, so the screencast sees what a reader sees),
+  // then 1100px and 390px for collisions
+  for (const [W, REC] of [[1100, true], [1100, false], [390, false]]) {
     const ctx = await b.newContext({ viewport: { width: W, height: W > 700 ? 900 : 844 }, deviceScaleFactor: 1 });
     await ctx.addInitScript(INSTRUMENT);
     const p = await ctx.newPage();
@@ -218,24 +220,26 @@ const PLANS = {
       const note = (hs, label) => { for (const h of hs) { const key = `${W}px ${h}`; if (!(key in R.hits)) R.hits[key] = label; } };
       const isFilm = await el.evaluate(e => !!e._snf);
       let cdp = null; const frames = [], clicks = [], dir = `${out}/${id.replace(':', '')}`;
-      if (isFilm) {
+      if (isFilm && !REC) {
         // collisions over the whole timeline, every 80 ms
         const hs = await el.evaluate((root, fn) => { const f = new Function('return ' + fn)(); const cv = root.querySelector('canvas'), H = {}, T = root._snf.total();
           for (let t = 0; t <= T + 1e-9; t += .08) { root._snf.jump(t); for (const h of f(cv)) if (!(h in H)) H[h] = 't=' + t.toFixed(2) + 's'; } return H; }, CANVAS_HITS.toString());
         for (const [h, at] of Object.entries(hs)) { const key = `${W}px ${h}`; if (!(key in R.hits)) R.hits[key] = at; }
-        if (W > 700) {
+      }
+      if (isFilm && REC) {
+        {
           // playback: frame-to-frame change of the canvas at 60 fps of timeline, a jump is one frame carrying > half its second's change
           R.jumps = await el.evaluate(root => { const cv = root.querySelector('canvas'), T = root._snf.total(), s = document.createElement('canvas');
             s.width = Math.round(cv.width / 3); s.height = Math.round(cv.height / 3); const g = s.getContext('2d', { willReadFrequently: true });
             let prev = null; const d = [];
-            for (let t = 0; t <= T + 1e-9; t += 1 / 60) { root._snf.jump(t); g.clearRect(0, 0, s.width, s.height); g.drawImage(cv, 0, 0, s.width, s.height);
+            for (let t = 0; t <= T + 1e-9; t += 1 / 60) { root._snf.jump(t); g.fillStyle = '#f3f8fe'; g.fillRect(0, 0, s.width, s.height); g.drawImage(cv, 0, 0, s.width, s.height);   // over the stage's colour: a transparent pixel's RGB means nothing
               const a = g.getImageData(0, 0, s.width, s.height).data; if (prev) { let sum = 0; for (let i = 0; i < a.length; i += 4) sum += Math.abs(a[i] - prev[i]) + Math.abs(a[i + 1] - prev[i + 1]) + Math.abs(a[i + 2] - prev[i + 2]); d.push([t, sum / (a.length / 4) / 3]); } prev = a; }
             const out = []; d.forEach(([t, v], i) => { let w = 0; for (let j = Math.max(0, i - 30); j < Math.min(d.length, i + 31); j++) w += d[j][1];
               if (v > .15 && v > .5 * w) out.push(`t=${t.toFixed(2)}s carries ${(100 * v / w).toFixed(0)}% of its second's change (${v.toFixed(2)})`); });
             return out; });
         }
       }
-      if (W > 700) {
+      if (REC) {
         fs.mkdirSync(dir + '/frames', { recursive: true });
         cdp = await ctx.newCDPSession(p);
         cdp.on('Page.screencastFrame', f => { frames.push(f.metadata.timestamp);
@@ -247,10 +251,10 @@ const PLANS = {
       const sample = async (label, ms) => {
         const t0 = Date.now();
         while (Date.now() - t0 < ms) {
-          if (!isFilm) note(await el.evaluate(DOM_HITS), label);
-          await sleep(isFilm ? 80 : 40);
+          if (!isFilm && !REC) note(await el.evaluate(DOM_HITS), label);
+          await sleep(REC || isFilm ? 80 : 40);
         }
-        R.heights.push([W, label, Math.round((await el.boundingBox()).height)]);
+        if (REC || W < 700) R.heights.push([W, label, Math.round((await el.boundingBox()).height)]);
       };
       const press = async (h, label, ms) => { clicks.push([Date.now() / 1000, label]); await h.click(); await sample(label, ms || 1600); };
       if (isFilm) {

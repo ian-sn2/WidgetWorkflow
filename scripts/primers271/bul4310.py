@@ -41,7 +41,6 @@ BASE_CSS = r"""
 .@P .@P-say { display:grid; margin:10px 0 0; padding:8px 10px; border-left:4px solid var(--navy); background:#f5f9fe; border-radius:0 6px 6px 0; }
 .@P .@P-say p { grid-area:1 / 1; margin:0; font-size:.94rem; line-height:1.45; visibility:hidden; opacity:0; transition:opacity .35s ease, visibility 0s linear .35s; }
 .@P .@P-say p.on { visibility:visible; opacity:1; transition:opacity .35s ease .1s, visibility 0s; }
-.@P .fx { transition:opacity .17s ease; }
 .@P.measure, .@P.measure * { transition:none !important; }
 .@P .@P-say b { font-weight:900; color:var(--navy); }
 .@P .@P-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
@@ -55,7 +54,9 @@ BASE_CSS = r"""
 FADE_JS = r"""
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fade(el, text, after) {
-    if (el._want === text) return; el._want = text; el.classList.add('fx');
+    if (el._want === text) return; el._want = text;
+    if (!el._tr) { el._tr = 1; var tr = getComputedStyle(el).transitionProperty === 'all' ? '' : getComputedStyle(el).transition;
+      el.style.transition = (tr && tr.indexOf('none') !== 0 ? tr + ', ' : '') + 'opacity .17s ease'; }
     if (RM || el.textContent === '' && !el._seen) { el._seen = 1; el.textContent = text; if (after) after(); return; }
     el._seen = 1; clearTimeout(el._t); el.style.opacity = 0;
     el._t = setTimeout(function () { el.textContent = el._want; if (after) after(); el.style.opacity = 1; }, 180);
@@ -230,6 +231,10 @@ BIZ_CSS = r"""
 .@P .@P-shield { position:absolute; left:4%; right:4%; top:22px; height:22px; border-radius:7px; background:linear-gradient(#2a78d6,#1565c0); color:#fff;
   font-size:.74rem; font-weight:900; letter-spacing:.04em; display:flex; align-items:center; justify-content:center; transition:opacity .35s, transform .35s; }
 .@P .@P-col.open .@P-shield { opacity:0; transform:scaleX(.3); }
+/* the shield leaves before the arrow reaches through it, and arrives after the arrow has drawn back, so the arrow never
+   runs under the word SHIELD */
+.@P .@P-col.shut .@P-shield { transition:opacity .3s .3s, transform .3s .3s; }
+.@P .@P-col.open .@P-arrow { transition:opacity .35s, transform .45s .25s; }
 .@P .@P-col.shut .@P-arrow { transform:scaleY(.32); }
 .@P .@P-col.open .@P-arrow { transform:none; }
 .@P .@P-own { border:2px solid #c5d2e4; border-radius:12px; padding:8px 6px; text-align:center; background:#fff; transition:border-color .35s, background .35s; }
@@ -239,7 +244,7 @@ BIZ_CSS = r"""
 .@P .@P-col.open .@P-own { border-color:var(--red); background:#fdf2f1; }
 .@P .@P-col.open .@P-own .assets { background:var(--red); color:#fff; }
 .@P .@P-col.shut .@P-own { border-color:#7fb0e8; }
-.@P .@P-tax { margin:10px 0 0; text-align:center; font-size:.88rem; font-weight:800; color:var(--navy); min-height:1.3em; }
+.@P .@P-tax { margin:10px 0 0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:.88rem; font-weight:800; color:var(--navy); min-height:1.3em; }
 .@P .@P-tax span { display:inline-block; padding:4px 10px; border-radius:8px; background:var(--sky); }
 .@P .@P-tax.none span { visibility:hidden; }
 .@P .@P-pierce { transition:opacity .3s; } .@P .@P-pierce.off { opacity:0; transition:opacity .3s, visibility 0s .3s; }
@@ -275,10 +280,10 @@ BIZ_JS = r"""
   }
   // the owners' boxes are as tall as the tallest form's at this width
   function fit() {
-    if (!root.offsetWidth) return; root.classList.add('measure'); var h = 0, keep = pierced;
-    owners.style.minHeight = '';
-    F.forEach(function (f, i) { [false, true].forEach(function (pz) { pierced = pz; paint(i, true); h = Math.max(h, owners.offsetHeight); }); });
-    pierced = keep; paint(cur, true); owners.style.minHeight = h + 'px'; void root.offsetWidth; root.classList.remove('measure');
+    if (!root.offsetWidth) return; root.classList.add('measure'); var h = 0, h2 = 0, keep = pierced;
+    owners.style.minHeight = ''; tax.style.minHeight = '';
+    F.forEach(function (f, i) { [false, true].forEach(function (pz) { pierced = pz; paint(i, true); h = Math.max(h, owners.offsetHeight); h2 = Math.max(h2, tax.offsetHeight); }); });
+    pierced = keep; paint(cur, true); owners.style.minHeight = h + 'px'; tax.style.minHeight = h2 + 'px'; void root.offsetWidth; root.classList.remove('measure');
   }
   function say(i) { root.querySelectorAll('.@P-say p').forEach(function (p) { p.classList.toggle('on', +p.dataset.i === i); });
     sr.textContent = root.querySelector('.@P-say p[data-i="' + i + '"]').textContent; }

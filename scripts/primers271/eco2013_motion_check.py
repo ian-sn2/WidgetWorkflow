@@ -17,9 +17,13 @@ Back to the start), this does two things, as round 2 of the primer brief asks:
      * the text carries the engine's halo (.knk) and is painted after the line,
        so the halo covers it -- the brief's "opaque background painted over the
        line". These are counted separately as `halo` so they can be read.
-   An axis title is tested like anything else.
+   Also exempt: an axis title against its own axis line (CLAUDE.md rule 5
+   exempts axis titles), a marker's digit against its own ring, and a line
+   sample under an opaque filled shape painted between the line and the text
+   (a point's white disc).
 
-2. **Pops.** At the first width it records a CDP screencast (everyNthFrame 1)
+2. **Pops.** In a pass of its own (sampling blocks the page's main thread and
+   would show up as frame gaps), at the first width, it records a CDP screencast (everyNthFrame 1)
    through each change and measures, inside the plot (<figure>) and the caption
    separately, how much of the change one frame carries, and the longest gap
    between frames while something is moving. A pop is one frame carrying more
@@ -65,6 +69,15 @@ COLLIDE = r"""
       const p0 = new DOMPoint(x, y).matrixTransform(m), p1 = new DOMPoint(x + w, y + h).matrixTransform(m);
       cuts.push([Math.min(p0.x, p1.x), Math.min(p0.y, p1.y), Math.max(p0.x, p1.x), Math.max(p0.y, p1.y)]); });
     const strokes = all.filter(e => e instanceof SVGGeometryElement && !(e instanceof SVGTextElement) && !e.closest('mask,defs'));
+    // opaque filled shapes (a point's white disc, a label box): a line sample
+    // under one painted after the line and before the text is hidden from view
+    const covers = strokes.filter(e => { const cs = getComputedStyle(e);
+      return cs.fill !== 'none' && !/rgba\(.*, 0\)/.test(cs.fill) && parseFloat(cs.fillOpacity) * effOp(e) > 0.9; });
+    const covered = (p, line, text) => covers.some(c => {
+      const oc = order.get(c); if (oc <= order.get(line) || oc >= order.get(text) || c === line) return false;
+      const m = c.getScreenCTM(); if (!m) return false;
+      const q = new DOMPoint(p.x, p.y).matrixTransform(m.inverse());
+      try { return c.isPointInFill(q); } catch (err) { return false; } });
     for (const e of strokes) {
       const cs = getComputedStyle(e);
       if (cs.stroke === 'none' || parseFloat(cs.strokeWidth) <= 0 || cs.strokeOpacity === '0') continue;
@@ -78,6 +91,11 @@ COLLIDE = r"""
         const p = e.getPointAtLength(L * k / n).matrixTransform(m);
         for (const b of boxes) {
           if (p.x < b.x0 || p.x > b.x1 || p.y < b.y0 || p.y > b.y1) continue;
+          // an axis title sits on its own axis by design (CLAUDE.md rule 5)
+          if (b.t.classList.contains('axlbl') && e.classList.contains('ax')) continue;
+          // a marker's digit inside its own ring
+          if (b.t.classList.contains('mktxt') && b.t.parentNode === e.parentNode) continue;
+          if (covered(p, e, b.t)) continue;
           if (masked && cuts.some(c => p.x >= c[0] && p.x <= c[2] && p.y >= c[1] && p.y <= c[3])) continue;
           hit.set(b, (hit.get(b) || 0) + 1);
         }
@@ -97,7 +115,7 @@ COLLIDE = r"""
 
 def diff_count(a, b):
     d = ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 24 else 0)
-    return sum(1 for v in d.getdata() if v)
+    return d.histogram()[255]
 
 
 class Recorder:
@@ -160,7 +178,9 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox", "--ignore-certificate-errors"],
                               proxy={"server": os.environ["HTTPS_PROXY"]} if os.environ.get("HTTPS_PROXY") else None)
-        for wi, width in enumerate(widths):
+        passes = ([("pops", widths[0])] if not a.no_pops else []) + [("collide", w) for w in widths]
+        for mode, width in passes:
+            wi = 0 if mode == "pops" else 1
             ctx = b.new_context(viewport={"width": width, "height": 1100 if width > 600 else 844})
             pg = ctx.new_page()
             errs = []
@@ -199,15 +219,18 @@ def main():
                         t0 = 0
                         found = []
                         for k in range(WINDOW_MS // SAMPLE_MS + 1):
-                            found += pg.locator(".sdg").nth(i).evaluate(COLLIDE)
+                            if not rec:          # sampling blocks the page: never while recording
+                                found += pg.locator(".sdg").nth(i).evaluate(COLLIDE)
                             pg.wait_for_timeout(SAMPLE_MS)
                         pg.wait_for_timeout(200)
-                        found += pg.locator(".sdg").nth(i).evaluate(COLLIDE)
+                        if not rec:
+                            found += pg.locator(".sdg").nth(i).evaluate(COLLIDE)
                         for c in found:
                             k2 = "%s | %s %s | %s" % (c["text"], c["tag"], c["cls"], "halo" if c["halo"] else "HARD")
                             R["collisions"].setdefault("%dpx" % width, {}).setdefault(k2, 0)
                             R["collisions"]["%dpx" % width][k2] += 1
-                        R["heights"].setdefault("%dpx" % width, set()).add(round(pg.locator(".sdg").nth(i).bounding_box()["height"]))
+                        if not rec:
+                            R["heights"].setdefault("%dpx" % width, set()).add(round(pg.locator(".sdg").nth(i).bounding_box()["height"]))
                         if rec:
                             frames = rec.stop()
                             boxes = {"figure": (fig["x"], fig["y"], fig["x"] + fig["width"], fig["y"] + fig["height"])}

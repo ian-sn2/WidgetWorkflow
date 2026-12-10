@@ -419,7 +419,7 @@ w10 = {
 }
 
 # ---------------------------------------------------------------- W11 exporter / importer (original 14)
-DS = [curve("D", "D", D1, ldx=6, ldy=-8), curve("S", "S", S1, ldx=-20, ldy=-10)]
+DS = [curve("D", "D", D0, ldx=6, ldy=-8), curve("S", "S", S0, ldx=-20, ldy=-10)]   # out of the axes, so the areas close on them
 QD_ = {"guides": "q", "showP": False}
 
 w11 = {
@@ -457,7 +457,7 @@ w12 = {
     "areas": [{"pts": [[0, 50], [0, 100], [50, 50]], "label": "CS", "color": "teal", "until": 1},
               {"pts": [[0, 50], [0, 0], [50, 50]], "label": "PS", "color": "orange", "until": 1},
               {"pts": [[0, 75], [0, 100], [25, 75]], "label": "CS", "color": "teal", "at": 2},
-              {"pts": [[0, 75], [0, 0], [75, 75]], "label": "PS", "color": "orange", "at": 2}],
+              {"pts": [[0, 75], [0, 0], [75, 75]], "label": "PS", "color": "orange", "lp": [48, 64], "at": 2}],
     "braces": [{"p": 75, "q1": 25, "q2": 75, "label": "Exports", "at": 1}],
     "steps": ["With no trade, the market clears at P*, and the surplus splits between buyers and sellers.",
               "Open to trade, the price rises to the world price: home sellers supply more while home buyers cut back. The difference is sold abroad.",

@@ -27,6 +27,7 @@ const args = process.argv.slice(2); const FILE = args[0];
 const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
 const WIDTH = +opt('--width', 1100), ONLY = opt('--only', ''), NOREC = args.includes('--no-rec'), JSONOUT = opt('--json', '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let clk;   // a click that skips a disabled control (it is doing its job) rather than waiting on it
 
 const INIT = `(() => {
   const P = CanvasRenderingContext2D.prototype; const L = window.__mc = { on: false, texts: [], strokes: [] };
@@ -118,6 +119,7 @@ const DOMCHECK = `(root) => {
   const p = await ctx.newPage(); const errs = [];
   if (process.env.DBG) { await ctx.addInitScript('window.__dbg = 1'); p.on('console', m => { if (/^COLL/.test(m.text())) console.log(m.text()); }); }
   p.on('pageerror', e => errs.push(String(e)));
+  clk = sel => p.evaluate(s => { const e = document.querySelector(s); if (e && !e.disabled) e.click(); }, sel);
   await p.goto('file://' + path.resolve(FILE), { waitUntil: 'networkidle', timeout: 60000 }).catch(e => errs.push('goto ' + e.message));
   await p.addStyleTag({ content: '#sticky-header{display:none!important}' }).catch(() => {});
   await sleep(1200);
@@ -173,7 +175,7 @@ const DOMCHECK = `(root) => {
         const add = a => a.forEach(h => { out[h.text] = (out[h.text] || 0) + 1; });
         if (film) { const P = root.p271; P.setPlay(false); for (let j = 0; j < P.parts; j++) { P.jump(P.endOf(j)); add(chk(root)); } }
         else { const nx = root.querySelector('.hp-next'); root.querySelector('.hp-reset').click(); add(chk(root));
-          for (let s = 0; s < 12; s++) { if (nx.disabled) break; nx.click(); await new Promise(r => setTimeout(r, 5200)); add(chk(root)); if (/Step (\\d+) of \\1/.test(root.querySelector('.hp-prog').textContent)) break; } }
+          for (let s = 0; s < 12; s++) { if (nx.disabled) break; nx.click(); await new Promise(r => setTimeout(r, 5200)); add(chk(root)); const mm = root.querySelector('.hp-prog').textContent.match(/Step (\d+) of (\d+)/); if (mm && mm[1] === mm[2]) break; } }
         return out; }, [F.id, DOMCHECK, F.film]);
       r.collideTexts = dc; r.collisions = Object.values(dc).reduce((a, b) => a + b, 0);
     }
@@ -195,16 +197,16 @@ const DOMCHECK = `(root) => {
         await H();
         await p.evaluate(id => document.getElementById(id).p271.setPlay(true), F.id);
         for (let w = 0; w < 120; w++) { await sleep(500); await H(); const done = await p.evaluate(id => { const b = document.getElementById(id).querySelector('[class$=-play]'); return /again/i.test(b.getAttribute('aria-label') || ''); }, F.id); if (done) break; }
-        for (const sel of ['prev', 'prev']) { await p.click(`#${F.id} [class$=-${sel}]`); await sleep(2600); await H(); }
+        for (const sel of ['prev', 'prev']) { await clk(`#${F.id} [class$=-${sel}]`); await sleep(2600); await H(); }
         await p.evaluate(id => document.getElementById(id).p271.setPlay(false), F.id);
-        await p.click(`#${F.id} [class$=-next]`); await sleep(500); await p.click(`#${F.id} [class$=-next]`); await sleep(2600); await H();
-        await p.click(`#${F.id} [class$=-play]`); await sleep(400);   // pause
+        await clk(`#${F.id} [class$=-next]`); await sleep(500); await clk(`#${F.id} [class$=-next]`); await sleep(2600); await H();
+        await clk(`#${F.id} [class$=-play]`); await sleep(400);   // pause
         for (let c = 1; c < F.chips + (F.chips ? 1 : 0); c++) { await p.evaluate(([id, c]) => document.getElementById(id).querySelectorAll('[class$=-chips] button')[c % document.getElementById(id).querySelectorAll('[class$=-chips] button').length].click(), [F.id, c]); await sleep(2600); await H(); }
       } else {
-        await p.click(`#${F.id} .hp-reset`); await sleep(600); await H();
+        await clk(`#${F.id} .hp-reset`); await sleep(600); await H();
         for (let s = 0; s < 12; s++) { const dis = await p.evaluate(id => { const r = document.getElementById(id), t = r.querySelector('.hp-prog').textContent.match(/Step (\d+) of (\d+)/); return t && t[1] === t[2]; }, F.id); if (dis) break;
-          await p.click(`#${F.id} .hp-next`); await sleep(5200); await H(); }
-        for (let s = 0; s < 2; s++) { await p.click(`#${F.id} .hp-prev`); await sleep(4500); await H(); }
+          await clk(`#${F.id} .hp-next`); await sleep(5200); await H(); }
+        for (let s = 0; s < 2; s++) { await clk(`#${F.id} .hp-prev`); await sleep(4500); await H(); }
       }
       await cdp.send('Page.stopScreencast'); await sleep(200); await cdp.detach();
       const steps = await p.evaluate(() => window.__steps);

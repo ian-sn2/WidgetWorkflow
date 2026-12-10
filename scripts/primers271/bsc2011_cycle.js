@@ -66,7 +66,7 @@
   function scene(g) {
     GW = g.W; var L = g.nar ? LAYN : LAYW, s = L.sc, k = g.k, f = g.f, F = g.F, c = L.c, B = L.lab;
     // the two halves
-    var h0 = ss(0, .5, F(0)), env = k === 6 ? ss(.05, .3, f) : 0;   // env: the closing message takes over the dividing line
+    var h0 = ss(0, .5, F(0)), env = k === 6 ? ss(.02, .15, f) : 0;   // env: the closing message takes over the dividing line
     ctx.save(); ctx.globalAlpha = h0;
     ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(66,165,245,.12)'; ctx.fill();
     ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(255,152,0,.11)'; ctx.fill();
@@ -74,7 +74,7 @@
     lab(g.nar ? 'HAPLOID (n)' : 'HAPLOID (n)', c[0], c[1] - (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#1565c0', alpha: h0 });
         // dominance at the end: bryophyte balance first, then the later lineages'
     // one message, then the other: never both at once, so neither box's edge crosses the other's words
-    var dm = k === 6 ? ss(.05, .3, f) * (1 - ss(.5, .64, f)) : 0, dl = k === 6 ? ss(.66, .8, f) : 0;
+    var dm = k === 6 ? ss(.15, .3, f) * (1 - ss(.5, .64, f)) : 0, dl = k === 6 ? ss(.66, .8, f) : 0;
     lab('DIPLOID (2n)', c[0], c[1] + (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#e65100', alpha: h0 * (g.nar ? 1 - env : 1) });
     var by = c[1] + (g.nar ? 40 : 0);
     var gS = s * (1 + .7 * dm - .45 * dl), pS = s * (1 - .4 * dm + .75 * dl);

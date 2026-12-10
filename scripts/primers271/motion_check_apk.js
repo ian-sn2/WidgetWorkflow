@@ -12,8 +12,9 @@
 // 2. Pops (1100 px): each figure is recorded with a CDP screencast (everyNthFrame 1) while its controls are pressed:
 //    Next through every part, Back through every part, then Play again from the end (films); each type (epithelium
 //    builder); tabs and quiz buttons (regional overlay). For every press the per-frame pixel difference inside the
-//    figure box is computed; a pop is one frame carrying more than 40% of that press's change, or a gap over 50 ms
-//    between frames while the picture is still changing. The figure box height is read after every press.
+//    figure box is computed; a pop is one frame carrying more than 40% of that press's change, or a single-frame spike (over
+//    2.5% of the box's pixels, three times either neighbour, arriving within 50 ms of the frame or press before it).
+//    Gaps over 50 ms between the page's own animation frames while the picture changes are reported as slow frames. The figure box height is read after every press.
 const { chromium } = require('playwright'); const fs = require('fs');
 const args = process.argv.slice(2); const FILE = args[0];
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -180,7 +181,9 @@ async function pops(browser, ids) {
       // lumps several smooth frames together; that is reported as a gap, not as a pop)
       // the reference time is the frame before, or the press when the picture was still before it
       let big = 0; for (let q = 0; q < idx.length; q++) { const prevT = q ? T[idx[q - 1]] : -1e15, idle = !q || cs[q - 1] < px * .0005;
-        const ref = idle ? Math.max(prevT, pr.t) : prevT; if (T[idx[q]] - ref <= 50) big = Math.max(big, cs[q] / px); }
+        const ref = idle ? Math.max(prevT, pr.t) : prevT;
+        const nb = Math.max(q ? cs[q - 1] : 0, q + 1 < idx.length ? cs[q + 1] : 0);   // a pop is a spike: a smooth fade's neighbours change about as much
+        if (T[idx[q]] - ref <= 50 && cs[q] > 3 * nb) big = Math.max(big, cs[q] / px); }
       rep.push({ label: pr.label, frames: idx.length, share: tot ? +(mx / tot).toFixed(3) : 0, maxFramePx: +(big * 100).toFixed(2) + '%', gapMs: Math.round(gap), pageFrameGapMs: Math.round(rgap),
         pop: tot > 2e5 && (mx / tot > .4 || big > .025), slow: rgap > 50, height: heights[i] }); });
     res[id] = { kind, presses: rep, heights: [...new Set(heights.map((h) => Math.round(h * 10) / 10))] };
