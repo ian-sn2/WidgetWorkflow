@@ -85,14 +85,18 @@ SAL_JS = r"""
   var T = @T;
   var FIG = { draw: function (ctx, S, k, f, L) {
     var nar = L.nar, navy = '#003366';
-    var R = nar ? 92 : 124, d = nar ? 76 : 100, cx = nar ? L.W / 2 : 240, cy = nar ? 130 : 170;
+    var R = nar ? 90 : 120, d = nar ? 84 : 112, cx = nar ? L.W / 2 : 240, cy = nar ? 146 : 168;
     var C = [{ x: cx - d / 2, y: cy - d * .29, n: 'Power', col: '#1d5a96', lx: -1 }, { x: cx + d / 2, y: cy - d * .29, n: 'Legitimacy', col: '#0f6b57', lx: 1 }, { x: cx, y: cy + d * .58, n: 'Urgency', col: '#c45d12', lx: 0 }];
     function region(m) {   // clip to the region holding exactly the attributes in m
       for (var j = 0; j < 3; j++) { var p = new Path2D(); if (!m[j]) p.rect(-10, -10, L.W + 20, L.H + 20); p.arc(C[j].x, C[j].y, R, 0, Math.PI * 2); ctx.clip(p, m[j] ? 'nonzero' : 'evenodd'); } }
     function inside(x, y, m) { for (var j = 0; j < 3; j++) { var dd = Math.hypot(x - C[j].x, y - C[j].y) < R; if (dd !== !!m[j]) return false; } return true; }
-    if (!FIG.cent || FIG.nar !== nar) { FIG.nar = nar; FIG.cent = T.map(function (t) { var sx = 0, sy = 0, n = 0;
-      for (var x = cx - 2 * R; x <= cx + 2 * R; x += 3) for (var y = cy - 2 * R; y <= cy + 2 * R; y += 3) if (inside(x, y, t[1])) { sx += x; sy += y; n++; }
-      return [sx / n, sy / n]; }); }
+    // each name goes at the point of its region farthest from every circle's edge (horizontal room counts double)
+    if (!FIG.cent || FIG.nar !== nar) { FIG.nar = nar; FIG.cent = T.map(function (t) { var best = null, bv = -1;
+      for (var x = cx - 2 * R; x <= cx + 2 * R; x += 2) for (var y = cy - 2 * R; y <= cy + 2 * R; y += 2) { if (!inside(x, y, t[1])) continue;
+        var v = 1e9; for (var j = 0; j < 3; j++) { var dx = x - C[j].x, dy = y - C[j].y, dd = Math.hypot(dx, dy), gap = Math.abs(dd - R);
+          var hor = Math.abs(dx / (dd || 1)); v = Math.min(v, gap / (.45 + .55 * hor)); }
+        if (v > bv) { bv = v; best = [x, y]; } }
+      return best; }); }
     var cur = k - 1;
     // fills: every region revealed so far, the current one strongest
     for (var i = 0; i < 7; i++) { var a = S(i + 1); if (a <= 0) continue;
@@ -100,8 +104,8 @@ SAL_JS = r"""
     // the circles
     for (var j = 0; j < 3; j++) { var a = seg(S(0), j * .25, j * .25 + .45); if (a <= 0) continue;
       ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = C[j].col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(C[j].x, C[j].y, R * (.85 + .15 * a), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      var lx = C[j].x + (C[j].lx || -1) * R * .74, ly = C[j].lx ? C[j].y - R * .8 : C[j].y + R * .78;
-      text(ctx, C[j].n, lx, ly, { size: nar ? 14 : 17, weight: 900, align: C[j].lx > 0 ? 'left' : 'right', color: C[j].col, a: a }); }
+      var lx = nar && C[j].lx ? C[j].x + C[j].lx * R * .45 : C[j].x + (C[j].lx || -1) * R * .74, ly = !C[j].lx ? C[j].y + R * .78 : nar ? C[j].y - R - 10 : C[j].y - R * .8;
+      text(ctx, C[j].n, lx, ly, { size: nar ? 14 : 17, weight: 900, align: nar && C[j].lx ? 'center' : C[j].lx > 0 ? 'left' : 'right', color: C[j].col, a: a }); }
     // names in their regions
     for (var i = 0; i < 7; i++) { var a = S(i + 1); if (a <= 0) continue; var p = FIG.cent[i];
       text(ctx, T[i][0], p[0], p[1], { size: nar ? (i === 6 ? 10.5 : 11.5) : (i === 6 ? 12.5 : 14), weight: 800, align: 'center', color: i === cur ? '#1c2a44' : '#1c2a44', a: seg(a, .3, 1), halo: i === cur ? 'rgba(255,255,255,.0)' : 'rgba(255,255,255,.85)' }); }
