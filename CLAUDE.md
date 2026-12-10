@@ -271,11 +271,18 @@ itself still forbids questions outright.
    PAGE [OUT]` does the move and adds the head line; `check_file.py` fails the
    page until it is done.
 
-   **No sticky-header bar** (Ian, 2026-12-10). Many older pages, the primers
-   among them, carry `<div id="sticky-header" class="sticky-header">…</div>`
-   under `<body>`. The house script fills it with the heading being read, so it
-   shows as a second copy of the first `<h1>` under the contents box. Delete
-   the div on every formatting pass, unasked; `check_file.py` fails it.
+   **A sticky-header bar stays, hidden until the first heading scrolls away**
+   (Ian, 2026-12-10). Many older pages, the primers among them, carry
+   `<div id="sticky-header" class="sticky-header">…</div>` under `<body>`. The
+   house script fills it with the heading being read, and Ian wants it to follow
+   the reader. Left alone, though, it shows a second copy of the first `<h1>`
+   under the contents box before anything has scrolled. Keep the div, and put this
+   line in the head after `sn25-v2.js` (and after the intro-note line, if there is
+   one). It keeps the bar invisible until the first `<h1>` has scrolled up past it.
+   Its space stays as a thin blank strip at the top. `check_file.py` fails a bar
+   that has no such line:
+
+   `<script>document.addEventListener('DOMContentLoaded', function () { var s = document.getElementById('sticky-header'), h = document.querySelector('h1'); if (!s || !h) return; function f() { s.style.visibility = h.getBoundingClientRect().bottom < s.offsetHeight ? 'visible' : 'hidden'; } f(); document.addEventListener('scroll', f, { passive: true }); });</script>`
 
    **Glossary and Key Takeaways are `<h2>`s, on purpose.** They are not
    promoted sections and not a heading the source lacks: the house format

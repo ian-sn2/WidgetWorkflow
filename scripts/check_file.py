@@ -466,11 +466,14 @@ def check_toc(src, r):
     matters is that it stays in step with the headings: a renamed heading
     silently breaks its own link."""
     body = src[src.find("<body"):] if "<body" in src else src
-    # The sticky-header bar repeats the heading being read, so on every page it
-    # sits as a second copy of the first <h1> under the contents box. Ian,
-    # 2026-12-10: remove it, it duplicates the main h1.
-    if re.search(r'<div\b[^>]*\bid="sticky-header"', body, re.I):
-        r.fail("toc", 'a <div id="sticky-header"> repeats the current heading as a bar under the contents box; delete the div')
+    # The sticky-header bar shows the heading being read, and Ian wants it to
+    # follow the reader. Before anything scrolls, though, it sits as a second
+    # copy of the first <h1> under the contents box. So it needs the head line
+    # (CLAUDE.md rule 7) that keeps it hidden until that heading has scrolled
+    # away (Ian, 2026-12-10).
+    if re.search(r'<div\b[^>]*\bid="sticky-header"', body, re.I) and not re.search(
+            r"getElementById\(\s*['\"]sticky-header['\"]\s*\)[^<]*visibility", src):
+        r.fail("toc", 'a <div id="sticky-header"> shows the first heading twice at the top of the page; add the sticky-header line to the head (CLAUDE.md rule 7)')
     hs = [(int(m.group(1)), re.search(r'\bid="([^"]*)"', m.group(2)))
           for m in re.finditer(r"<h([123])\b([^>]*)>", body, re.I)]
     block = re.search(r'<details class="toc-box">(.*?)</details>', body, re.S)

@@ -510,9 +510,12 @@ case("toc: an intro-note without the mover script fails", lambda r: C.check_toc(
 case("toc: an intro-note with the mover script passes", lambda r: C.check_toc(
     HEAD_SG + MOVER + '<body><p class="date">Monday, 11/16/26</p><p id="intro-note"><i>At the beginning of class...</i></p><h1>Species</h1></body>', r)
     or not r.has("FAIL", "toc", ""))
-case("toc: a sticky-header bar fails, once, as itself", lambda r: C.check_toc(
+case("toc: a sticky-header bar without its hide line fails, once, as itself", lambda r: C.check_toc(
     HEAD_SG + '<body><div id="sticky-header" class="sticky-header">Exam 1 Primer</div><h1>Exam 1 Information</h1></body>', r)
     or (r.has("FAIL", "toc", "sticky-header") and len([l for l in r.lines if l[0] == "FAIL"]) == 1))
+case("toc: a sticky-header bar with its hide line passes", lambda r: C.check_toc(
+    HEAD_SG + "<script>document.addEventListener('DOMContentLoaded', function () { var s = document.getElementById('sticky-header'), h = document.querySelector('h1'); if (!s || !h) return; function f() { s.style.visibility = h.getBoundingClientRect().bottom < s.offsetHeight ? 'visible' : 'hidden'; } f(); document.addEventListener('scroll', f, { passive: true }); });</script>" + '<body><div id="sticky-header" class="sticky-header">Exam 1 Primer</div><h1>Exam 1 Information</h1></body>', r)
+    or not [l for l in r.lines if l[0] == "FAIL"])
 case("toc: the date pill alone above the first h1 is fine", lambda r: C.check_toc(
     HEAD_SG + '<body><p class="date">Monday, 11/16/26</p><h1>Species</h1><p>Text.</p></body>', r)
     or not r.has("FAIL", "toc", ""))
