@@ -206,8 +206,8 @@ PLANE_JS = r"""
   function planeH(ctx, x0, x1, Y, a) { var d = 22, e = 7; ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(x0, Y + e); ctx.lineTo(x1 - d, Y + e); ctx.lineTo(x1, Y - e); ctx.lineTo(x0 + d, Y - e); ctx.closePath();
     ctx.fillStyle = 'rgba(214,40,40,.22)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#c62828'; ctx.stroke(); ctx.restore(); }
   function split(ctx, L, vert, at, gap, draw) {   // draw the body twice, clipped either side of the cut and pushed apart
-    ctx.save(); ctx.beginPath(); if (vert) ctx.rect(0, 0, at, L.H); else ctx.rect(0, 0, L.W, at); ctx.clip(); ctx.translate(vert ? -gap : 0, vert ? 0 : -gap); draw(); ctx.restore();
-    ctx.save(); ctx.beginPath(); if (vert) ctx.rect(at, 0, L.W - at, L.H); else ctx.rect(0, at, L.W, L.H - at); ctx.clip(); ctx.translate(vert ? gap : 0, 0); draw(); ctx.restore();
+    ctx.save(); ctx.translate(vert ? -gap : 0, vert ? 0 : -gap); ctx.beginPath(); if (vert) ctx.rect(-50, -50, at + 50, L.H + 100); else ctx.rect(-50, -50, L.W + 100, at + 50); ctx.clip(); draw(); ctx.restore();
+    ctx.save(); ctx.translate(vert ? gap : 0, 0); ctx.beginPath(); if (vert) ctx.rect(at, -50, L.W, L.H + 100); else ctx.rect(-50, at, L.W + 100, L.H); ctx.clip(); draw(); ctx.restore();
   }
   var NAMES = ['', 'Frontal (coronal) plane', 'Transverse (horizontal) plane', 'Midsagittal plane', 'Parasagittal plane'];
   var SIDES = [null, ['Posterior\n(back)', 'Anterior\n(front)'], ['Superior\n(upper)', 'Inferior\n(lower)'], ['Right\nhalf', 'Left\nhalf'], ['Right\n(larger)', 'Left\n(smaller)']];
@@ -328,10 +328,10 @@ EP_JS = r"""
   }
   function pseudo(G, p) {   // tall cells reaching the apex alternating with short ones that stop below it; every one on the base
     var R = rnd(99), x = G.x0 - 20, h = 150 * G.s, b = G.base, tall = [], shortC = [];
-    while (x < G.x1 + 20) { var w = (40 + R() * 10) * G.s; tall.push([x, w, R()]); shortC.push([x + w, (60 + R() * 30) * G.s, R()]); x += w; }
+    while (x < G.x1 + 20) { var w = (40 + R() * 10) * G.s; tall.push([x, w, R()]); shortC.push([x + w, (66 + R() * 14) * G.s, R()]); x += w; }
     ctx.save(); ctx.translate(0, b); ctx.scale(1, p); ctx.translate(0, -b);
     tall.forEach(function (c) { var x0 = c[0], w = c[1], nb = 9 * G.s;
-      ctx.beginPath(); ctx.moveTo(x0 + 2, b - h + 4); ctx.quadraticCurveTo(x0 + w / 2, b - h - 3, x0 + w - 2, b - h + 4); ctx.lineTo(x0 + w - nb, b); ctx.lineTo(x0 + nb, b); ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(x0 + 2, b - h + 4); ctx.quadraticCurveTo(x0 + w / 2, b - h - 3, x0 + w - 2, b - h + 4); ctx.lineTo(x0 + w - 2, b - h * .42); ctx.lineTo(x0 + w - nb, b); ctx.lineTo(x0 + nb, b); ctx.lineTo(x0 + 2, b - h * .42); ctx.closePath();
       ctx.fillStyle = FILL; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = EDGE; ctx.stroke();
       ctx.beginPath(); ctx.ellipse(x0 + w / 2, b - h * (.5 + c[2] * .25), 7 * G.s, 13 * G.s, 0, 0, 6.283); ctx.fillStyle = NUC; ctx.fill(); ctx.strokeStyle = NUCE; ctx.lineWidth = 1.2; ctx.stroke(); });
     shortC.forEach(function (c) { var xm = c[0], hh = c[1], hw = 12 * G.s;
@@ -520,7 +520,7 @@ SKIN_JS = r"""
     for (i3 = 1; i3 < ys.length; i3++) if (ys[i3 - 1] - ys[i3] < gapY) ys[i3] = ys[i3 - 1] - gapY;
     lab.forEach(function (l, i) { var a2 = l[2] * strA * (l[3] === 3 ? seg(thick, .3, 1) : 1); if (a2 <= 0) return; var ty = ys[i];
       ctx.save(); ctx.globalAlpha = a2; ctx.strokeStyle = '#7d8695'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx1 - 2, l[1]); ctx.lineTo(RX + 4, ty); ctx.stroke(); ctx.restore();
-      text(ctx, n ? l[0].replace('Stratum ', 'S. ') : l[0], RX + 8, ty, { size: n ? 12 : 14, weight: l[3] === k - 3 || (l[3] === 3 && k === 8) ? 900 : 700, color: l[3] === k - 3 || (l[3] === 3 && k === 8) ? '#003366' : '#4a5568', a: a2 }); });
+      text(ctx, n ? l[0].replace('Stratum ', 'S. ') : l[0], RX + 8, ty, { size: n ? 13 : 14, weight: l[3] === k - 3 || (l[3] === 3 && k === 8) ? 900 : 700, color: l[3] === k - 3 || (l[3] === 3 && k === 8) ? '#003366' : '#4a5568', a: a2 }); });
     if (k === 7 || k === 8) { var aA = k === 7 ? seg(acc, .5, 1) : 1;
       var items = [['Hair shaft', fx - (n ? 20 : 26), surf - (n ? 36 : 44), hairA], ['Hair root', lerp(fx, fx + Math.tan(.28) * (yH + 4 - surf), .75), lerp(surf, yH, .75), hairA],
         ['Oil gland', lerp(fx, fx + Math.tan(.28) * (yH + 4 - surf), .38) + 34, lerp(surf, yH, .38) - 2, hairA], ['Sweat gland', lerp(bx0, bx1, n ? .78 : .74) + 10, yH - (n ? 22 : 26), seg(acc, 0, .6)]];
@@ -529,7 +529,7 @@ SKIN_JS = r"""
       items.forEach(function (it, i) { var a3 = aA * (k === 8 ? (i < 3 ? 1 - thick : 1) : it[3] > 0 ? 1 : 0); if (a3 <= 0) return; var ty = i === 0 ? ry0 : i === 3 ? it[2] : lerp(surf + 20, yH - 30, (i - 1) / 2);
         if (k === 8 && i === 3) ty = it[2];
         ctx.save(); ctx.globalAlpha = a3; ctx.strokeStyle = '#003366'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(it[1], it[2]); ctx.lineTo(RX + 4, ty); ctx.stroke(); ctx.restore();
-        text(ctx, it[0], RX + 8, ty, { size: n ? 12 : 14, weight: 900, color: '#003366', a: a3 }); });
+        text(ctx, it[0], RX + 8, ty, { size: n ? 13 : 14, weight: 900, color: '#003366', a: a3 }); });
     }
     if (k === 8) text(ctx, 'Thick skin', bx0, surf - (n ? 24 : 30), { size: fs + 2, weight: 900, color: '#c62828', a: seg(thick, .4, 1) });
   } };

@@ -248,10 +248,46 @@ def venn(img):
             f'<script>{VENN_JS}</script>\n</div>')
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# 3. Aerobic respiration (added from the Chapter 5 prose)
+# ---------------------------------------------------------------------------------------------------------------
+RESP_STEPS = [
+    ("two", "Two compartments", 2.6,
+     "Aerobic respiration runs in two places: glycolysis in the cytosol, and everything after it inside the "
+     "mitochondrion, on and around its folded inner membrane."),
+    ("gly", "Glycolysis", 3.6,
+     "In the cytosol, six-carbon glucose is split into two three-carbon pyruvates. The net gain is small: two ATP and "
+     "two NADH."),
+    ("pox", "Pyruvate oxidation", 4.0,
+     "Each pyruvate moves into the matrix, loses one carbon as CO₂ and becomes two-carbon acetyl-CoA, passing "
+     "electrons to NADH on the way."),
+    ("tca", "Citric acid cycle", 5.0,
+     "Acetyl-CoA feeds the cycle in the matrix, and its carbons leave as CO₂. The cycle yields two ATP, two "
+     "FADH₂ and six NADH."),
+    ("oxp", "Oxidative phosphorylation", 5.6,
+     "NADH and FADH₂ hand their electrons down the chain to oxygen, making water. The proton gradient this "
+     "builds drives ATP synthase, the main source of ATP."),
+    ("fer", "Without oxygen", 4.4,
+     "With no oxygen to take the electrons, only glycolysis can run. Fermentation turns pyruvate into lactate or "
+     "ethanol to give back the NAD⁺ that glycolysis needs."),
+]
+
+RESP_ANCHOR = "Oxidative phosphorylation is, therefore, the main producer of ATP in cellular respiration.</li>\n</ul>"
+
+
+def respiration():
+    return film("bh-resp", "Aerobic Respiration, Stage by Stage",
+                "Animation: glucose is split into pyruvate in the cytosol; pyruvate becomes acetyl-CoA in the "
+                "mitochondrial matrix and enters the citric acid cycle; NADH and FADH2 feed the electron transport "
+                "chain and ATP synthase; without oxygen, fermentation regenerates NAD+.",
+                RESP_STEPS, js("bsc2010_respiration.js"), None, wide=(720, 380), narrow=(360, 420))
+
+
 def build(src):
     p = Page(src)
     p.replace_img("BSC2010-252b-Overview-01-sucrose-hydrolysis-reaction.png", hydrolysis)
     p.replace_img("BSC2010-252b-Overview-02-animal-plant-cell-venn-diagram.png", venn)
+    p.insert_after(RESP_ANCHOR, respiration())
     return p
 
 

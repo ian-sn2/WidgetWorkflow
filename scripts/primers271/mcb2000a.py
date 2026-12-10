@@ -60,7 +60,7 @@ def atp_svg(L):
                  f'stroke="#2a6fb0" stroke-width="3" stroke-dasharray="1 1"/><g class="hd"><path d="M566 233 L552 236 L560 246 Z" fill="#2a6fb0"/></g></g>')
         o.append(f'<g data-s="2">' + text(330, 292, "electrons carried by NADH and FADH₂", 12, 800, "#2a6fb0") + "</g>")
         return svg(W, Hh, "".join(o), "P-w", "ATP made per glucose in aerobic respiration: about 2 in glycolysis, about 2 in the Krebs cycle and about 34 in oxidative phosphorylation")
-    W, Hh = 300, 392
+    W, Hh = 300, 344
     o.append(text(12, 24, "Glycolysis", 13.5, 900, INK, "start"))
     o.append(f'<g data-s="0">' + text(12, 50, "spent", 11, 800, "#c0262d", "start") + text(12, 80, "made", 11, 800, "#2f7a3c", "start") + "</g>")
     for i in range(2):
@@ -78,7 +78,7 @@ def atp_svg(L):
     for i in range(34):
         r_, c_ = divmod(i, 9)
         o.append(coin(26 + 22 * c_, 232 + 22 * r_, 2, .5 + .035 * i))
-    o.append(f'<g data-s="2" class="pop" style="transition-delay:1.8s">' + text(288, 380, "about 34 ATP", 13, 900, INK, "end") + "</g>")
+    o.append(f'<g data-s="2" class="pop" style="transition-delay:1.8s">' + text(288, 332, "about 34 ATP", 13, 900, INK, "end") + "</g>")
     o.append(f'<g data-s="2">' + text(222, 232, ["from NADH", "and FADH₂"], 11, 800, "#2a6fb0", "start") + "</g>")
     return svg(W, Hh, "".join(o), "P-t", "ATP made per glucose in aerobic respiration: about 2 in glycolysis, about 2 in the Krebs cycle and about 34 in oxidative phosphorylation")
 

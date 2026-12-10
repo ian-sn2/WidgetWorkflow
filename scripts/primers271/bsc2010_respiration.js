@@ -1,12 +1,12 @@
   // ---------- aerobic respiration: glucose through the cytosol and the mitochondrion ----------
-  var LW = { mito: [305, 58, 397, 296, 140], kc: [505, 182], kr: 56, g: [150, 180], p1: [150, 120], p2: [150, 240],
-    a1: [392, 140], a2: [392, 224], gy: [[100, 300], [205, 300]], kyield: [[628, 128], [628, 176], [628, 224]],
-    etc: [420, 482, 544], syn: 622, memY: 342, o2: [584, 306], ox: [[628, 128], [628, 170]],
+  var LW = { mito: [305, 58, 397, 296, 92], kc: [505, 182], kr: 56, g: [150, 180], p1: [150, 120], p2: [150, 240],
+    a1: [392, 140], a2: [392, 224], gy: [[100, 322], [205, 322]], kyield: [[628, 128], [628, 176], [628, 224]],
+    etc: [428, 488, 548], syn: 604, memY: 342, o2: [562, 306], ox: [[628, 128], [628, 170]],
     fer: { g: [150, 92], p: [150, 196], l: [150, 296] } };
-  var LN = { mito: [12, 188, 336, 340, 58], kc: [180, 344], kr: 50, g: [180, 70], p1: [92, 70], p2: [268, 70],
-    a1: [96, 252], a2: [264, 252], gy: [[128, 132], [232, 132]], kyield: [[80, 424], [180, 424], [280, 424]],
-    etc: [86, 146, 206], syn: 280, memY: 516, o2: [238, 482], ox: [[110, 440], [250, 440]],
-    fer: { g: [180, 54], p: [100, 118], l: [262, 118] } };
+  var LN = { mito: [12, 112, 336, 300, 58], kc: [180, 250], kr: 46, g: [180, 50], p1: [92, 50], p2: [268, 50],
+    a1: [92, 174], a2: [268, 174], gy: [[128, 84], [232, 84]], kyield: [[70, 318], [180, 318], [290, 318]],
+    etc: [86, 146, 206], syn: 282, memY: 401, o2: [238, 372], ox: [[92, 300], [92, 326]],
+    fer: { g: [60, 50], p: [176, 50], l: [296, 50] } };
   var C_ATP = '#e0a100', C_NADH = '#1565c0', C_FAD = '#6a1b9a', C_PYR = '#d9731c', C_GLU = '#4b5d73';
   function beadsAt(n, c, sp) { var o = []; for (var i = 0; i < n; i++) o.push([c[0] + (i - (n - 1) / 2) * sp, c[1]]); return o; }
   function beads(pts, col, alpha) {
@@ -29,7 +29,7 @@
     ctx.save(); ctx.globalAlpha *= a;
     rr(x, y, w, h, r); ctx.fillStyle = '#fde9e1'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#c4573a'; ctx.stroke();       // outer membrane
     rr(x + 11, y + 11, w - 22, h - 22, Math.max(8, r - 11)); ctx.fillStyle = '#fff6ee'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = '#d9785a'; ctx.stroke();  // inner membrane
-    var n = L === LW ? [380, 440, 600] : [80, 140, 230, 290], fy = y + 11, fl = L === LW ? 40 : 30;   // cristae from the top edge
+    var n = L === LW ? [392, 452, 640] : [106, 254], fy = y + 11, fl = L === LW ? 40 : 30;   // cristae from the top edge
     n.forEach(function (cx) { ctx.beginPath(); ctx.moveTo(cx - 7, fy); ctx.lineTo(cx - 7, fy + fl); ctx.arc(cx, fy + fl, 7, Math.PI, 0, true); ctx.lineTo(cx + 7, fy);
       ctx.fillStyle = '#fde9e1'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = '#d9785a'; ctx.stroke(); });
     ctx.fillStyle = '#fff6ee'; ctx.fillRect(x + 13, fy - 1.6, w - 26, 3);   // hide the membrane line across each fold's mouth
@@ -40,7 +40,7 @@
   }
   function chainETC(L, a, on) {
     var y = L.memY; ctx.save(); ctx.globalAlpha *= a;
-    L.etc.forEach(function (x, i) { var hh = [30, 24, 28][i]; rr(x - 15, y - hh / 2 - 2, 30, hh, 9); ctx.fillStyle = ['#7e57c2', '#5c6bc0', '#26a69a'][i]; ctx.fill(); });
+    L.etc.forEach(function (x, i) { var hh = [34, 27, 31][i]; rr(x - 17, y - hh / 2 - 2, 34, hh, 10); ctx.fillStyle = ['#7e57c2', '#5c6bc0', '#26a69a'][i]; ctx.fill(); });
     var sx = L.syn; ctx.fillStyle = '#ef6c00'; rr(sx - 11, y - 12, 22, 22, 6); ctx.fill(); ctx.fillRect(sx - 3.5, y - 32, 7, 22);   // ATP synthase: rotor and stalk
     ctx.beginPath(); ctx.ellipse(sx, y - 40, 17, 12, 0, 0, 6.2832); ctx.fill();
     if (on) {
@@ -62,15 +62,15 @@
     var L = g.nar ? LN : LW, k = g.k, f = g.f, F = g.F; clockE = g.clock;
     var ferm = k === 5 ? ss(0, .35, f) : 0;
     // the cell
-    lab('Cytosol', 16, 22, { size: 14, weight: 900, align: 'left', color: '#5b6474', halo: false });
+    lab('Cytosol', 16, g.nar ? 98 : 22, { size: 14, weight: 900, align: 'left', color: '#5b6474', halo: false });
     mito(L, ss(0, .5, F(0)) * 1, ferm);
     var m = L.mito;
     if (k === 0) {
       var la = ss(.4, .8, f);
-      lab('Mitochondrion', m[0] + m[2] / 2, m[1] - 12 + (g.nar ? 0 : 0), { size: 14, color: '#a3402a', alpha: la });
+      lab('Mitochondrion', m[0] + m[2] / 2, g.nar ? m[1] + 30 : m[1] - 12, { size: g.nar ? 13 : 14, color: '#a3402a', alpha: la });
       lab('Matrix', g.nar ? m[0] + 64 : m[0] + 60, g.nar ? m[1] + 64 : m[1] + 140, { size: 13, color: '#5b6474', alpha: la });
       lab('Inner\nmembrane', g.nar ? m[0] + m[2] - 52 : m[0] + m[2] - 66, g.nar ? m[1] + 76 : m[1] + 84, { size: 12.5, color: '#5b6474', alpha: la, tx: g.nar ? m[0] + m[2] - 30 : m[0] + m[2] - 52, ty: m[1] + 11 });
-    } else if (!ferm) lab('Mitochondrion', m[0] + m[2] / 2, m[1] - 12, { size: 13, color: '#a3402a', alpha: .75 });
+    } else if (!ferm && !g.nar) lab('Mitochondrion', m[0] + m[2] / 2, m[1] - 12, { size: 13, color: '#a3402a', alpha: .75 });
     // glycolysis
     var gl = F(1), split = ss(.1, .55, gl);
     if (k <= 1) {
@@ -78,12 +78,12 @@
       for (var i = 0; i < 3; i++) { pts1.push([lerp(g6[i][0], l3[i][0], split), lerp(g6[i][1], l3[i][1], split)]); pts2.push([lerp(g6[i + 3][0], r3[i][0], split), lerp(g6[i + 3][1], r3[i][1], split)]); }
       if (split < .02) beads(g6, C_GLU, ss(0, .4, F(0))); else { beads(pts1, split > .5 ? C_PYR : C_GLU); beads(pts2, split > .5 ? C_PYR : C_GLU); }
       if (split < .3) lab('Glucose', L.g[0], L.g[1] + 26, { size: 14, color: C_GLU, alpha: ss(0, .4, F(0)) * (1 - ss(0, .3, split)) });
-      if (split > .6) { lab('Pyruvate', L.p1[0], L.p1[1] + 25, { size: 13, color: '#a3520f', alpha: ss(.6, .8, gl) }); lab('Pyruvate', L.p2[0], L.p2[1] + 25, { size: 13, color: '#a3520f', alpha: ss(.6, .8, gl) }); }
+      if (split > .6) { lab('Pyruvate', L.p1[0], L.p1[1] + (g.nar ? -20 : 25), { size: 13, color: '#a3520f', alpha: ss(.6, .8, gl) }); lab('Pyruvate', L.p2[0], L.p2[1] + (g.nar ? -20 : 25), { size: 13, color: '#a3520f', alpha: ss(.6, .8, gl) }); }
       if (k === 1 && split > 0 && split < .5) glow(L.g[0], L.g[1], 30, 'rgba(198,40,40,.4)', Math.sin(split * 2 * Math.PI));
     }
     var gya = (k === 1 ? ss(.62, .82, f) : k > 1 ? (ferm ? 1 - ferm : .55) : 0);
     tok('+2 ATP', L.gy[0], gya, k === 1 ? undefined : 1); tok('+2 NADH', L.gy[1], gya, k === 1 ? undefined : 1);
-    if (k === 1 && f > .62) lab('Glycolysis: net', (L.gy[0][0] + L.gy[1][0]) / 2, L.gy[0][1] - 24, { size: 12.5, color: '#5b6474', alpha: ss(.62, .82, f) });
+    if (k === 1 && f > .62 && !g.nar) lab('Glycolysis: net', (L.gy[0][0] + L.gy[1][0]) / 2, L.gy[0][1] - 24, { size: 12.5, color: '#5b6474', alpha: ss(.62, .82, f) });
     // pyruvate oxidation
     if (k === 2 || (k === 3 && f < .5)) {
       var po = k === 2 ? f : 1, mv = ss(0, .5, po), cut = ss(.55, .75, po), enter = k === 3 ? ss(.15, .45, f) : 0;
@@ -95,7 +95,7 @@
         beads(two, '#3f8f3f', 1 - ss(.8, 1, enter)); coA([two[1][0] + 9, two[1][1]], ss(0, .4, cut) * (1 - ss(.3, .6, enter)));
         co2([pts[2][0] + 4, pts[2][1] - 6], k === 2 ? ss(.55, 1, po) : 1);
       });
-      if (k === 2 && f > .7) { lab('Acetyl-CoA', L.a1[0] + (g.nar ? 0 : 6), L.a1[1] - 24, { size: 12.5, color: '#2e6b2e', alpha: ss(.7, .9, f) }); }
+      if (k === 2 && f > .7) { lab('Acetyl-CoA', L.a1[0] + (g.nar ? 0 : 6), g.nar ? L.a1[1] - 24 : (L.a1[1] + L.a2[1]) / 2 + 13, { size: 12.5, color: '#2e6b2e', alpha: ss(.7, .9, f) }); }
     }
     var pna = k === 2 ? ss(.75, .95, f) : (k === 3 ? 1 - ss(0, .3, f) * .45 : 0);
     if (pna > 0) { tok('NADH', [L.a1[0] + (g.nar ? 0 : 0), L.a1[1] + 24], pna, k === 2 ? undefined : 1); tok('NADH', [L.a2[0], L.a2[1] + 24], pna, k === 2 ? undefined : 1); }
@@ -111,22 +111,21 @@
       lab(g.nar ? 'Citric acid\ncycle' : 'Citric acid\ncycle', kc[0], kc[1], { size: 13, color: '#2e6b2e', alpha: cy * (1 - .6 * ferm) });
       if (k === 3) { [0, 1].forEach(function (j) { var an2 = -1.2 + j * 1.6, pp = [kc[0] + (kr + 4) * Math.cos(an2), kc[1] + (kr + 4) * Math.sin(an2)]; co2(pp, ss(.35 + j * .12, .85 + j * .12, f)); });
         for (var b = 0; b < 2; b++) { var ab = Math.PI + (b ? .5 : -.5) + ss(.4, 1, f) * 4.4; if (f > .4 && f < .95) dot(kc[0] + kr * Math.cos(ab), kc[1] + kr * Math.sin(ab), 7, '#3f8f3f', 'rgba(0,0,0,.25)', 1); } }
-      var ky = k === 3 ? [ss(.55, .7, f), ss(.65, .8, f), ss(.75, .9, f)] : k === 4 ? [1, 1 - ss(0, .3, f), 1 - ss(0, .3, f)] : [ferm ? .4 : 0, 0, 0];
+      var ky = k === 3 ? [ss(.55, .7, f), ss(.65, .8, f), ss(.75, .9, f)] : k === 4 ? [1, 1 - ss(0, .3, f), 1 - ss(0, .3, f)] : [0, 0, 0];
       tok('+2 ATP', L.kyield[0], k === 4 ? 1 - ss(.05, .3, f) : ky[0], k === 3 ? undefined : 1);
       tok('+6 NADH', L.kyield[1], ky[1], k === 3 ? undefined : 1); tok('+2 FADH₂', L.kyield[2], ky[2], k === 3 ? undefined : 1);
     }
     // oxidative phosphorylation on the inner membrane
-    var ox = k === 4 ? ss(0, .3, f) : k === 5 ? 1 - ferm : 0;
     if (k >= 4) {
       chainETC(L, k === 4 ? ss(0, .3, f) : 1 - .55 * ferm, k === 4 ? ss(.25, .45, f) : 0);
       if (k === 4) {
         [L.kyield[1], L.kyield[2]].forEach(function (p, j) { var t = ss(.02 + j * .06, .32 + j * .06, f); if (t > 0 && t < 1) tok(j ? 'FADH₂' : 'NADH', [lerp(p[0], L.etc[0] - 4, t), lerp(p[1], L.memY - 26, t)], 1 - ss(.8, 1, t), 1); });
         var o2a = ss(.3, .45, f), wat = ss(.5, .7, f);
         lab(wat > .5 ? 'H₂O' : 'O₂', L.o2[0] + (g.nar ? 0 : 14), L.o2[1] - 2, { size: 13, color: wat > .5 ? '#1565c0' : '#c62828', alpha: o2a });
-        for (var at = 0; at < 3; at++) { var u2 = (g.clock * .5 + at / 3) % 1; if (f > .45) tok('ATP', [L.syn + (at - 1) * 10 * u2, L.memY - 60 - 44 * u2], Math.sin(Math.PI * u2) * ss(.45, .6, f), .8); }
+        for (var at = 0; at < 3; at++) { var u2 = (g.clock * .5 + at / 3) % 1; if (f > .45 && !g.nar) tok('ATP', [L.syn + (at - 1) * 12 * u2, L.memY - 60 - 30 * u2], Math.sin(Math.PI * u2) * ss(.45, .6, f), .8); }
         tok('3 ATP per NADH', L.ox[0], ss(.6, .78, f), undefined); tok('2 ATP per FADH₂', L.ox[1], ss(.7, .88, f), undefined);
-        if (f > .4) { lab('Electron transport chain', g.nar ? 150 : 482, L.memY + (g.nar ? -60 : -54), { size: 12.5, color: '#4527a0', alpha: ss(.4, .6, f) });
-          lab('ATP synthase', L.syn + (g.nar ? -14 : 0), L.memY - (g.nar ? 120 : 112), { size: 12.5, color: '#bf5b00', alpha: ss(.4, .6, f) }); }
+        if (f > .4) { lab(g.nar ? 'Electron\ntransport chain' : 'Electron transport chain', g.nar ? 100 : 482, L.memY + (g.nar ? -40 : -54), { size: 12.5, color: '#4527a0', alpha: ss(.4, .6, f) });
+          lab('ATP synthase', L.syn + (g.nar ? 6 : 0), L.memY - (g.nar ? 100 : 120), { size: 12.5, color: '#bf5b00', alpha: ss(.4, .6, f) }); }
       } else {
         tok('3 ATP per NADH', L.ox[0], .5 * (1 - ferm), 1); tok('2 ATP per FADH₂', L.ox[1], .5 * (1 - ferm), 1);
         lab('O₂', L.o2[0] + (g.nar ? 0 : 14), L.o2[1] - 2, { size: 13, color: '#c62828', alpha: 1 });
@@ -137,15 +136,23 @@
       var fa = ss(.25, .55, f), fl = L.fer;
       var o2p = [L.o2[0] + (g.nar ? 0 : 14), L.o2[1] - 2]; ctx.save(); ctx.globalAlpha = ferm; ctx.strokeStyle = '#c62828'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(o2p[0] - 14, o2p[1] - 12); ctx.lineTo(o2p[0] + 14, o2p[1] + 12); ctx.moveTo(o2p[0] + 14, o2p[1] - 12); ctx.lineTo(o2p[0] - 14, o2p[1] + 12); ctx.stroke(); ctx.restore();
-      lab('No oxygen', m[0] + m[2] / 2, m[1] - 12, { size: 14, color: '#c62828', alpha: ferm });
-      beads(beadsAt(6, fl.g, 15), C_GLU, fa); lab('Glucose', fl.g[0], fl.g[1] - 22, { size: 12.5, color: C_GLU, alpha: fa });
-      arrow(fl.g[0], fl.g[1] + 14, fl.p[0] + (g.nar ? 16 : 0), fl.p[1] - 16, { color: '#003366', t: ss(.35, .55, f), w: 2.2, head: 9 });
-      if (!g.nar) lab('glycolysis', fl.g[0] + 14, (fl.g[1] + fl.p[1]) / 2, { size: 12, color: '#003366', align: 'left', alpha: ss(.4, .6, f) });
-      beads(beadsAt(3, fl.p, 15), C_PYR, ss(.45, .6, f)); lab('Pyruvate', fl.p[0], fl.p[1] + (g.nar ? 22 : 22), { size: 12.5, color: '#a3520f', alpha: ss(.45, .6, f) });
-      arrow(fl.p[0] + (g.nar ? 30 : 0), fl.p[1] + (g.nar ? 0 : 34), fl.l[0] - (g.nar ? 52 : 0), fl.l[1] - (g.nar ? 0 : 16), { color: '#003366', t: ss(.55, .72, f), w: 2.2, head: 9 });
-      lab('Lactate\nor ethanol', fl.l[0], fl.l[1] + (g.nar ? 0 : 6), { size: 13.5, color: '#003366', alpha: ss(.68, .82, f), box: '#e6f2ff', boxLine: '#c5d7ec' });
+      lab('No oxygen', m[0] + m[2] / 2, g.nar ? m[1] + 26 : m[1] - 12, { size: 14, color: '#c62828', alpha: ferm });
       var na = ss(.78, .95, f);                // NAD+ goes back to keep glycolysis running
-      if (g.nar) { arrow(fl.l[0] + 10, fl.l[1] - 22, fl.g[0] + 52, fl.g[1] - 2, { color: '#c62828', t: na, bend: 28, w: 2, head: 8 }); lab('NAD⁺', fl.l[0] + 36, fl.g[1] + 2, { size: 12.5, color: '#c62828', alpha: na }); }
-      else { arrow(fl.l[0] + 58, fl.l[1] - 6, fl.g[0] + 58, fl.g[1] + 2, { color: '#c62828', t: na, bend: -40, w: 2, head: 8 }); lab('NAD⁺\nrecycled', fl.g[0] + 112, (fl.g[1] + fl.l[1]) / 2 + 8, { size: 12.5, color: '#c62828', alpha: na }); }
+      if (g.nar) {                             // one row across the top: glucose -> pyruvate -> lactate or ethanol
+        beads(beadsAt(6, fl.g, 14), C_GLU, fa); lab('Glucose', fl.g[0], fl.g[1] - 20, { size: 12.5, color: C_GLU, alpha: fa });
+        arrow(fl.g[0] + 46, fl.g[1], fl.p[0] - 26, fl.p[1], { color: '#003366', t: ss(.35, .55, f), w: 2.2, head: 8 });
+        beads(beadsAt(3, fl.p, 14), C_PYR, ss(.45, .6, f)); lab('Pyruvate', fl.p[0], fl.p[1] - 20, { size: 12.5, color: '#a3520f', alpha: ss(.45, .6, f) });
+        arrow(fl.p[0] + 26, fl.p[1], fl.l[0] - 42, fl.l[1], { color: '#003366', t: ss(.55, .72, f), w: 2.2, head: 8 });
+        lab('Lactate\nor ethanol', fl.l[0], fl.l[1], { size: 12.5, color: '#003366', alpha: ss(.68, .82, f), box: '#e6f2ff', boxLine: '#c5d7ec' });
+        arrow(fl.l[0], fl.l[1] + 22, fl.g[0] + 64, fl.g[1] + 10, { color: '#c62828', t: na, bend: -16, w: 2, head: 8 });
+        lab('NAD⁺', (fl.g[0] + fl.l[0]) / 2 + 20, fl.l[1] + 40, { size: 12.5, color: '#c62828', alpha: na });
+      } else {
+      beads(beadsAt(6, fl.g, 15), C_GLU, fa); lab('Glucose', fl.g[0], fl.g[1] - 22, { size: 12.5, color: C_GLU, alpha: fa });
+      arrow(fl.g[0], fl.g[1] + 14, fl.p[0], fl.p[1] - 16, { color: '#003366', t: ss(.35, .55, f), w: 2.2, head: 9 });
+      lab('glycolysis', fl.g[0] + 14, (fl.g[1] + fl.p[1]) / 2, { size: 12, color: '#003366', align: 'left', alpha: ss(.4, .6, f) });
+      beads(beadsAt(3, fl.p, 15), C_PYR, ss(.45, .6, f)); lab('Pyruvate', fl.p[0], fl.p[1] + 22, { size: 12.5, color: '#a3520f', alpha: ss(.45, .6, f) });
+      arrow(fl.p[0], fl.p[1] + 34, fl.l[0], fl.l[1] - 16, { color: '#003366', t: ss(.55, .72, f), w: 2.2, head: 9 });
+      lab('Lactate\nor ethanol', fl.l[0], fl.l[1] + 6, { size: 13.5, color: '#003366', alpha: ss(.68, .82, f), box: '#e6f2ff', boxLine: '#c5d7ec' });
+      arrow(fl.l[0] + 58, fl.l[1] - 6, fl.g[0] + 58, fl.g[1] + 2, { color: '#c62828', t: na, bend: -40, w: 2, head: 8 }); lab('NAD⁺\nrecycled', fl.g[0] + 112, (fl.g[1] + fl.l[1]) / 2 + 8, { size: 12.5, color: '#c62828', alpha: na }); }
     }
   }

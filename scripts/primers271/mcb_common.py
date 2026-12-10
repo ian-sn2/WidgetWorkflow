@@ -481,11 +481,14 @@ def _flask(L):
              f'<rect x="{cx-neck-4}" y="{top-6}" width="{2*neck+8}" height="8" rx="2" fill="#d8e3ee" stroke="#8aa3bd" stroke-width="1.6"/>')
     def sample(n, seed):
         r = _random.Random(seed)
-        pts = []
+        pts, gap, tries = [], 120.0, 0
         while len(pts) < n:
-            y = r.uniform(liq + 10, bot - 10)
-            x = r.uniform(cx - wx(y) + 10, cx + wx(y) - 10)
-            if all((x - a) ** 2 + (y - b) ** 2 > 120 for a, b in pts):
+            y = r.uniform(liq + 8, bot - 8)
+            x = r.uniform(cx - wx(y) + 8, cx + wx(y) - 8)
+            tries += 1
+            if tries > 400:              # crowded: let the cells sit a little closer
+                gap, tries = gap * .8, 0
+            if all((x - a) ** 2 + (y - b) ** 2 > gap for a, b in pts):
                 pts.append((x, y))
         return pts
     return glass + liquid, sample
@@ -636,7 +639,7 @@ def gram_svg(L, decol):
     if L == "w":
         o.append('<rect x="40" y="128" width="680" height="148" rx="6" fill="#eef5fb" stroke="#c6d6e6" stroke-width="1.5"/>')
     else:
-        o.append('<rect x="14" y="88" width="272" height="228" rx="6" fill="#eef5fb" stroke="#c6d6e6" stroke-width="1.5"/>')
+        o.append('<rect x="14" y="68" width="272" height="250" rx="6" fill="#eef5fb" stroke="#c6d6e6" stroke-width="1.5"/>')
     states = {True: [CLEAR, CV, CVI, CVI, CVI], False: [CLEAR, CV, CVI, CLEAR, PINK]}
     for (cx, cy, Lr, h, pos) in cells:
         wall = 12 if pos else 3.5

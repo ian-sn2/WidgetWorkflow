@@ -220,8 +220,8 @@ DT_JS = r"""
   var FIG = { draw: function (ctx, S, k, f, L) {
     var nar = L.nar, sc = L.sc || 'eq', navy = '#003366', red = '#c62828', green = '#0f6b57';
     var s0 = S(0), s1 = S(1), s2 = S(2), s3 = S(3), s4 = S(4);
-    var dX = nar ? 22 : 48, dY = L.H / 2, cX = nar ? 156 : 360, lX = nar ? 236 : 560, alts = ['large', 'small', 'none'];
-    var aY = nar ? { large: 92, small: 262, none: 420 } : { large: 78, small: 214, none: 344 };
+    var dX = nar ? 22 : 48, dY = nar ? 236 : L.H / 2, cX = nar ? 156 : 360, lX = nar ? 236 : 560, alts = ['large', 'small', 'none'];
+    var aY = nar ? { large: 86, small: 236, none: 440 } : { large: 78, small: 214, none: 344 };
     var spread = nar ? 50 : 46;
     var names = nar ? { large: 'Large plant', small: 'Small plant', none: 'Do nothing' } : { large: 'Construct large plant', small: 'Construct small plant', none: 'Do nothing' };
     function seg2(x0, y0, x1, y1, p, o) { if (p <= 0) return; ctx.save(); ctx.strokeStyle = o.col; ctx.lineWidth = o.w; ctx.lineCap = 'round';
@@ -260,7 +260,7 @@ DT_JS = r"""
           var w = ctx.measureText(money(v)).width; rr(ctx, lX + 2, y2 - 13, w + 12, 26, 8); ctx.stroke(); ctx.restore(); }
       });
       // rolled-back value of the circle
-      pill(nar ? cX + 8 : cX, aY[al] - (nar ? 26 : 30), money(VAL[sc][al]), seg(s3, .3, .9), '#c45d12', nar ? 'right' : undefined);
+      pill(nar ? cX + 8 : cX, aY[al] + (nar ? (al === 'small' ? 28 : -26) : -30), money(VAL[sc][al]), seg(s3, .3, .9), '#c45d12', nar ? 'right' : undefined);
     });
     // the decision node
     var da = seg(s0, 0, .3);
@@ -297,7 +297,7 @@ def build(src, out):
         ("m45-dt", img("04-DecisionTree"), film(
             "p271dt", "Building and Rolling Back the Decision Tree", DT_PARTS,
             "A decision tree: build a large plant, a small plant, or do nothing; each plant faces a favorable or unfavorable market with the table's payoffs.",
-            img("04-DecisionTree"), DT_JS, W=720, H=420, nW=340, nH=480,
+            img("04-DecisionTree"), DT_JS, W=720, H=420, nW=340, nH=500,
             chips=[("eq", "Equally likely"), ("max", "Maximax"), ("min", "Maximin")]), None),
     ]
     apply(src, out, items)
