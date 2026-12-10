@@ -156,7 +156,7 @@ TS_JS = r"""
     var s = [S(0), S(1), S(2), S(3), S(4)];
     ctx.save(); ctx.strokeStyle = '#33415c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1 + 4, y1); ctx.stroke(); ctx.restore();
     for (var yr = 1; yr <= 4; yr++) { text(ctx, 'Year ' + yr, X(yr - .5), y1 + 15, { size: nar ? 12 : 14, weight: 700, align: 'center', color: '#33415c' });
-      if (yr < 4) { ctx.save(); ctx.strokeStyle = '#dfe6ef'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(yr), Y(.74)); ctx.lineTo(X(yr), y1); ctx.stroke(); ctx.restore(); } }
+      if (yr < 4) { ctx.save(); ctx.strokeStyle = '#dfe6ef'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(yr), Y(.6)); ctx.lineTo(X(yr), y1); ctx.stroke(); ctx.restore(); } }
     text(ctx, 'TIME', (x0 + x1) / 2, y1 + (nar ? 33 : 38), { size: 13, weight: 700, align: 'center', color: '#5b6474' });
     ctx.save(); ctx.translate(nar ? 13 : 24, (Y(.36) + y1) / 2 - 10); ctx.rotate(-Math.PI / 2);
     text(ctx, 'DEMAND', 0, 0, { size: 13, weight: 700, align: 'center', color: '#5b6474' }); ctx.restore();
@@ -245,11 +245,11 @@ DT_JS = r"""
       text(ctx, s, xl + w / 2, y + .5, { size: nar ? 12.5 : 14, weight: 800, align: 'center', color: '#fff', halo: false, a: a }); }
     var win = BEST[sc];
     alts.forEach(function (al, i) {
-      var p = seg(s0, .15 + i * .15, .55 + i * .15), lose = s4 > 0 && al !== win, wide = s4 > 0 && al === win;
+      var p = seg(s0, .15 + i * .15, .55 + i * .15), lose = s4 > 0 && al !== win, wv = al === win ? seg(s4, 0, .5) : 0;   // the chosen branch thickens and turns green as part 5 draws
       var endX = cX;
-      seg2(dX + 14, dY, endX - 14, aY[al], p, { col: wide ? green : '#1c2a44', w: wide ? 4 : 2.4 });
+      seg2(dX + 14, dY, endX - 14, aY[al], p, { col: mixc('#1c2a44', green, wv), w: 2.4 + 1.6 * wv });
       // the alternative's name, along its branch
-      along(names[al], dX + 14, dY, endX, aY[al], nar ? (al === 'none' ? .5 : .42) : .5, al === 'none' ? -13 : 13, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
+      along(names[al], dX + 14, dY, endX, aY[al], nar ? (al === 'none' ? .5 : .42) : .5, al === 'none' ? -16 : 16, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
       if (lose) cut(dX + 14, dY, endX - 14, aY[al], seg(s4, .3, .7));
       // chance node and its two branches
       var ca = seg(s1, 0, .4);

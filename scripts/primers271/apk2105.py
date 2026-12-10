@@ -53,20 +53,21 @@ JS = r"""
     ctx.save(); ctx.globalAlpha = ba; var gr = ctx.createRadialGradient(bx - 3, by - 3, 1, bx, by, 11); gr.addColorStop(0, '#ffd27a'); gr.addColorStop(1, '#e08a00');
     ctx.beginPath(); ctx.arc(bx, by, n ? 9 : 10, 0, 6.283); ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#8a5200'; ctx.stroke(); ctx.restore();
     // labels
-    text(ctx, 'Reactants', (xs + xa) / 2 - (n ? 2 : 0), yR + (n ? 22 : 24), { size: fs, weight: 800, align: 'center', a: seg(s0, .6, 1) });
+    text(ctx, 'Reactants', n ? ox + 8 : (xs + xa) / 2, yR + (n ? 22 : 24), { size: fs, weight: 800, align: n ? 'left' : 'center', a: seg(s0, .6, 1) });
     if (k >= 1) text(ctx, 'Transition state', xp, yT - (n ? 32 : 34), { size: fs, weight: 800, align: 'center', a: seg(s1, .6, .9) });
     if (k >= 2) text(ctx, 'Products', lerp(xb, x1, .5), yP + (n ? 20 : 22), { size: fs, weight: 800, align: 'center', a: seg(s2, .55, .85) });
     // EA: reactant level up to the peak
     if (k >= 1) { var ea = seg(s1, .7, 1), ex = n ? xa - 4 : lerp(xa, xp, .2);
       level(yR, xa - 6, xp + 30, ea); level(yT, ex - 14, xp, ea);
       arrow(ctx, ex, yR - 2, ex, lerp(yR - 2, yT + 3, ea), { color: red, w: 3, head: 11, a: ea > 0 ? 1 : 0 });
-      text(ctx, 'E', ex - 10, (yR + yT) / 2, { size: n ? 18 : 22, weight: 900, color: red, align: 'right', a: seg(s1, .85, 1) });
-      text(ctx, 'A', ex - 10, (yR + yT) / 2 + 8, { size: n ? 11 : 13, weight: 900, color: red, align: 'left', a: seg(s1, .85, 1) }); }
+      ctx.font = '900 ' + (n ? 11 : 13) + 'px ' + FONT; var wA = ctx.measureText('A').width;   // E with its subscript A, both clear of the arrow
+      text(ctx, 'E', ex - 9 - wA, (yR + yT) / 2, { size: n ? 18 : 22, weight: 900, color: red, align: 'right', a: seg(s1, .85, 1) });
+      text(ctx, 'A', ex - 8, (yR + yT) / 2 + 8, { size: n ? 11 : 13, weight: 900, color: red, align: 'right', a: seg(s1, .85, 1) }); }
     // the energy released
     if (k >= 2) { var ra = seg(s2, .75, 1), dx = lerp(xb, x1, n ? .2 : .12);
       level(yR, xp, dx + 12, ra);
       arrow(ctx, dx, yR + 2, dx, lerp(yR + 2, yP - 3, ra), { color: navy, w: 3, head: 11, a: ra > 0 ? 1 : 0 });
-      text(ctx, n ? 'Energy\nreleased\n(ΔE < 0)' : 'Energy released\n(ΔE < 0)', dx + 12, (yR + yP) / 2, { size: n ? 13 : 15, weight: 800, color: navy, a: seg(s2, .85, 1) }); }
+      text(ctx, n ? 'Energy\nreleased\n(ΔE < 0)' : 'Energy released\n(ΔE < 0)', dx + 12, (yR + yP) / 2 - (n ? 7 : 0), { size: n ? 13 : 15, weight: 800, color: navy, a: seg(s2, .85, 1) }); }
     // the reverse barrier: products up to the same peak
     if (k >= 3) { var rv = seg(s3, .45, .95), rx = lerp(xb, x1, n ? .86 : .8);
       level(yT, xp, rx + 10, rv);

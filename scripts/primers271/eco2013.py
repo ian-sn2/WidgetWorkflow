@@ -382,15 +382,15 @@ w9 = {
 }
 
 # ---------------------------------------------------------------- W10 minimum wage (original 10)
-LDm = [[0, 30], [600, 0]]       # 15 at 300, 20 at 200, 10 at 400
-LSm = [[0, 0], [600, 30]]       # 15 at 300, 10 at 200, 20 at 400
+LDm = [[0, 30], [560, 2]]        # p = 30 - q/20: 15 at 300, 20 at 200; stops short of the axis, as drawn
+LSm = [[0, 0], [520, 26]]        # p = q/20: 15 at 300, 10 at 200, 20 at 400
 assert cross(LDm, LSm) == [300.0, 15.0]
 assert on_line(LDm, 200) == 20 and on_line(LSm, 200) == 10 and on_line(LSm, 400) == 20
 w10 = {
     "title": "The Labor Market Before and After a Minimum Wage",
     "lede": "Employers buy labor and workers sell it.",
     "axes": {"x": "Labor (Hours)", "y": "Wage ($/hour)", "xmax": 640, "ymax": 33, "money": True},
-    "curves": [curve("D", "Labor\nDemand", LDm, lstart=True, ldx=8, ldy=-12), curve("S", "Labor\nSupply", LSm, ldx=-44, ldy=-18)],
+    "curves": [curve("D", "Labor\nDemand", LDm, ldx=0, ldy=-12), curve("S", "Labor\nSupply", LSm, ldx=-44, ldy=-18)],
     "hlines": [{"p": 20, "label": "$20", "tag": "Min. Wage", "tagdy": 14, "at": 2, "control": True}],
     "points": [pt(300, 15, until=2),
                pt(300, 15, guides="q", showP=False, at=2),
@@ -428,7 +428,7 @@ w11 = {
     "axes": AX,
     "scenarios": {
         "exp": {"label": "World Price Above P* (Exporter)", "curves": DS,
-                "hlines": [{"p": 75, "label": "P_{W}", "tag": "World Price", "tagdy": 14, "at": 1}],
+                "hlines": [{"p": 75, "label": "P_{W}", "tag": "World Price", "tagdy": 14, "color": "ink", "at": 1}],  # black in the artwork
                 "points": [pt(50, 50, pl="P*", guides="p", showQ=False),
                            dict(QD_, q=25, p=75, ql="Q_{D}", at=1), dict(QD_, q=75, p=75, ql="Q_{S}", at=1)],
                 "braces": [{"p": 75, "q1": 25, "q2": 75, "label": "Exports", "at": 1}],
@@ -471,7 +471,7 @@ w13 = {
     "lede": "Start from free trade, then add the tariff.",
     "axes": AX,
     "curves": DS,
-    "hlines": [{"p": PW, "label": "P_{W}", "tag": "World Price"},
+    "hlines": [{"p": PW, "label": "P_{W}", "tag": "World Price", "color": "ink"},
                {"p": PT, "tag": "World Price + Tariff", "tagdy": -8, "showP": False, "at": 1}],
     "points": [pt(50, 50, pl="P*", guides="p", showQ=False),
                dict(QD_, q=PW, p=PW, ql="Q_{S}", until=1), dict(QD_, q=100 - PW, p=PW, ql="Q_{D}", until=1),

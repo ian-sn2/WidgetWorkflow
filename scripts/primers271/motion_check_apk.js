@@ -85,7 +85,9 @@ async function collisions(browser, width, ids) {
         const lines = [...r.querySelectorAll('[class*="-ar "],[class$="-ar"],[class*="-ar arh"],[class*="-ar arv"],[class*="-ring"]')].filter((e) => { const cs = getComputedStyle(e); return cs.display !== 'none' && +cs.opacity > .05 && e.offsetWidth > 0; });
         if (lines.length) { const texts = []; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim() || n.parentElement.closest('script,style,noscript')) continue; const el = n.parentElement; const cs = getComputedStyle(el); if (+cs.opacity <= .05 || cs.visibility === 'hidden') continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const b of rg.getClientRects()) texts.push({ s: n.textContent.trim(), b: [b.left, b.top, b.right, b.bottom] }); }
           for (const e of lines) { const b = e.getBoundingClientRect(); const ring = /ring/.test(e.className); const pts = [];
-            if (ring) for (let i = 0; i < 90; i++) { const a = i / 90 * 6.283; pts.push([(b.left + b.right) / 2 + Math.cos(a) * b.width / 2, (b.top + b.bottom) / 2 + Math.sin(a) * b.height / 2]); }
+            const cs2 = getComputedStyle(e), bw = parseFloat(cs2.borderTopWidth) || 0;
+            if (ring && cs2.borderRadius === '50%') for (let i = 0; i < 90; i++) { const a = i / 90 * 6.283; pts.push([(b.left + b.right) / 2 + Math.cos(a) * (b.width - bw) / 2, (b.top + b.bottom) / 2 + Math.sin(a) * (b.height - bw) / 2]); }
+            else if (ring) { const l = b.left + bw / 2, r = b.right - bw / 2, t = b.top + bw / 2, u = b.bottom - bw / 2; for (let x = l; x <= r; x += 2) pts.push([x, t], [x, u]); for (let y = t; y <= u; y += 2) pts.push([l, y], [r, y]); }
             else for (let x = b.left; x <= b.right; x += 2) for (let y = b.top; y <= b.bottom; y += 2) pts.push([x, y]);
             for (const t of texts) if (!(e.contains && false)) { const q = pts.find((p) => p[0] >= t.b[0] - 1 && p[0] <= t.b[2] + 1 && p[1] >= t.b[1] - 1 && p[1] <= t.b[3] + 1); if (q) o.dom.push({ label: t.s, at: [Math.round(q[0]), Math.round(q[1])] }); } } }
         return o; }, id);
@@ -176,7 +178,8 @@ async function pops(browser, ids) {
         if (rr.length < 2) m = dt; rgap = Math.max(rgap, m); } }
       // a big one-frame change counts only when it arrived one normal frame after the last (a long capture gap under load
       // lumps several smooth frames together; that is reported as a gap, not as a pop)
-      let big = 0; for (let q = 1; q < idx.length; q++) if (T[idx[q]] - T[idx[q - 1]] <= 50) big = Math.max(big, cs[q] / px);
+      let big = 0; for (let q = 1; q < idx.length; q++) if (T[idx[q]] - T[idx[q - 1]] <= 50 || cs[q - 1] < px * .0005) big = Math.max(big, cs[q] / px);
+      if (idx.length) big = Math.max(big, cs[0] / px);
       rep.push({ label: pr.label, frames: idx.length, share: tot ? +(mx / tot).toFixed(3) : 0, maxFramePx: +(big * 100).toFixed(2) + '%', gapMs: Math.round(gap), pageFrameGapMs: Math.round(rgap),
         pop: tot > 2e5 && (mx / tot > .4 || big > .025), slow: rgap > 50, height: heights[i] }); });
     res[id] = { kind, presses: rep, heights: [...new Set(heights.map((h) => Math.round(h * 10) / 10))] };

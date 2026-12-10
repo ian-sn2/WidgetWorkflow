@@ -3,7 +3,7 @@
   var LAYW = { c: [360, 205], rx: 235, ry: 150, sc: 1,
     lab: { spo: [412, 386, 'left'], spg: [582, 297, 'left'], spr: [570, 104, 'left'], gam: [430, 50, 'left'],
       anth: [140, 92, 'right'], arch: [140, 130, 'right'], zyg: [140, 296, 'right'], emb: [242, 382, 'center'],
-      mei: [582, 190, 'right'], fer: [138, 190, 'left'], mit: [[452, 96], [268, 96], [214, 312]] } };
+      mei: [582, 190, 'right'], fer: [138, 190, 'left'], mit: [[452, 96], [268, 96], [160, 340]] } };
   var LAYN = { c: [180, 212], rx: 146, ry: 170, sc: .8,          // label x here is mirrored at draw time, like the stations
     lab: { spo: [204, 402, 'left'], spg: [280, 309, 'right'], spr: [270, 128, 'right'], gam: [180, 80, 'center'],
       anth: [94, 96, 'left'], arch: [94, 114, 'left'], zyg: [78, 309, 'left'], emb: [120, 336, 'center'],
@@ -66,15 +66,16 @@
   function scene(g) {
     GW = g.W; var L = g.nar ? LAYN : LAYW, s = L.sc, k = g.k, f = g.f, F = g.F, c = L.c, B = L.lab;
     // the two halves
-    var h0 = ss(0, .5, F(0));
+    var h0 = ss(0, .5, F(0)), env = k === 6 ? ss(.05, .3, f) : 0;   // env: the closing message takes over the dividing line
     ctx.save(); ctx.globalAlpha = h0;
     ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(66,165,245,.12)'; ctx.fill();
     ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(255,152,0,.11)'; ctx.fill();
-    ctx.setLineDash([6, 6]); ctx.lineWidth = 1.6; ctx.strokeStyle = '#7b8794'; ctx.beginPath(); ctx.moveTo(c[0] - L.rx - 26, c[1]); ctx.lineTo(c[0] + L.rx + 26, c[1]); ctx.stroke(); ctx.restore();
+    ctx.globalAlpha = h0 * (1 - env); ctx.setLineDash([6, 6]); ctx.lineWidth = 1.6; ctx.strokeStyle = '#7b8794'; ctx.beginPath(); ctx.moveTo(c[0] - L.rx - 26, c[1]); ctx.lineTo(c[0] + L.rx + 26, c[1]); ctx.stroke(); ctx.restore();
     lab(g.nar ? 'HAPLOID (n)' : 'HAPLOID (n)', c[0], c[1] - (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#1565c0', alpha: h0 });
         // dominance at the end: bryophyte balance first, then the later lineages'
-    var dm = k === 6 ? ss(.05, .3, f) * (1 - ss(.5, .8, f)) : 0, dl = k === 6 ? ss(.5, .8, f) : 0;
-    lab('DIPLOID (2n)', c[0], c[1] + (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#e65100', alpha: h0 * (g.nar ? 1 - Math.max(dm, dl) : 1) });
+    // one message, then the other: never both at once, so neither box's edge crosses the other's words
+    var dm = k === 6 ? ss(.05, .3, f) * (1 - ss(.5, .64, f)) : 0, dl = k === 6 ? ss(.66, .8, f) : 0;
+    lab('DIPLOID (2n)', c[0], c[1] + (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#e65100', alpha: h0 * (g.nar ? 1 - env : 1) });
     var by = c[1] + (g.nar ? 40 : 0);
     var gS = s * (1 + .7 * dm - .45 * dl), pS = s * (1 - .4 * dm + .75 * dl);
     // stations
@@ -102,8 +103,8 @@
     arc(L, -150, -207, ss(.1, .65, F(4)));
     arc(L, 137, 125, ss(0, .25, F(5))); arc(L, 110, 98, ss(.4, .7, F(5)));
     // events on the dividing line, and the station names
-    tag('MEIOSIS', B.mei[0], B.mei[1], B.mei[2], k >= 1 ? ss(.3, .5, F(1)) : 0);
-    tag('FERTILIZATION', B.fer[0], B.fer[1], B.fer[2], k >= 4 ? ss(.45, .65, F(4)) : 0);
+    tag('MEIOSIS', B.mei[0], B.mei[1], B.mei[2], (k >= 1 ? ss(.3, .5, F(1)) : 0) * (1 - env));
+    tag('FERTILIZATION', B.fer[0], B.fer[1], B.fer[2], (k >= 4 ? ss(.45, .65, F(4)) : 0) * (1 - env));
     if (k === 1) glow(P(L, 0)[0], P(L, 0)[1], 30, 'rgba(198,40,40,.4)', Math.sin(Math.PI * ss(.3, .7, f)));
     if (k === 4) glow(P(L, 180)[0], P(L, 180)[1], 30, 'rgba(198,40,40,.4)', Math.sin(Math.PI * ss(.45, .85, f)));
     var nm = function (t, b, a, col) { lab(t, g.W - b[0], b[1], { size: g.nar ? 12 : 13, weight: 800, align: FLIP[b[2]], color: col || '#1c2a44', alpha: a }); };

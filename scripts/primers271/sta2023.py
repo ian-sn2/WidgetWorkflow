@@ -263,7 +263,7 @@ ZT_CSS = r"""
 .@P .@P-ar::after { content:""; position:absolute; border:7px solid transparent; }
 .@P .@P-ar.arh::after { right:-12px; top:50%; margin-top:-7px; border-left:9px solid #c62828; border-right:0; }
 .@P .@P-ar.arv::after { bottom:-12px; left:50%; margin-left:-7px; border-top:9px solid #c62828; border-bottom:0; }
-.@P .@P-ring { position:absolute; z-index:3; border:3px solid #c62828; border-radius:50%; pointer-events:none; }
+.@P .@P-ring { position:absolute; z-index:3; border:3px solid #c62828; border-radius:10px; pointer-events:none; }
 @media (prefers-reduced-motion: reduce) { .@P .@P-grid div, .@P .@P-chip { transition:none; } }
 @media (max-width:600px) { .@P .@P-zt { padding:10px 2px; } .@P .@P-grid div { font-size:.84rem; padding:7px 1px; } .@P .@P-chip { font-size:.95rem; padding:5px 9px; } }
 @media (max-width:360px) { .@P .@P-grid div { font-size:.74rem; padding:7px 0; letter-spacing:-.01em; } }
@@ -306,10 +306,10 @@ ZT_JS = r"""
     ar.style.display = s1 > 0 && arA > 0 ? 'block' : 'none'; ar.style.opacity = arA; ar.style.left = x0 + 'px'; ar.style.top = yr + 'px'; ar.style.height = '3px'; ar.style.width = Math.max(0, (x1 - x0 - 10) * seg(s1, 0, 1)) + 'px';
     var yv0 = ch.offsetTop + ch.offsetHeight - 2, yv1 = hit.offsetTop - 2, xv = ch.offsetLeft;
     av.style.display = s2 > 0 && arA > 0 ? 'block' : 'none'; av.style.opacity = arA; av.style.left = (xv - 1) + 'px'; av.style.top = yv0 + 'px'; av.style.width = '3px'; av.style.height = Math.max(0, (yv1 - yv0 - 10) * seg(s2, 0, 1)) + 'px';
-    var sc = 1.25 - .25 * seg(s3, 0, .8);
+    var sc = 1.12 - .12 * seg(s3, 0, .8);
     ring.style.display = s3 > 0 ? 'block' : 'none'; ring.style.opacity = seg(s3, 0, .5);
-    var w = hit.offsetWidth + 10, h = hit.offsetHeight + 8;
-    ring.style.width = w + 'px'; ring.style.height = h + 'px'; ring.style.left = (hit.offsetLeft - 5) + 'px'; ring.style.top = (hit.offsetTop - 4) + 'px'; ring.style.transform = 'scale(' + sc + ')';
+    var w = hit.offsetWidth - 2, h = hit.offsetHeight - 2;
+    ring.style.width = w + 'px'; ring.style.height = h + 'px'; ring.style.left = (hit.offsetLeft + 1) + 'px'; ring.style.top = (hit.offsetTop + 1) + 'px'; ring.style.transform = 'scale(' + sc + ')';
   } };
 """
 
