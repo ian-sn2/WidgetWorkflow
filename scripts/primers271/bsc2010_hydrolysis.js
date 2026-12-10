@@ -37,6 +37,11 @@
     var gv = [0, 60, 120, 180, 240, 300].map(function (a) { return v(gc, RG, a); });
     var fv = [270, 342, 54, 126, 198].map(function (a) { return v(fc, RF, a); });   // O, C5, C4, C3, C2
     var ob = [6 + gx, 8];                                                          // the bridging oxygen stays with glucose
+    // ring faces in the figure's colours: glucose a magenta hexagon, fructose a green pentagon
+    function face(vs, c, r, c0, c1) { var gr = ctx.createRadialGradient(c[0] - r * .2, c[1] - r * .25, 2, c[0], c[1], r * 1.1);
+      gr.addColorStop(0, c0); gr.addColorStop(1, c1); ctx.beginPath(); vs.forEach(function (q, j) { if (j) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+      ctx.closePath(); ctx.fillStyle = gr; ctx.fill(); }
+    face(gv, gc, RG, '#fdf0f6', '#e8a3c9'); face(fv, fc, RF, '#f4fbee', '#b5dd97');
     // ring bonds
     for (var i = 0; i < 6; i++) bond(gv[i], gv[(i + 1) % 6], i === 4 ? 0 : (i === 5 ? 10 : 0), i === 4 ? 10 : 0);
     for (i = 0; i < 5; i++) bond(fv[i], fv[(i + 1) % 5], i === 0 ? 10 : 0, i === 4 ? 10 : 0);
@@ -83,6 +88,11 @@
     var gl = T([gc[0], 0]), fl2 = T([fc[0], 0]);
     lab('Glucose', gl[0], ny, { size: nar ? 15 : 17, color: '#003366', alpha: nameA });
     lab('Fructose', fl2[0], ny, { size: nar ? 15 : 17, color: '#003366', alpha: nameA });
+    var sucA = k <= 2 ? 1 : k === 4 ? ss(.8, 1, f) : 1 - ss(0, .3, f), monoA = k === 3 ? ss(.3, .6, f) : k === 4 ? 1 - ss(0, .25, f) : 0;
+    var ry2 = ny + (nar ? 22 : 25);
+    if (nar && k === 4) sucA = 0;
+    if (sucA > 0) lab('Sucrose (a disaccharide)', g.W / 2, nar ? ny + 44 : ry2, { size: nar ? 13 : 14, color: '#5b6474', weight: 700, alpha: sucA });
+    if (monoA > 0) lab('(monosaccharides)', g.W / 2, ry2, { size: nar ? 13 : 14, color: '#5b6474', weight: 700, alpha: monoA });
     if (k === 0 && f > .45) { var lo = T(ob); if (nar) lab('Glycosidic\nlinkage', lo[0] + 2, oy + 104, { size: 13, tx: lo[0] + 2, ty: lo[1] + 11, alpha: ss(.45, .7, f) });
       else lab('Glycosidic\nlinkage', lo[0] + 70, oy - 140, { size: 14, tx: lo[0] + 2, ty: lo[1] - 12, alpha: ss(.45, .7, f) }); }
     if (k === 1 && f > .3) { var wl = T(wp); lab(nar ? 'H₂O' : 'Water (H₂O)', wl[0] + 2, oy + (nar ? 92 : 118), { size: nar ? 14 : 15, color: WC, alpha: ss(.3, .6, f) }); }

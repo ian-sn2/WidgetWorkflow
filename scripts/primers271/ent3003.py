@@ -18,31 +18,40 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from biz_common import film, apply
 
 # ---------------------------------------------------------------- 1. the Entrepreneurship Method
-METHOD = [("Impact", "the impact you\nwant to have"), ("Means", "start with\nwhat you have"), ("Idea", "describe the\nidea today"),
-          ("Actions", "the first or\nnext action"), ("Stakeholders", "enroll\nstakeholders"), ("Affordable loss", "what you can\nafford to lose")]
+# Clockwise from the top, as the printed ring has them: the thought side (pink) then the action side (blue).
+METHOD = [("Impact", "the impact you\nwant to have", 0), ("Means", "start with\nwhat you have", 0), ("Idea", "describe the\nidea today", 0),
+          ("Stake-\nholders", "enroll\nstakeholders", 1), ("Actions", "the first or\nnext action", 1), ("Affordable\nLoss", "what you can\nafford to lose", 1)]
 METH_PARTS = [
-    ("1 Impact", 0.9, 2.0, "Begin with purpose: what difference do you want to make? It points every later choice."),
-    ("2 Means", 0.9, 2.0, "Take stock of who you are, what you know and whom you know, rather than waiting for ideal resources."),
-    ("3 Idea", 0.9, 2.0, "Put the idea into words as it stands now, knowing it will change as you learn."),
-    ("4 Actions", 0.9, 2.0, "Pick one small, concrete step you can take right away; this is where thinking turns into doing."),
-    ("5 Stakeholders", 0.9, 2.0, "Bring other people in early. Their commitments add resources and reshape the idea."),
-    ("6 Affordable loss", 0.9, 2.2, "Before each step, decide how much you are willing to lose, so a failed test is survivable."),
-    ("7 Act, learn, build", 1.0, 2.4, "At the centre of the method: every action produces evidence, and that learning is built into the next pass."),
+    ("Impact", 0.9, 2.0, "Begin with purpose: what difference do you want to make? It points every later choice."),
+    ("Means", 0.9, 2.0, "Take stock of who you are, what you know and whom you know, rather than waiting for ideal resources."),
+    ("Idea", 0.9, 2.0, "Put the idea into words as it stands now, knowing it will change as you learn."),
+    ("Stakeholders", 0.9, 2.0, "Bring other people in early. Their commitments add resources and reshape the idea."),
+    ("Actions", 0.9, 2.0, "Pick one small, concrete step you can take right away; this is where thinking turns into doing."),
+    ("Affordable Loss", 0.9, 2.2, "Before each step, decide how much you are willing to lose, so a failed test is survivable."),
+    ("Act, Learn, Build", 1.0, 2.4, "At the centre of the method: every action produces evidence, and that learning is built into the next pass."),
+    ("Two sides", 1.0, 2.6, "The pink half works from what you already know; the blue half goes out to gather what you do not."),
     ("Round again, either way", 4.0, 1.6, "There is no fixed start or direction. Entrepreneurs cycle through the method again and again, going whichever way the situation needs."),
 ]
 METH_JS = r"""
   var M = @M;
   var FIG = { draw: function (ctx, S, k, f, L) {
-    var nar = L.nar, cx = L.W / 2, cy = nar ? L.H / 2 + 2 : L.H / 2, R = nar ? 128 : 142, nr = nar ? 40 : 52, navy = '#003366', red = '#c62828';
+    var nar = L.nar, cx = L.W / 2, cy = L.H / 2, R = nar ? 124 : 142, nr = nar ? 40 : 52, navy = '#003366', red = '#c62828';
+    var PK = '#c9849c', BL = '#7b9cc2', PU = '#9e86c0';
     var ang = function (i) { return -Math.PI / 2 + i * Math.PI / 3; };
-    // the ring
     var ra = Math.max(S(0), 0);
-    ctx.save(); ctx.strokeStyle = '#c9d6e6'; ctx.lineWidth = nar ? 10 : 14; ctx.globalAlpha = seg(ra, 0, .5);
+    ctx.save(); ctx.strokeStyle = PU; ctx.lineWidth = nar ? 10 : 14; ctx.globalAlpha = .55 * seg(ra, 0, .5);
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    // the loop, run both ways: a dot going each way round the ring, then a two-headed arrow in every gap
-    var s7 = S(7), dl = (nr + 8) / R;
+    // the two sides: a wash over each half of the ring and its name in the corner, as printed
+    var sd = S(7);
+    if (sd > 0) { var sa = seg(sd, 0, .6);
+      [[0, PK, 'Entrepreneurial\nThought'], [1, BL, 'Entrepreneurial\nAction']].forEach(function (s) {
+        var a0 = ang(s[0] ? 3 : 0) - .5, a1 = ang(s[0] ? 5 : 2) + .5;
+        ctx.save(); ctx.globalAlpha *= .35 * sa; ctx.strokeStyle = s[1]; ctx.lineWidth = nr * 2 + 18; ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1); ctx.stroke(); ctx.restore();
+        text(ctx, s[2], s[0] ? (nar ? 6 : 16) : L.W - (nar ? 6 : 16), s[0] ? L.H - (nar ? 22 : 30) : (nar ? 20 : 30),
+          { size: nar ? 12.5 : 16, weight: 900, align: s[0] ? 'left' : 'right', color: s[0] ? '#3d6496' : '#a44a6b', a: sa }); }); }
+    var s7 = S(8), dl = (nr + 8) / R;
     if (s7 > 0) {
-      if (k === 7 && f < 1) for (var d = 0; d < 2; d++) { var aa = -Math.PI / 2 + (d ? -1 : 1) * f * Math.PI * 2;
+      if (k === 8 && f < 1) for (var d = 0; d < 2; d++) { var aa = -Math.PI / 2 + (d ? -1 : 1) * f * Math.PI * 2;
         ctx.save(); ctx.fillStyle = d ? '#c45d12' : red; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * R, cy + Math.sin(aa) * R, nar ? 7 : 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
       var ga = seg(s7, .75, 1);
       if (ga > 0) for (var i = 0; i < 6; i++) { var a0 = ang(i) + dl, a1 = ang(i + 1) - dl;
@@ -51,19 +60,20 @@ METH_JS = r"""
           arrow(ctx, x - Math.cos(tg) * 10, y - Math.sin(tg) * 10, x, y, { head: 10, w: 3, a: ga }); }); }
     }
     for (var i = 0; i < 6; i++) { var a = S(i); if (a <= 0) continue;
-      var x = cx + Math.cos(ang(i)) * R, y = cy + Math.sin(ang(i)) * R, sc = .7 + .3 * seg(a, 0, .6), cur = k === i;
+      var x = cx + Math.cos(ang(i)) * R, y = cy + Math.sin(ang(i)) * R, sc = .7 + .3 * seg(a, 0, .6), cur = k === i, col = M[i][2] ? BL : PK;
       ctx.save(); ctx.globalAlpha *= seg(a, 0, .4); ctx.translate(x, y); ctx.scale(sc, sc);
-      ctx.fillStyle = cur ? navy : '#fff'; ctx.strokeStyle = navy; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-      text(ctx, (i + 1) + '', x, y - (nar ? 18 : 24), { size: nar ? 11 : 13, weight: 900, align: 'center', color: cur ? '#9cc3ea' : '#5b6474', halo: false, a: seg(a, .3, 1) });
-      text(ctx, M[i][0].replace(' ', '\n'), x, y + (nar ? 2 : 0), { size: nar ? (i === 4 || i === 5 ? 10.5 : 12.5) : (i === 4 ? 14 : 15), weight: 900, align: 'center', color: cur ? '#fff' : navy, halo: false, a: seg(a, .3, 1) });
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, nr, 0, Math.PI * 2); ctx.fill();
+      if (cur) { ctx.strokeStyle = navy; ctx.lineWidth = 4; ctx.stroke(); } ctx.restore();
+      text(ctx, M[i][0], x, y, { size: nar ? (M[i][0].length > 8 ? 11.5 : 13) : (M[i][0].length > 8 ? 14 : 16), weight: 900, align: 'center', color: '#fff', halo: false, a: seg(a, .3, 1) });
       if (!nar) { var ox = Math.cos(ang(i)), oy = Math.sin(ang(i)), vert = Math.abs(ox) < .2;
         var lx = vert ? x + nr + 16 : x + ox * (nr + 14), ly = vert ? y : y + oy * (nr + 14);
         text(ctx, M[i][1], lx, ly, { size: 13, weight: 600, color: '#33415c', align: vert || ox > 0 ? 'left' : 'right', a: seg(a, .4, 1) }); }
     }
     var c = S(6);
-    if (c > 0) { var cr = (nar ? 52 : 62) * (.6 + .4 * seg(c, 0, .6));
-      ctx.save(); ctx.globalAlpha *= seg(c, 0, .5); ctx.fillStyle = '#e6f2ff'; ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-      text(ctx, 'Act\nLearn\nBuild', cx, cy, { size: nar ? 14 : 17, weight: 900, align: 'center', color: navy, halo: false, a: seg(c, .3, 1) }); }
+    if (c > 0) { var sc2 = .6 + .4 * seg(c, 0, .6), ex = (nar ? 50 : 62) * sc2, ey = (nar ? 40 : 50) * sc2;
+      ctx.save(); ctx.globalAlpha *= seg(c, 0, .5); ctx.fillStyle = PU; ctx.beginPath(); ctx.ellipse(cx, cy, ex, ey, 0, 0, Math.PI * 2); ctx.fill();
+      if (k === 6) { ctx.strokeStyle = navy; ctx.lineWidth = 4; ctx.stroke(); } ctx.restore();
+      text(ctx, 'Act,\nLearn,\nBuild', cx, cy, { size: nar ? 14 : 17, weight: 800, align: 'center', color: '#fff', halo: false, a: seg(c, .3, 1) }); }
   } };
 """.replace("@M", json.dumps(METHOD))
 
@@ -185,8 +195,8 @@ def build(src, out):
     items = [
         ("e30-meth", img("01-Entrepreneurship-Method"), film(
             "p271meth", "The Entrepreneurship Method", METH_PARTS,
-            "A ring of six components (impact, means, idea, actions, stakeholders, affordable loss) around a centre reading act, learn, build.",
-            img("01-Entrepreneurship-Method"), METH_JS, W=720, H=440, nW=340, nH=340), None),
+            "A ring of six components, clockwise impact, means, idea (entrepreneurial thought) then stakeholders, actions, affordable loss (entrepreneurial action), around a centre reading act, learn, build.",
+            img("01-Entrepreneurship-Method"), METH_JS, W=720, H=440, nW=340, nH=390), None),
         ("e30-sal", img("03-Stakeholder-Salience"), film(
             "p271sal", "The Stakeholder Salience Model", SAL_PARTS,
             "Three overlapping circles, power, legitimacy and urgency, whose seven regions are the dormant, discretionary, demanding, dominant, dangerous, dependent and definitive stakeholders.",
