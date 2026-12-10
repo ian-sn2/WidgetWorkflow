@@ -42,7 +42,7 @@ BASE_CSS = r"""
 .@P .@P-say p.on { visibility:visible; }
 .@P .@P-say b { font-weight:900; color:var(--navy); }
 .@P .@P-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-@media (max-width:600px) { .@P { padding:10px 8px; margin:16px 0; } .@P .@P-lede { display:none; } .@P .@P-tabs button { font-size:.84rem; padding:6px 8px; } }
+@media (max-width:600px) { .@P { padding:10px 8px; margin:16px 0; } .@P .@P-lede { display:none; } .@P .@P-tabs button { font-size:.84rem; padding:6px 8px; flex:1 1 calc(50% - 6px); } }
 @media (prefers-reduced-motion: reduce) { .@P * { transition:none !important; animation:none !important; } }
 """
 

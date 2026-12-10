@@ -127,6 +127,7 @@ VENN_CSS = r"""
   .bh-venn .bh-venn-wide { display:none; } .bh-venn .bh-venn-tall { display:block; }
   .bh-venn .bh-venn-go button { padding:6px 4px; font-size:.86rem; }
   .bh-venn .bh-venn-lede { display:none; }
+  .bh-venn { display:flex; flex-direction:column; } .bh-venn .bh-venn-tall { order:2; } .bh-venn .bh-venn-say { order:3; } .bh-venn .bh-venn-foot { order:4; }
 }
 @media (prefers-reduced-motion: reduce) { .bh-venn svg .it { transition:none; } .bh-venn .bh-venn-card.shake { animation:none; } }
 """

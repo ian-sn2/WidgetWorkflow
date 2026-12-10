@@ -246,7 +246,7 @@ def land_tree(img):
                 "Phylogenetic tree of land plants built one branch at a time: liverworts, mosses, hornworts, "
                 "lycophytes, horsetails, ferns, cycads, ginkgos, gnetophytes, conifers and flowering plants, with a "
                 "protected embryo, vascular tissue, megaphylls, seeds and flowers marked where each evolved.",
-                LAND_STEPS, tree_scene(land_tree_data()), img, wide=(720, 400), narrow=(360, 440))
+                LAND_STEPS, tree_scene(land_tree_data()), img, wide=(720, 400), narrow=(360, 424))
 
 
 # ---------------------------------------------------------------------------------------------------------------
