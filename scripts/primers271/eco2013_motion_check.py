@@ -122,6 +122,13 @@ def diff_count(a, b):
     return d.histogram()[255]
 
 
+def diff_mass(a, b):
+    """Summed absolute difference: a pale area half way through its fade is
+    within diff_count's threshold of both ends, but half the mass from each."""
+    h = ImageChops.difference(a, b).convert("L").histogram()
+    return sum(i * n for i, n in enumerate(h))
+
+
 class Recorder:
     def __init__(self, ctx, pg):
         self.cdp = ctx.new_cdp_session(pg)
@@ -149,7 +156,7 @@ def analyse(frames, boxes, t_click):
     and whether any frame shows an in-between state.
 
     A pop is a change of at least MIN_CHANGE pixels with no in-between frame: every
-    frame is (within 10% of the change) either the start or the end. The share and
+    frame is (within 10% of the summed pixel difference) either the start or the end. The share and
     the gap are reported, not judged: headless Chromium's screencast delivers a
     frame only every ~200 ms however smooth the page is, so a .6 s tween shows as
     three or four frames and a large share, and the gap measures the screencast."""
@@ -171,10 +178,11 @@ def analyse(frames, boxes, t_click):
             gap = max((b - a) for a, b in zip(ts, ts[1:])) * 1000 if len(ts) > 1 else 0
         s = sum(steps) or 1
         between = 0
+        mass = diff_mass(crops[0][1], crops[-1][1])
         if total:
             for _, im in crops[1:-1]:
-                a0, a1 = diff_count(crops[0][1], im), diff_count(im, crops[-1][1])
-                if a0 > 0.1 * total and a1 > 0.1 * total:
+                a0, a1 = diff_mass(crops[0][1], im), diff_mass(im, crops[-1][1])
+                if a0 > 0.1 * mass and a1 > 0.1 * mass:
                     between += 1
         res[name] = {"total": total, "share": round(max(steps) / s, 2), "gap": round(gap),
                      "frames": len(crops), "between": between,

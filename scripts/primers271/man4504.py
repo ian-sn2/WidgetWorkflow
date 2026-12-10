@@ -249,7 +249,7 @@ DT_JS = r"""
       var endX = cX;
       seg2(dX + 14, dY, endX - 14, aY[al], p, { col: mixc('#1c2a44', green, wv), w: 2.4 + 1.6 * wv });
       // the alternative's name, along its branch
-      along(names[al], dX + 14, dY, endX, aY[al], nar ? (al === 'small' ? .66 : .5) : .5, al === 'none' ? -16 : 16, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
+      along(names[al], dX + 14, dY, endX - 14, aY[al], nar ? (al === 'small' ? .66 : .5) : .5, al === 'none' ? -16 : 16, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
       if (lose) cut(dX + 14, dY, endX - 14, aY[al], seg(s4, .3, .7));
       // chance node and its two branches
       var ca = seg(s1, 0, .4);
@@ -270,7 +270,11 @@ DT_JS = r"""
     // the decision node
     var da = seg(s0, 0, .3);
     ctx.save(); ctx.globalAlpha *= da; ctx.fillStyle = navy; ctx.fillRect(dX - 13, dY - 13, 26, 26); ctx.restore();
-    if (s4 > 0) pill(dX - 14, dY + (nar ? 34 : 36), money(VAL[sc][win]), seg(s4, .5, 1), green, 'left');
+    if (s4 > 0 && !nar) pill(dX - 14, dY + 36, money(VAL[sc][win]), seg(s4, .5, 1), green, 'left');
+    if (s4 > 0 && nar) {   // on a phone the branches leave no room beside the node: the value sits under the fan, on a leader up to it
+      var pa = seg(s4, .5, 1); ctx.save(); ctx.globalAlpha *= pa; ctx.strokeStyle = green; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(dX, dY + 16); ctx.lineTo(dX, 317); ctx.stroke(); ctx.restore();
+      pill(dX - 14, 330, money(VAL[sc][win]), pa, green, 'left'); }
     // the key, as the printed tree gives it
     if (!nar) { var ka = seg(s1, 0, .5), ky = L.H - 16;
       ctx.save(); ctx.globalAlpha *= da; ctx.fillStyle = navy; ctx.fillRect(16, ky - 7, 14, 14); ctx.restore();

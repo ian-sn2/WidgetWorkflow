@@ -10,6 +10,9 @@
 //  * motion (a separate 1100px pass, so the sampling does not starve the recorder): records with a CDP screencast (PNG, everyNthFrame 1) and writes
 //    OUTDIR/<id>/frames + meta.json (frame timestamps, the click times and the figure box at every step), for
 //    mcb_motion_pops.py to score; also records the figure's height at every step.
+//  * page frames (a first 1100px pass with nothing recording): the longest gap between requestAnimationFrame
+//    callbacks in the 1.6 s after each click, the click made from inside the page. The screencast itself stalls
+//    the renderer by up to ~150 ms, so its gaps are the recorder's; this says whether the page ever drops a frame.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const [file, out, only] = process.argv.slice(2);
@@ -62,7 +65,7 @@ const COLLIDE = (id) => {
 (async () => {
   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY } });
   const report = {};
-  for (const [mode, W] of [['rec', 1100], ['col', 1100], ['col', 390]]) {
+  for (const [mode, W] of [['raf', 1100], ['rec', 1100], ['col', 1100], ['col', 390]]) {
     const ctx = await b.newContext({ viewport: { width: W, height: W > 700 ? 1250 : 844 }, deviceScaleFactor: 1 });
     const p = await ctx.newPage();
     p.on('pageerror', e => console.log('PAGE ERROR', e.message));
@@ -93,6 +96,7 @@ const COLLIDE = (id) => {
         await sleep(500);
       }
       const sample = async (label) => {
+        if (mode === 'raf') return;
         if (mode === 'rec') { await sleep(1600); R.heights.push(Math.round((await el.boundingBox()).height)); return; }
         for (let t = 0; t <= 1600; t += 80) {
           const h = await p.evaluate(COLLIDE, id);
@@ -103,6 +107,16 @@ const COLLIDE = (id) => {
       // the click's time as the page saw it (same clock as the screencast's timestamps), not when the driver began
       await p.evaluate(() => { if (!window.__mcbclk) { window.__mcbclk = []; document.addEventListener('click', () => window.__mcbclk.push(Date.now() / 1000), true); } });
       const press = async (h, label) => {
+        if (mode === 'raf') {
+          // the page's own frame clock, with nothing recording and the click made from inside the page: the
+          // longest gap between requestAnimationFrame callbacks over the 1.6 s after the click
+          await h.evaluate(btn => { window.__btn = btn; });
+          const g = await p.evaluate(() => new Promise(res => { const r = [], t0 = performance.now();
+            const f = now => { r.push(now); if (now - t0 < 1600) requestAnimationFrame(f);
+              else { let g = 0; for (let i = 1; i < r.length; i++) g = Math.max(g, r[i] - r[i - 1]); res(Math.round(g)); } };
+            requestAnimationFrame(f); setTimeout(() => window.__btn.click(), 50); }));
+          R.raf = Math.max(R.raf || 0, g); return;
+        }
         const before = Date.now() / 1000; await h.click();
         const t = await p.evaluate(() => window.__mcbclk[window.__mcbclk.length - 1]);
         clicks.push([t && t >= before - .5 ? t : before, label]); await sample(label); };
@@ -125,7 +139,7 @@ const COLLIDE = (id) => {
   for (const [id, R] of Object.entries(report)) {
     const c = Object.entries(R.collisions);
     const hs = [...new Set(R.heights)];
-    console.log(`${id}: ${c.length} collision(s); heights ${hs.join('/')}`);
+    console.log(`${id}: ${c.length} collision(s); heights ${hs.join('/')}; longest page frame ${R.raf} ms`);
     for (const [k, v] of c) console.log(`   ${k}   [${v}]`);
   }
 })();

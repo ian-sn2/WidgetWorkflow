@@ -465,7 +465,7 @@ w12 = {
 }
 
 # ---------------------------------------------------------------- W13 tariff (original 16)
-PW, PT = 25, 36
+PW, PT = 25, 38
 w13 = {
     "title": "A Tariff on an Imported Good",
     "lede": "Start from free trade, then add the tariff.",
@@ -484,7 +484,7 @@ w13 = {
               {"pts": [[PW, PW], [PT, PT], [PT, PW]], "label": "", "color": "red", "opacity": 0.4, "at": 3},
               {"pts": [[100 - PT, PT], [100 - PW, PW], [100 - PT, PW]], "label": "", "color": "red", "opacity": 0.4, "at": 3}],
     "braces": [{"p": PW, "q1": PW, "q2": 100 - PW, "label": "Imports", "below": "axis", "until": 1},
-               {"p": PT, "q1": PT, "q2": 100 - PT, "label": "Imports", "below": "axis", "at": 1}],
+               {"p": PT, "q1": PT, "q2": 100 - PT, "label": "Imports", "below": True, "at": 1}],
     "steps": ["Under free trade the price is the world price, and imports fill the gap between what buyers want and what home firms make.",
               "The tariff lifts the price buyers pay. Home firms make more, buyers take less, and imports shrink.",
               "Consumer surplus falls by a large strip, and producer surplus grows by a thinner one.",

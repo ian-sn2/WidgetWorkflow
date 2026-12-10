@@ -182,11 +182,12 @@ def capsid(cx, cy, R):
 
 def envelope(cx, cy, R):
     o = [f'<circle cx="{cx}" cy="{cy}" r="{R-4}" fill="none" stroke="{CORE}" stroke-width="9"/>']
-    n = int(2 * math.pi * R / 7.5)
-    for i in range(n):
-        a = 2 * math.pi * i / n
-        for rr in (R + 1, R - 9):
-            o.append(f'<circle cx="{cx+rr*math.cos(a):.1f}" cy="{cy+rr*math.sin(a):.1f}" r="2.9" fill="{HEAD}"/>')
+    # the two rows of lipid heads as round-capped dashes: two elements instead of a hundred and seventy circles,
+    # so the envelope's fade stays smooth
+    for rr in (R + 1, R - 9):
+        n = round(2 * math.pi * rr / 7.5)
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="{rr}" fill="none" stroke="{HEAD}" stroke-width="5.8" stroke-linecap="round" '
+                 f'pathLength="{n}" stroke-dasharray="0 1"/>')
     return "".join(o)
 
 

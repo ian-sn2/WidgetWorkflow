@@ -153,6 +153,7 @@ async function pops(browser, ids) {
       await press('end', click('.p271rg-btns button:nth-child(2)'), 700);
     }
     await sleep(300); await cdp.send('Page.stopScreencast');
+    frames.sort((x, y) => x.t - y.t);
     const rafT = await p.evaluate(() => { const r = window.__raf; window.__raf = []; return r; }); cdp.off('Page.screencastFrame', onF);
     // decode and diff inside the figure box (browser does the jpeg decoding)
     const an = await ctx.newPage();
@@ -182,10 +183,14 @@ async function pops(browser, ids) {
       // the reference time is the frame before, or the press when the picture was still before it
       let big = 0; for (let q = 0; q < idx.length; q++) { const prevT = q ? T[idx[q - 1]] : -1e15, idle = !q || cs[q - 1] < px * .0005;
         const ref = idle ? Math.max(prevT, pr.t) : prevT;
-        const nb = Math.max(q ? cs[q - 1] : 0, q + 1 < idx.length ? cs[q + 1] : 0);   // a pop is a spike: a smooth fade's neighbours change about as much
+        // a pop is a spike: in a smooth change the nearest moving frames change about as much (capture jitter can lump two
+        // frames into one and leave an empty one beside it, so the neighbours are the two moving frames on each side)
+        const near = []; for (let z = q - 1; z >= 0 && near.length < 2; z--) if (cs[z] >= px * .0005) near.push(cs[z]);
+        const after = []; for (let z = q + 1; z < idx.length && after.length < 2; z++) if (cs[z] >= px * .0005) after.push(cs[z]);
+        const nbs = near.concat(after).sort((x, y) => x - y), nb = nbs.length ? nbs[Math.floor((nbs.length - 1) / 2)] : 0;
         if (T[idx[q]] - ref <= 50 && cs[q] > 3 * nb) big = Math.max(big, cs[q] / px); }
       rep.push({ label: pr.label, frames: idx.length, share: tot ? +(mx / tot).toFixed(3) : 0, maxFramePx: +(big * 100).toFixed(2) + '%', gapMs: Math.round(gap), pageFrameGapMs: Math.round(rgap),
-        pop: tot > 2e5 && (mx / tot > .4 || big > .025), slow: rgap > 50, height: heights[i] }); });
+        pop: tot > 2e5 && (mx / tot > .4 || big > .025), slow: rgap > 50, series: cs.map((c, q) => [Math.round(T[idx[q]] - pr.t), +(c / px * 100).toFixed(2)]), height: heights[i] }); });
     res[id] = { kind, presses: rep, heights: [...new Set(heights.map((h) => Math.round(h * 10) / 10))] };
   }
   await ctx.close(); return { res, errs };

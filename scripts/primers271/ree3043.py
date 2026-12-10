@@ -66,8 +66,9 @@ HP_WRAP_CSS = """<style>
 }
 @media (max-width:420px) { .p271hp .hp-tl { display:none; } .p271hp .hp-prog { display:none; } }
 .p271hp .hp-k button { transition: background .22s, color .22s, border-color .22s, box-shadow .22s, transform .05s; }
-.p271hp .hp-lcd-num { transition: opacity .15s; }
-@media (prefers-reduced-motion: reduce) { .p271hp .hp-k button { transition: none; } }
+.p271hp .hp-strip .hp-grp { transition: opacity .35s, background-color .35s, border-color .35s; }
+.p271hp .hp-regs > div { transition: background-color .35s, border-color .35s; }
+@media (prefers-reduced-motion: reduce) { .p271hp .hp-k button, .p271hp .hp-strip .hp-grp, .p271hp .hp-regs > div { transition: none; } }
 </style>
 <script>
 /* motion for the calculator widgets: a caption crossfades instead of swapping, its box is held at the tallest
@@ -108,6 +109,12 @@ HP_WRAP_CSS = """<style>
       if (!RM && now) cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: prev ? 140 : 0, easing: 'ease-in-out', fill: 'backwards' });
       prev = now;
     }).observe(cap, { childList: true, characterData: true, subtree: true });
+    // a register or the display that changes value fades its new value in, so Back does not swap them in one frame
+    if (!RM) Array.prototype.forEach.call(w.querySelectorAll('.hp-regs b, .hp-lcd-num'), function (el) {
+      var was = el.textContent;
+      new MutationObserver(function () { if (el.textContent === was) return; was = el.textContent;
+        el.animate([{ opacity: .1 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }); }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
   }
   function all() { Array.prototype.forEach.call(document.querySelectorAll('.p271hp .hp-widget'), setup); }
   if (document.readyState === 'complete') all(); else window.addEventListener('load', all);

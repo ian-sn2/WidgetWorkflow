@@ -228,13 +228,14 @@ FILM_JS = r"""
   var gl = null;
   function glide(to, then) {
     to = cl(to, 0, TOT); if (reduce) { jump(to); return; }
-    gl = { a: tt, b: to, t0: performance.now(), d: 1000 * cl(.32 + Math.abs(to - tt) * .04, .32, .75), then: then }; playing = false; started = true; ui(); kick();
+    gl = { a: tt, b: to, u: 0, d: cl(.32 + Math.abs(to - tt) * .04, .32, .75), then: then }; playing = false; started = true; ui(); kick();
   }
   function endOf(j) { return START[j] + ST[j][2]; }
   function frame(now) {
     raf = 0; var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (seen && !reduce) clock += dt;
-    if (gl) { var u = cl((now - gl.t0) / gl.d, 0, 1), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    // the glide advances by at most a 30th of a second a frame, so a stalled frame delays it rather than jumping it
+    if (gl) { gl.u = cl(gl.u + Math.min(dt, 1 / 30) / gl.d, 0, 1); var u = gl.u, e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       tt = lerp(gl.a, gl.b, e); if (u >= 1) { tt = gl.b; playing = !!gl.then; gl = null; } locate(); ui(); }
     else if (playing && seen) { tt += dt; if (tt >= TOT) { tt = TOT; playing = false; } locate(); ui(); }
     draw();

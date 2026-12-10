@@ -117,8 +117,11 @@ def lane(k, cx, my, lw, small):
         o.append(arrow(a0, a1, k, "#1d6e7c", 5, flow=True))
         # the protons that pay for it, coming in down their own gradient
         hx = cx + 15.5
-        o.append(mol("h", hx + 12, my - 50, sm) + mol("h", hx + 30, my - 36, sm) + mol("h", hx + 10, my - 28, sm)
-                 + mol("h", hx + 32, my - 57, sm))
+        if small:
+            o.append(mol("h", hx + 10, my - 50, sm) + mol("h", hx + 26, my - 38, sm) + mol("h", hx + 8, my - 30, sm))
+        else:
+            o.append(mol("h", hx + 12, my - 50, sm) + mol("h", hx + 30, my - 36, sm) + mol("h", hx + 10, my - 28, sm)
+                     + mol("h", hx + 32, my - 57, sm))
         o.append(arrow((hx, my - 26), (hx, my + h + 26), k, RED, dotted=True, flow=False))
     else:
         o.append(both("glc", 7, 0, 40 + k))

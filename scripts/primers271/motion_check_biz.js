@@ -6,7 +6,8 @@
 //  1. SWEEP (canvas films, deterministic): the film is driven through its whole timeline at 1/60 s a frame with
 //     root.p271.jump(t), every chip in turn. Each frame's canvas is diffed against the last (pixels whose largest
 //     channel moved by more than 40); a POP is a frame whose change is over 300 px and over 4x the busiest of its
-//     8 neighbours' median, i.e. something that arrived or left in one frame while the frames around it were calm.
+//     8 neighbours' median, i.e. something that arrived or left in one frame while the frames around it were calm (the neighbours
+//     are counted before the shift filter below, so the last step of a glide is compared with the glide).
 //     (A change a 1 px shift of the last frame explains is a sub-pixel glide snapping to the pixel grid, and is
 //     not counted.) Every 5th frame (83 ms) and at every rest state the canvas calls are logged by an init script (fillText with
 //     measureText and the transform; moveTo/lineTo/arc/arcTo/quadratic/bezier/rect/ellipse/strokeRect and
@@ -18,14 +19,16 @@
 //     end, then Back twice, Next once mid-part, then each chip; for an HP widget, Next through every step and
 //     Back twice. Each frame is diffed inside the figure box; a step window runs from one visible change of step
 //     (caption swap) to the next. A POP is one frame carrying over half of a window's change (windows with over
-//     800 px of change); a GAP is a frame arriving over 50 ms after the previous one while both frames moved.
+//     800 px of change); a GAP is a captured frame arriving over 50 ms after the previous one while both frames moved (the capture's
+//     own rate, which a loaded machine lowers), and the page's requestAnimationFrame intervals over 50 ms are counted
+//     separately: those are frames the page itself dropped. The first 0.3 s of a recording settles and is not counted.
 //     The figure box height is read at every step; HEIGHT JUMPS counts the times it changed.
 //
 // Prints one line per figure and, with --json, writes the numbers.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const args = process.argv.slice(2); const FILE = args[0];
 const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
-const WIDTH = +opt('--width', 1100), ONLY = opt('--only', ''), NOREC = args.includes('--no-rec'), JSONOUT = opt('--json', '');
+const DUMP = opt('--dump', ''), WIDTH = +opt('--width', 1100), ONLY = opt('--only', ''), NOREC = args.includes('--no-rec'), JSONOUT = opt('--json', '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let clk;   // a click that skips a disabled control (it is doing its job) rather than waiting on it
 
@@ -141,7 +144,7 @@ const DOMCHECK = `(root) => {
         for (let c = 0; c < nch; c++) {
           if (chips.length) { chips[c].click(); P.setPlay(false); }
           const rest = new Set(); for (let j = 0; j < P.parts; j++) { rest.add(Math.round(P.endOf(j) * 60)); if (j) rest.add(Math.round(P.start(j) * 60) - 1); }
-          let prev = null; const D = [];
+          let prev = null; const D = [], R = [];
           const N = Math.ceil(total * 60);
           for (let i = 0; i <= N; i++) {
             const check = i % 5 === 0 || rest.has(i);
@@ -153,6 +156,7 @@ const DOMCHECK = `(root) => {
             for (let q = 0, o = 0; q < raw.length; q += 4, o += 3) { const al = raw[q + 3] / 255; d[o] = 255 - al * (255 - raw[q]); d[o + 1] = 255 - al * (255 - raw[q + 1]); d[o + 2] = 255 - al * (255 - raw[q + 2]); }
             if (prev) { let n = 0; for (let q = 0; q < d.length; q += 3) { const m = Math.max(Math.abs(d[q] - prev[q]), Math.abs(d[q + 1] - prev[q + 1]), Math.abs(d[q + 2] - prev[q + 2])); if (m > 40) n++; }
               // a whole-pixel snap of something gliding by a fraction of a pixel is motion, not a pop: what a 1 px shift explains is not counted
+              R.push(n);
               if (n > 300) { const W = cv.width, H = cv.height; let best = n;
                 for (const [sx, sy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let m2 = 0;
                   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const q = (y * W + x) * 3, o = ((y + sy) * W + x + sx) * 3;
@@ -160,10 +164,10 @@ const DOMCHECK = `(root) => {
                         Math.max(Math.abs(d[q] - prev[o]), Math.abs(d[q + 1] - prev[o + 1]), Math.abs(d[q + 2] - prev[o + 2])) > 40) m2++; }
                   best = Math.min(best, m2); }
                 n = best; }
-              D.push(n); } else D.push(0);
+              D.push(n); } else { D.push(0); R.push(0); }
             prev = d; frames++;
           }
-          for (let i = 1; i < D.length; i++) { const nb = []; for (let j = i - 4; j <= i + 4; j++) if (j !== i && j > 0 && j < D.length) nb.push(D[j]); nb.sort((a, b) => a - b);
+          for (let i = 1; i < D.length; i++) { const nb = []; for (let j = i - 4; j <= i + 4; j++) if (j !== i && j > 0 && j < D.length) nb.push(R[j]);   // neighbours unfiltered: a glide's last sub-pixel step is not a pop nb.sort((a, b) => a - b);
             const med = nb[Math.floor(nb.length / 2)] || 0; if (D[i] > 300 && D[i] > 4 * Math.max(med, 10)) pops.push({ chip: c, t: +(i / 60).toFixed(2), px: D[i], med }); }
         }
         return { pops, coll, ncoll, frames };
@@ -189,8 +193,12 @@ const DOMCHECK = `(root) => {
         const log = () => { window.__steps.push(Date.now() / 1000); window.__h.push(root.getBoundingClientRect().height); };
         new MutationObserver(ms => { if (ms.some(m => (m.type === 'attributes' && m.target.classList && m.target.classList.contains('on')) || m.type !== 'attributes')) log(); })
           .observe(root.querySelector('[class$=-caps]') || root.querySelector('.hp-prog'), { attributes: true, subtree: true, attributeFilter: ['class'], childList: true, characterData: true });
-        if (root.p271) { root.p271.setPlay(false); root.p271.jump(0); } }, F.id);
+        if (root.p271) { root.p271.setPlay(false); root.p271.jump(0); }
+        // the page's own frame rate while recording: an interval over 50 ms is a frame the page itself dropped
+        window.__raf = []; window.__rafOn = true; const tickr = t => { window.__raf.push(t); if (window.__rafOn) requestAnimationFrame(tickr); }; requestAnimationFrame(tickr); }, F.id);
+      if (!F.film) { await clk(`#${F.id} .hp-reset`); await sleep(600); }   // start from the opening state, off the record
       await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 80, everyNthFrame: 1 });
+      await sleep(400);   // let the first frames settle before anything moves
       const t0 = Date.now(); const heights = [];
       const H = async () => heights.push(await el.evaluate(e => Math.round(e.getBoundingClientRect().height)));
       if (F.film) {
@@ -203,37 +211,45 @@ const DOMCHECK = `(root) => {
         await clk(`#${F.id} [class$=-play]`); await sleep(400);   // pause
         for (let c = 1; c < F.chips + (F.chips ? 1 : 0); c++) { await p.evaluate(([id, c]) => document.getElementById(id).querySelectorAll('[class$=-chips] button')[c % document.getElementById(id).querySelectorAll('[class$=-chips] button').length].click(), [F.id, c]); await sleep(2600); await H(); }
       } else {
-        await clk(`#${F.id} .hp-reset`); await sleep(600); await H();
+        await H();
         for (let s = 0; s < 12; s++) { const dis = await p.evaluate(id => { const r = document.getElementById(id), t = r.querySelector('.hp-prog').textContent.match(/Step (\d+) of (\d+)/); return t && t[1] === t[2]; }, F.id); if (dis) break;
           await clk(`#${F.id} .hp-next`); await sleep(5200); await H(); }
         for (let s = 0; s < 2; s++) { await clk(`#${F.id} .hp-prev`); await sleep(4500); await H(); }
       }
       await cdp.send('Page.stopScreencast'); await sleep(200); await cdp.detach();
       const steps = await p.evaluate(() => window.__steps);
+      const rafGaps = await p.evaluate(() => { window.__rafOn = false; const r = window.__raf; let n = 0, mx = 0; for (let i = 1; i < r.length; i++) { const d = r[i] - r[i - 1]; if (d > 50) n++; mx = Math.max(mx, d); } return { n, mx: Math.round(mx), frames: r.length }; });
       // diff the frames inside the box in a scratch page
       const q = await ctx.newPage();
-      const stats = await q.evaluate(async ([frames, box, steps]) => {
-        const cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); let prev = null; const D = [], T = [];
-        for (const f of frames) { const img = await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + f.d)).blob());
-          cv.width = Math.round(box.width); cv.height = Math.round(box.height); c.drawImage(img, -box.x, -box.y); const d = c.getImageData(0, 0, cv.width, cv.height).data;
+      // in batches: one evaluate carrying every frame of a long film runs the browser out of memory
+      await q.evaluate(() => { window.__D = []; window.__T = []; window.__prev = null; });
+      for (let i0 = 0; i0 < frames.length; i0 += 40) await q.evaluate(async ([fs, box]) => {
+        const cv = window.__cv || (window.__cv = document.createElement('canvas')), c = cv.getContext('2d', { willReadFrequently: true });
+        for (const f of fs) { const img = await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + f.d)).blob());
+          cv.width = Math.round(box.width); cv.height = Math.round(box.height); c.drawImage(img, -box.x, -box.y); img.close(); const d = c.getImageData(0, 0, cv.width, cv.height).data, prev = window.__prev;
           let n = 0; if (prev) for (let i = 0; i < d.length; i += 4) { if (Math.max(Math.abs(d[i] - prev[i]), Math.abs(d[i + 1] - prev[i + 1]), Math.abs(d[i + 2] - prev[i + 2])) > 40) n++; }
-          D.push(n); T.push(f.t); prev = d; }
+          window.__D.push(n); window.__T.push(f.t); window.__prev = d; } }, [frames.slice(i0, i0 + 40), box]);
+      const kept = DUMP ? frames.slice() : null; frames.length = 0;
+      const stats = await q.evaluate(async ([box, steps]) => {
+        const D = window.__D, T = window.__T;
+        for (let i = 0; i < D.length; i++) if (T[i] - T[0] < .3) D[i] = 0;   // the first frames settle before anything is pressed
         // windows: from each step change to the next one (and the first one from the start)
         const cuts = [T[0]].concat(steps.filter(s => s > T[0])).concat([T[T.length - 1] + 1]); const wins = [];
-        for (let w = 0; w + 1 < cuts.length; w++) { let tot = 0, mx = 0, at = 0; for (let i = 1; i < D.length; i++) if (T[i] >= cuts[w] - .02 && T[i] < cuts[w + 1] - .02) { tot += D[i]; if (D[i] > mx) { mx = D[i]; at = T[i]; } }
-          wins.push({ tot, mx, share: tot ? +(mx / tot).toFixed(2) : 0, at: +(at - T[0]).toFixed(2) }); }
+        for (let w = 0; w + 1 < cuts.length; w++) { let tot = 0, mx = 0, at = 0, ix = 0; for (let i = 1; i < D.length; i++) if (T[i] >= cuts[w] - .02 && T[i] < cuts[w + 1] - .02) { tot += D[i]; if (D[i] > mx) { mx = D[i]; at = T[i]; ix = i; } }
+          wins.push({ tot, mx, share: tot ? +(mx / tot).toFixed(2) : 0, at: +(at - T[0]).toFixed(2), ix }); }
         const pops = wins.filter(w => w.tot > 800 && w.share > .5);
         let gaps = 0, gapAt = []; for (let i = 2; i < D.length; i++) if (D[i] > 60 && D[i - 1] > 60 && T[i] - T[i - 1] > .05) { gaps++; gapAt.push(+(T[i] - T[0]).toFixed(2)); }
         return { frames: D.length, windows: wins.length, pops: pops.length, popWins: pops.slice(0, 8), gaps, gapAt: gapAt.slice(0, 8) };
-      }, [frames, box, steps]);
+      }, [box, steps]);
       await q.close();
+      if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); stats.popWins.forEach(w => [-1, 0, 1].forEach(o => { const f = kept[w.ix + o]; if (f) fs.writeFileSync(path.join(DUMP, `${F.id}-${WIDTH}-${w.at}-${o + 1}.jpg`), Buffer.from(f.d, 'base64')); })); }
       const hj = heights.filter((h, i) => i && h !== heights[i - 1]).length;
-      r.rec = Object.assign(stats, { heights: [...new Set(heights)], heightJumps: hj });
+      r.rec = Object.assign(stats, { heights: [...new Set(heights)], heightJumps: hj, rafGaps: rafGaps.n, rafMax: rafGaps.mx });
       if (F.film) await p.evaluate(id => document.getElementById(id).p271.setPlay(false), F.id);
     }
     res.push(r);
     console.log(`${F.id} @${WIDTH}: sweep pops ${r.pops}${r.pops ? ' ' + JSON.stringify(r.popAt.slice(0, 4)) : ''} | collisions ${r.collisions}${r.collisions ? ' ' + JSON.stringify(r.collideTexts) : ''}` +
-      (r.rec ? ` | rec frames ${r.rec.frames} windows ${r.rec.windows} pops ${r.rec.pops}${r.rec.pops ? ' ' + JSON.stringify(r.rec.popWins) : ''} gaps ${r.rec.gaps}${r.rec.gaps ? ' ' + JSON.stringify(r.rec.gapAt) : ''} heights ${JSON.stringify(r.rec.heights)} jumps ${r.rec.heightJumps}` : ''));
+      (r.rec ? ` | rec frames ${r.rec.frames} windows ${r.rec.windows} pops ${r.rec.pops}${r.rec.pops ? ' ' + JSON.stringify(r.rec.popWins) : ''} gaps ${r.rec.gaps}${r.rec.gaps ? ' ' + JSON.stringify(r.rec.gapAt) : ''} heights ${JSON.stringify(r.rec.heights)} jumps ${r.rec.heightJumps} | page frames over 50ms ${r.rec.rafGaps} (longest ${r.rec.rafMax}ms)` : ''));
   }
   if (errs.length) console.log('PAGE ERRORS', errs.slice(0, 5));
   if (JSONOUT) fs.writeFileSync(JSONOUT, JSON.stringify(res, null, 1));

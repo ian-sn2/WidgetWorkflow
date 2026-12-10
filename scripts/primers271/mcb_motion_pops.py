@@ -6,6 +6,7 @@ For every click (a step, a Back, a scene) it takes the frames from just before t
 mean absolute pixel difference between consecutive frames inside the figure box. A pop is one frame carrying more
 than half of a step's whole change; a gap is more than 50 ms between two frames whose difference is over 15% of
 the step's change (something moved and no frame showed it on the way). Prints, per figure, the steps that pop.
+Gaps are the recorder's when mcb_motion_check.js's own frame-clock pass shows the page never missed a frame.
 """
 import json
 import os
