@@ -9,7 +9,8 @@
       anth: [92, 98, 'left'], arch: [92, 120, 'left'], zyg: [82, 296, 'left'], emb: [96, 340, 'center'],
       mei: [318, 198, 'right'], fer: [42, 198, 'left'], mit: [[232, 106], [128, 106], [118, 262]] } };
   var GREEN = '#2e7d32';
-  function P(L, a) { return [L.c[0] + L.rx * Math.cos(a * D2), L.c[1] + L.ry * Math.sin(a * D2)]; }
+  // mirrored so the cycle runs as in the original figure: meiosis on the left, fertilization on the right
+  function P(L, a) { return [L.c[0] - L.rx * Math.cos(a * D2), L.c[1] + L.ry * Math.sin(a * D2)]; }
   function arc(L, a0, a1, t, col) {                   // a red arrow along the cycle, drawn to fraction t
     if (t <= 0) return; var n = 40, pts = [], i; for (i = 0; i <= n * t; i++) pts.push(P(L, lerp(a0, a1, i / n)));
     if (pts.length < 2) return; var a = pts[pts.length - 1], b = pts[pts.length - 2];
@@ -60,17 +61,18 @@
     ctx.restore(); }
   function embryo(x, y, s, a) { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.ellipse(x, y + 4 * s, 20 * s, 12 * s, 0, 0, 6.2832); ctx.fillStyle = '#c5e1a5'; ctx.fill();
     for (var i = 0; i < 6; i++) dot(x + ((i % 3) - 1) * 6 * s, y + (Math.floor(i / 3) - .5) * 6 * s, 3.4 * s, '#ce93d8', '#6a1b9a', .9); ctx.restore(); }
-  function tag(t, x, y, al, a, col) { lab(t, x, y, { size: 12.5, weight: 900, align: al, color: col || '#c62828', alpha: a }); }
+  var FLIP = { left: 'right', right: 'left', center: 'center' }, GW = 720;
+  function tag(t, x, y, al, a) { lab(t, GW - x, y, { size: 12.5, weight: 900, align: FLIP[al], color: '#0d1b5e', alpha: a, box: '#fbe39a', boxLine: '#e3c35a' }); }
   function scene(g) {
-    var L = g.nar ? LAYN : LAYW, s = L.sc, k = g.k, f = g.f, F = g.F, c = L.c, B = L.lab;
+    GW = g.W; var L = g.nar ? LAYN : LAYW, s = L.sc, k = g.k, f = g.f, F = g.F, c = L.c, B = L.lab;
     // the two halves
     var h0 = ss(0, .5, F(0));
     ctx.save(); ctx.globalAlpha = h0;
-    ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(139,195,74,.12)'; ctx.fill();
-    ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(103,58,183,.08)'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(66,165,245,.12)'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(c[0], c[1], L.rx + 22, L.ry + 22, 0, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(255,152,0,.11)'; ctx.fill();
     ctx.setLineDash([6, 6]); ctx.lineWidth = 1.6; ctx.strokeStyle = '#7b8794'; ctx.beginPath(); ctx.moveTo(c[0] - L.rx - 26, c[1]); ctx.lineTo(c[0] + L.rx + 26, c[1]); ctx.stroke(); ctx.restore();
-    lab(g.nar ? 'HAPLOID (n)' : 'HAPLOID (n)', c[0], c[1] - (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#558b2f', alpha: h0 });
-    lab('DIPLOID (2n)', c[0], c[1] + (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#6a1b9a', alpha: h0 });
+    lab(g.nar ? 'HAPLOID (n)' : 'HAPLOID (n)', c[0], c[1] - (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#1565c0', alpha: h0 });
+    lab('DIPLOID (2n)', c[0], c[1] + (g.nar ? 40 : 34), { size: g.nar ? 13 : 15, weight: 900, color: '#e65100', alpha: h0 });
     // dominance at the end: bryophyte balance first, then the later lineages'
     var dm = k === 6 ? ss(.05, .3, f) * (1 - ss(.5, .8, f)) : 0, dl = k === 6 ? ss(.5, .8, f) : 0;
     var gS = s * (1 + .7 * dm - .45 * dl), pS = s * (1 - .4 * dm + .75 * dl);
@@ -103,17 +105,17 @@
     tag('FERTILIZATION', B.fer[0], B.fer[1], B.fer[2], k >= 4 ? ss(.45, .65, F(4)) : 0);
     if (k === 1) glow(P(L, 0)[0], P(L, 0)[1], 30, 'rgba(198,40,40,.4)', Math.sin(Math.PI * ss(.3, .7, f)));
     if (k === 4) glow(P(L, 180)[0], P(L, 180)[1], 30, 'rgba(198,40,40,.4)', Math.sin(Math.PI * ss(.45, .85, f)));
-    var nm = function (t, b, a, col) { lab(t, b[0], b[1], { size: g.nar ? 12 : 13, weight: 800, align: b[2], color: col || '#1c2a44', alpha: a }); };
-    nm('Sporophyte (2n)', B.spo, ss(.4, .8, F(0)), '#4a148c'); nm('Gametophytes (n)', B.gam, ss(.5, .9, F(0)), '#33691e');
+    var nm = function (t, b, a, col) { lab(t, g.W - b[0], b[1], { size: g.nar ? 12 : 13, weight: 800, align: FLIP[b[2]], color: col || '#1c2a44', alpha: a }); };
+    nm('Sporophyte (2n)', B.spo, ss(.4, .8, F(0)), '#e65100'); nm('Gametophytes (n)', B.gam, ss(.5, .9, F(0)), '#1565c0');
     nm('Sporangium', B.spg, k >= 1 ? ss(.1, .3, F(1)) : 0); nm('Spores (n)', B.spr, k >= 1 ? ss(.7, .9, F(1)) : 0);
     nm(g.nar ? 'Antheridium: sperm' : 'Antheridium: sperm', B.anth, mature); nm('Archegonium: egg', B.arch, mature);
-    nm('Zygote (2n)', B.zyg, k >= 4 ? ss(.75, .95, F(4)) : 0, '#4a148c');
-    nm(g.nar ? 'Embryo' : 'Embryo, fed through\nplacental transfer cells', B.emb, k >= 5 ? ss(.3, .5, F(5)) : 0, '#4a148c');
+    nm('Zygote (2n)', B.zyg, k >= 4 ? ss(.75, .95, F(4)) : 0, '#e65100');
+    nm(g.nar ? 'Embryo' : 'Embryo, fed through\nplacental transfer cells', B.emb, k >= 5 ? ss(.3, .5, F(5)) : 0, '#e65100');
     var mi = [ss(.4, .7, F(2)), ss(.2, .5, F(3)), ss(.2, .5, F(5))];
-    mi.forEach(function (a, i) { lab('mitosis', L.lab.mit[i][0], L.lab.mit[i][1], { size: 12, weight: 700, color: '#5b6474', alpha: a }); });
+    mi.forEach(function (a, i) { lab('mitosis', g.W - L.lab.mit[i][0], L.lab.mit[i][1], { size: 12, weight: 700, color: '#5b6474', alpha: a }); });
     if (k === 6) {
       var t1 = dm, t2 = dl;
       if (t1 > .05) lab(g.nar ? 'Bryophytes:\ngametophyte dominant' : 'Bryophytes: gametophyte dominant', c[0], c[1] - (g.nar ? 12 : 8) * 0 + 0, { size: g.nar ? 12.5 : 14, color: '#33691e', alpha: t1, box: '#f1f8e9', boxLine: '#c5e1a5' });
-      if (t2 > .05) lab(g.nar ? 'Later lineages:\nsporophyte dominant' : 'Later lineages: sporophyte dominant', c[0], c[1], { size: g.nar ? 12.5 : 14, color: '#4a148c', alpha: t2, box: '#f3e5f5', boxLine: '#e1bee7' });
+      if (t2 > .05) lab(g.nar ? 'Later lineages:\nsporophyte dominant' : 'Later lineages: sporophyte dominant', c[0], c[1], { size: g.nar ? 12.5 : 14, color: '#e65100', alpha: t2, box: '#f3e5f5', boxLine: '#e1bee7' });
     }
   }

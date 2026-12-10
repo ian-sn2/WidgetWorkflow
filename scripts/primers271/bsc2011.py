@@ -8,20 +8,21 @@
    embryo on the land-plant branch. Each trait appears on the branch where it evolved, and the clade it defines is
    tinted while it is the subject. "Branched, apical growth" sits where the new figure puts it (the branch shared by
    charophytes and land plants), which README asks the course to confirm.
-2. Intro to Plants, the land-plants tree is rebuilt the same way from the page's own groups and traits (the table under
-   Intro to Vascular Plants and the prose around it): embryophytes, bryophytes, vascular tissue and lycophytes,
-   megaphylls and monilophytes, seeds (with woody secondary growth) and gymnosperms, flowers and angiosperms.
-3. The alternation-of-generations image becomes an animated cycle: haploid half and diploid half, meiosis in the
-   sporangium, spores, gametophytes, gametangia (antheridium and archegonium), fertilization, the embryo fed through
+2. Intro to Plants, the land-plants tree keeps the original figure's eleven tips, topology, clade pills (land plants,
+   vascular plants, euphyllophytes, gymnosperms, angiosperms) and side braces (bryophytes, monilophytes, seed plants),
+   and grows clade by clade with the trait that defines each marked where the page says it evolved: protected embryo,
+   vascular tissue, megaphylls, seeds with woody secondary growth, and flowers.
+3. The alternation-of-generations image becomes an animated cycle laid out as the original (haploid half on top in
+   blue, diploid half below in orange, meiosis on the left, fertilization on the right, mitosis on three arcs): meiosis
+   in the sporangium, spores, gametophytes, gametangia (antheridium and archegonium), fertilization, the embryo fed through
    placental transfer cells, the sporophyte, and last the trend toward a dominant sporophyte.
-4. The angiosperm seed-formation image becomes a stepped sequence inside the ovule: the megaspore, its nucleus dividing
-   by mitosis until the nuclei sit at the two poles, polar nuclei moving to the centre, cell walls forming (egg,
-   synergids, central cell, antipodal cells, micropyle: the labels the original figure carries), then the pollen tube,
-   double fertilization and the seed with its triploid endosperm and two-integument coat.
+4. The angiosperm seed-formation image becomes a stepped sequence inside one upright ovule, following the original's
+   five panels and their own numbers (megaspore mother cell; meiosis, 4 nuclei, 3 degenerate; three rounds of mitosis
+   to 8 nuclei; the nuclei align: egg, synergids, central cell with 2 nuclei, antipodal cells, micropyle,
+   integuments), then two steps the page's next list leads into: double fertilization and the seed with its triploid
+   endosperm and a coat from the two integuments.
 
-The smokinnotes.com originals (images 2-4) could not be fetched from this container (the site answers automated
-requests with a challenge), so those three are drawn from their alt text and the page's prose; each original stays in
-its figure's <noscript>.
+Each figure follows its original image (labels, order, layout); each original stays in its figure's <noscript>.
 """
 import json
 import os
@@ -120,43 +121,100 @@ def plant_tree(img):
 # ---------------------------------------------------------------------------------------------------------------
 # 2. The land-plants tree
 # ---------------------------------------------------------------------------------------------------------------
+# The original figure's own topology, tip order, clade names and side braces. Each node: (name, x, children) or a tip
+# (name, step, from, to). Edges carry the step (and fraction window) they grow in.
+LAND_TIPS = ["Liverworts", "Mosses", "Hornworts", "Lycophytes", "Horsetails", "Ferns", "Cycads", "Ginkgos",
+             "Gnetophytes", "Conifers", "Flowering plants"]
+LAND_TREE = ("R", [("Liverworts", 1, 0, .3),
+                   ("A", (1, 0, .2), [("Mosses", 1, .3, .55),
+                                      ("B", (1, .3, .5), [("Hornworts", 1, .55, .8),
+                                                          ("C", (2, 0, .25), [("Lycophytes", 2, .35, .65),
+                                                                              ("D", (3, 0, .25), [
+                                                                                  ("E", (3, .3, .45), [("Horsetails", 3, .45, .7), ("Ferns", 3, .5, .75)]),
+                                                                                  ("F", (4, 0, .25), [
+                                                                                      ("G", (4, .3, .42), [("Cycads", 4, .38, .58),
+                                                                                                           ("H", (4, .45, .57), [("Ginkgos", 4, .52, .7),
+                                                                                                                                 ("I", (4, .6, .7), [("Gnetophytes", 4, .68, .85), ("Conifers", 4, .7, .88)])])]),
+                                                                                      ("Flowering plants", 5, 0, .4)])])])])])])
+LAND_NODE_X = {"wide": dict(R=80, A=115, B=150, C=185, D=220, F=260, E=330, G=320, H=370, I=425, tip=480, root=10),
+               "narrow": dict(R=28, A=46, B=64, C=82, D=100, F=118, E=160, G=150, H=172, I=196, tip=214, root=6)}
+
+
+def land_layout(kind, y0, dy):
+    X = LAND_NODE_X[kind]
+    ys = {n: y0 + i * dy for i, n in enumerate(LAND_TIPS)}
+    segs, pos = [], {}
+
+    def walk(node):
+        if len(node) == 4:                                    # a tip
+            pos[node[0]] = (X["tip"], ys[node[0]]); return ys[node[0]]
+        name, kids = node[0], node[-1]
+        y = sum(walk(k) for k in kids) / len(kids); pos[name] = (X[name], y); return y
+    walk(LAND_TREE)
+
+    def edges(node):
+        if len(node) == 4: return
+        px, py = pos[node[0]]
+        for k in node[-1]:
+            st, a, b = (k[1], k[2], k[3]) if len(k) == 4 else k[1]
+            kx, ky = pos[k[0]]
+            m = a + (b - a) * .35
+            segs.append([px, py, px, ky, st, a, m])           # the parent's vertical grows toward the new child
+            segs.append([px, ky, kx, ky, st, m, b])
+            edges(k)
+    edges(LAND_TREE)
+    rx, ry = pos["R"]
+    segs.insert(0, [X["root"], ry, rx, ry, 0, 0, .4])
+    return segs, pos, ys
+
+
 def land_tree_data():
+    # --- wide ---
+    segs, P, Y = land_layout("wide", 26, 34)
+    mid = lambda a, b: round((P[a][0] + P[b][0]) / 2, 1)
+    red = "#c62828"
     wide = {
-        "segs": [
-            [20, 105, 120, 105, 0, 0, .4],
-            [120, 105, 120, 40, 1, 0, .25], [120, 105, 120, 171, 1, 0, .25], [120, 40, 520, 40, 1, .2, .65], [120, 171, 220, 171, 1, .2, .55],
-            [220, 171, 220, 110, 2, .25, .45], [220, 171, 220, 232, 2, .25, .45], [220, 110, 520, 110, 2, .4, .8], [220, 232, 320, 232, 2, .4, .75],
-            [320, 232, 320, 180, 3, .25, .45], [320, 232, 320, 285, 3, .25, .45], [320, 180, 520, 180, 3, .4, .8], [320, 285, 420, 285, 3, .4, .75],
-            [420, 285, 420, 250, 4, .25, .45], [420, 285, 420, 320, 4, .25, .45], [420, 250, 520, 250, 4, .4, .8], [420, 320, 462, 320, 4, .4, .7],
-            [462, 320, 520, 320, 5, 0, .3],
-        ],
-        "tips": [["Bryophytes", "(liverworts, hornworts,\nmosses)", 532, 40, 1, .6], ["Lycophytes", "(club mosses)", 532, 110, 2, .75],
-                 ["Monilophytes", "(ferns and horsetails)", 532, 180, 3, .75], ["Gymnosperms", "(naked seeds)", 532, 250, 4, .75],
-                 ["Angiosperms", "(flowering plants)", 532, 320, 5, .55]],
-        "marks": [[70, 105, "Protected\nembryo", 70, 131, 0, .35, 1], [170, 171, "Vascular\ntissue", 170, 197, 2, 0, 2],
-                  [270, 232, "Megaphylls\n(true leaves)", 270, 258, 3, 0, 3], [370, 285, "Seeds; woody\nsecondary growth", 352, 311, 4, 0, 4],
-                  [490, 320, "Flowers, fruits,\ndouble fertilization", 452, 347, 5, .3, 5]],
-        "zones": [[40, 16, 714, 366, 0], [150, 92, 714, 366, 2], [250, 162, 714, 366, 3], [332, 232, 714, 366, 4], [450, 302, 714, 366, 5]],
-        "labels": [["Embryophytes", 70, 87, 0, .5, 12.5, "#003366", "center", 800], ["Vascular plants", 170, 155, 2, .2, 12.5, "#003366", "center", 800],
-                   ["Euphyllophytes", 270, 216, 3, .2, 12.5, "#003366", "center", 800], ["Seed plants", 370, 269, 4, .2, 12.5, "#003366", "center", 800]],
+        "segs": segs,
+        "tips": [[n, "", 482, Y[n], st, a] for n, st, a in [
+            ("Liverworts", 1, .15), ("Mosses", 1, .45), ("Hornworts", 1, .7), ("Lycophytes", 2, .55), ("Horsetails", 3, .6),
+            ("Ferns", 3, .65), ("Cycads", 4, .5), ("Ginkgos", 4, .62), ("Gnetophytes", 4, .78), ("Conifers", 4, .8),
+            ("Flowering plants", 5, .3)]],
+        # x, y, label, label x, label y, step, from, number, leader
+        "marks": [[45, P["R"][1], "Protected\nembryo", 45, P["R"][1] + 32, 0, .35, 1, 0],
+                  [mid("B", "C"), P["C"][1], "Vascular\ntissue", 106, 218, 2, .1, 2, 1],
+                  [mid("C", "D"), P["D"][1], "Megaphylls\n(true leaves)", 136, 280, 3, .1, 3, 1],
+                  [mid("D", "F"), P["F"][1], "Seeds; woody\nsecondary growth", 158, 340, 4, .1, 4, 1],
+                  [330, Y["Flowering plants"], "Flowers, fruits, double fertilization", 300, 388, 5, .3, 5, 2]],
+        "zones": [[2, 6, 714, 396, 0], [2, 6, 714, 112, 1], [P["C"][0] - 12, 112, 714, 396, 2], [P["D"][0] - 12, 146, 714, 396, 3],
+                  [P["F"][0] - 12, 214, 714, 396, 4], [272, 350, 714, 396, 5]],
+        "tipSize": 15,
+        "pills": [["LAND PLANTS", 8, 10, 0, .3, "#1a9a55"], ["VASCULAR PLANTS", P["C"][0] - 10, 111, 2, .05, "#d32f2f"],
+                  ["EUPHYLLOPHYTES", P["D"][0] - 10, 145, 3, .05, "#6a1bd2"], ["GYMNOSPERMS", P["G"][0] - 10, 213, 4, .3, "#0d47a1"],
+                  ["ANGIOSPERMS", 350, 350, 5, .3, "#d64545"]],
+        "braces": [[620, Y["Liverworts"] - 12, Y["Hornworts"] + 12, "Bryophytes", 1, .8, "#d81b8c"],
+                   [620, Y["Horsetails"] - 12, Y["Ferns"] + 12, "Monilophytes", 3, .75, "#0d1b5e"],
+                   [620, Y["Cycads"] - 12, Y["Flowering plants"] + 12, "Seed plants", 5, .45, "#0288d1"]],
     }
+    # --- narrow ---
+    segs, P, Y = land_layout("narrow", 34, 26)
+    nmid = lambda a, b: round((P[a][0] + P[b][0]) / 2, 1)
     narrow = {
-        "segs": [
-            [8, 84, 50, 84, 0, 0, .4],
-            [50, 84, 50, 24, 1, 0, .25], [50, 84, 50, 144, 1, 0, .25], [50, 24, 214, 24, 1, .2, .65], [50, 144, 92, 144, 1, .2, .55],
-            [92, 144, 92, 88, 2, .25, .45], [92, 144, 92, 200, 2, .25, .45], [92, 88, 214, 88, 2, .4, .8], [92, 200, 134, 200, 2, .4, .75],
-            [134, 200, 134, 152, 3, .25, .45], [134, 200, 134, 248, 3, .25, .45], [134, 152, 214, 152, 3, .4, .8], [134, 248, 176, 248, 3, .4, .75],
-            [176, 248, 176, 216, 4, .25, .45], [176, 248, 176, 280, 4, .25, .45], [176, 216, 214, 216, 4, .4, .8], [176, 280, 186, 280, 4, .4, .7],
-            [186, 280, 214, 280, 5, 0, .3],
-        ],
-        "tips": [["Bryophytes", "(liverworts, hornworts,\nmosses)", 222, 24, 1, .6], ["Lycophytes", "(club mosses)", 222, 88, 2, .75],
-                 ["Monilophytes", "(ferns, horsetails)", 222, 152, 3, .75], ["Gymnosperms", "(naked seeds)", 222, 216, 4, .75],
-                 ["Angiosperms", "(flowering plants)", 222, 280, 5, .55]],
-        "marks": [[29, 84, "Protected embryo: embryophytes", 0, 0, 0, .35, 1], [71, 144, "Vascular tissue: vascular plants", 0, 0, 2, 0, 2],
-                  [113, 200, "Megaphylls: euphyllophytes", 0, 0, 3, 0, 3], [155, 248, "Seeds, woody growth: seed plants", 0, 0, 4, 0, 4],
-                  [200, 280, "Flowers, fruits, double fertilization", 0, 0, 5, .3, 5]],
-        "zones": [[16, 6, 354, 304, 0], [60, 70, 354, 304, 2], [102, 134, 354, 304, 3], [144, 198, 354, 304, 4], [188, 260, 354, 304, 5]],
-        "key": [10, 322, 20],
+        "segs": segs,
+        "tips": [[n, "", 222, Y[n], st, a] for n, st, a in [
+            ("Liverworts", 1, .15), ("Mosses", 1, .45), ("Hornworts", 1, .7), ("Lycophytes", 2, .55), ("Horsetails", 3, .6),
+            ("Ferns", 3, .65), ("Cycads", 4, .5), ("Ginkgos", 4, .62), ("Gnetophytes", 4, .78), ("Conifers", 4, .8),
+            ("Flowering plants", 5, .3)]],
+        "marks": [[17, P["R"][1], "Protected embryo", 0, 0, 0, .35, 1, 0], [nmid("B", "C"), P["C"][1], "Vascular tissue", 0, 0, 2, .1, 2, 0],
+                  [nmid("C", "D"), P["D"][1], "Megaphylls (true leaves)", 0, 0, 3, .1, 3, 0],
+                  [nmid("D", "F"), P["F"][1], "Seeds; woody secondary growth", 0, 0, 4, .1, 4, 0],
+                  [150, Y["Flowering plants"], "Flowers, fruits, double fertilization", 0, 0, 5, .3, 5, 0]],
+        "zones": [[2, 4, 356, 312, 0], [2, 4, 356, 98, 1], [P["C"][0] - 6, 98, 356, 312, 2], [P["D"][0] - 6, 124, 356, 312, 3],
+                  [P["F"][0] - 6, 176, 356, 312, 4], [124, 284, 356, 312, 5]],
+        "pills": [["LAND PLANTS", 4, 10, 0, .3, "#1a9a55"], ["VASCULAR PLANTS", P["C"][0] - 4, 99, 2, .05, "#d32f2f"],
+                  ["EUPHYLLOPHYTES", P["D"][0] - 4, 125, 3, .05, "#6a1bd2"], ["GYMNOSPERMS", P["G"][0] + 2, 177, 4, .3, "#0d47a1"],
+                  ["ANGIOSPERMS", 124, 309, 5, .3, "#d64545"]],
+        "tipSize": 14,
+        "key": [10, 330, 20],
     }
     return {"wide": wide, "narrow": narrow}
 
@@ -165,29 +223,30 @@ LAND_STEPS = [
     ("emb", "Embryophytes", 2.6,
      "Every land plant shares a protected embryo, the trait behind the name embryophytes. It sits at the base of this "
      "tree, so every branch inherits it."),
-    ("bry", "Bryophytes", 2.6,
-     "Bryophytes (liverworts, hornworts and mosses) branch off first. They never gained vascular tissue, and their "
-     "gametophyte is the dominant stage."),
-    ("vas", "Vascular tissue", 3.2,
+    ("bry", "Bryophytes", 3.4,
+     "Liverworts, mosses and hornworts branch off one after another. Together they are the bryophytes: no vascular "
+     "tissue, and the gametophyte is the dominant stage."),
+    ("vas", "Vascular tissue", 3.0,
      "Xylem and phloem evolve on the next branch, defining the vascular plants. Lycophytes split off here, with small "
      "microphylls rather than true leaves."),
     ("meg", "Megaphylls", 3.2,
-     "True leaves, megaphylls, define the euphyllophytes. The monilophytes (ferns and horsetails) branch off before "
+     "True leaves, megaphylls, define the euphyllophytes. Horsetails and ferns, the monilophytes, branch off before "
      "seeds evolve."),
-    ("seed", "Seeds", 3.2,
-     "Seeds and woody secondary growth define the seed plants. Gymnosperms branch off first, their seeds left naked."),
+    ("seed", "Seeds", 3.8,
+     "Seeds and woody secondary growth define the seed plants. Cycads, ginkgos, gnetophytes and conifers make up the "
+     "gymnosperms, whose seeds are left naked."),
     ("flo", "Flowers", 3.0,
-     "Flowers, fruits and double fertilization, the three Fs, appear only on the angiosperm branch. Each group keeps "
-     "every trait to its left, as the table further on shows."),
+     "Flowers, fruits and double fertilization, the three Fs, appear only on the branch to the flowering plants, the "
+     "angiosperms. Every lineage keeps each trait marked before it."),
 ]
 
 
 def land_tree(img):
     return film("bt-ltree", "Land Plants: Each Lineage and the Trait That Defines It",
-                "Phylogenetic tree of land plants built one branch at a time: bryophytes, lycophytes, monilophytes, "
-                "gymnosperms and angiosperms, with a protected embryo, vascular tissue, megaphylls, seeds and flowers "
-                "marked where each evolved.",
-                LAND_STEPS, tree_scene(land_tree_data()), img, wide=(720, 372), narrow=(360, 424))
+                "Phylogenetic tree of land plants built one branch at a time: liverworts, mosses, hornworts, "
+                "lycophytes, horsetails, ferns, cycads, ginkgos, gnetophytes, conifers and flowering plants, with a "
+                "protected embryo, vascular tissue, megaphylls, seeds and flowers marked where each evolved.",
+                LAND_STEPS, tree_scene(land_tree_data()), img, wide=(720, 400), narrow=(360, 440))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -230,21 +289,21 @@ def cycle(img):
 # 4. Angiosperm seed formation
 # ---------------------------------------------------------------------------------------------------------------
 SEED_STEPS = [
-    ("mega", "Megaspore", 2.4,
-     "Inside the ovule, wrapped in two integuments that leave a small opening, the micropyle, a single haploid "
-     "megaspore will build the female gametophyte."),
-    ("div", "Nuclear divisions", 4.4,
-     "The megaspore's nucleus divides by mitosis again and again while the cell itself does not divide, until a "
-     "cluster of haploid nuclei sits at each end of the growing cell."),
-    ("pol", "Polar nuclei", 2.6,
-     "One nucleus from each end moves to the middle. These are the polar nuclei, and they will share the large "
-     "central cell."),
-    ("wall", "Cell walls", 3.0,
-     "Walls form around the other nuclei: the egg and its synergids at the micropyle end, the antipodal cells at "
-     "the far end, and the central cell between them."),
+    ("mmc", "Megaspore mother cell", 2.4,
+     "Inside the ovule, wrapped in two integuments that leave a small opening, the micropyle, a single megaspore "
+     "mother cell is ready to divide."),
+    ("mei", "Meiosis", 3.6,
+     "Meiosis produces 4 nuclei, and 3 of them degenerate. The one survivor is the haploid megaspore that builds the "
+     "female gametophyte."),
+    ("mit", "Three rounds of mitosis", 4.6,
+     "Three rounds of mitosis without cytokinesis turn one nucleus into 8, all sharing a single cell that grows to "
+     "fill the ovule."),
+    ("align", "The nuclei align", 3.4,
+     "The nuclei align in set positions: the egg and synergids at the micropyle end, antipodal cells at the far end, "
+     "and a central cell holding 2 nuclei."),
     ("fert", "Double fertilization", 4.2,
-     "A pollen tube enters through the micropyle with two sperm. One fuses with the egg to make a diploid zygote; "
-     "the other joins the polar nuclei, making a triploid nucleus."),
+     "A pollen tube enters through the micropyle with two sperm. One fuses with the egg to make a diploid zygote; the "
+     "other joins the central cell's nuclei, making a triploid one."),
     ("seed", "The seed", 3.4,
      "The zygote grows into the embryo, the triploid nucleus builds the endosperm that will feed it, and the two "
      "integuments harden into the seed coat."),
@@ -253,10 +312,10 @@ SEED_STEPS = [
 
 def seed(img):
     return film("bt-seed", "How an Angiosperm Seed Forms",
-                "Stepped animation inside an ovule: a megaspore's nucleus divides by mitosis, polar nuclei move to the "
-                "centre, walls form around the egg, synergids, central cell and antipodal cells, double fertilization "
-                "follows, and the seed forms with embryo, triploid endosperm and seed coat.",
-                SEED_STEPS, js("bsc2011_seed.js"), img, wide=(720, 360), narrow=(360, 420))
+                "Stepped animation inside an ovule: a megaspore mother cell undergoes meiosis and three of its four "
+                "nuclei degenerate; three rounds of mitosis give eight nuclei, which align as the egg, synergids, "
+                "central cell and antipodal cells; double fertilization follows, and the seed forms.",
+                SEED_STEPS, js("bsc2011_seed.js"), img, wide=(720, 382), narrow=(360, 420))
 
 
 def build(src):

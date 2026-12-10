@@ -60,10 +60,10 @@ INC_JS = r"""
     // braces and the two incentives, right of the bar
     var rx = bx + bw + 16, tx = rx + 22, sz = nar ? 13.5 : 16;
     if (s1 > .4) { var a1 = seg(s1, .4, 1); brace(ctx, rx, Y(p0) + 2, Y(c) - 2, 1, { a: a1, depth: 11 });
-      text(ctx, nar ? "Seller's\nincentive" : "Seller's incentive", tx, (Y(p0) + Y(c)) / 2, { size: sz, weight: 800, color: navy, a: a1 });
+      text(ctx, nar ? "Seller's\nIncentive" : "Seller's Incentive", tx, (Y(p0) + Y(c)) / 2, { size: sz, weight: 800, color: navy, a: a1 });
       if (!nar) text(ctx, 'price − cost', tx, (Y(p0) + Y(c)) / 2 + 20, { size: 13, weight: 600, color: '#5b6474', a: a1 }); }
     if (s2 > .4) { var a2 = seg(s2, .4, 1); brace(ctx, rx, Y(u) + 2, Y(p0) - 2, 1, { a: a2, depth: 11 });
-      text(ctx, nar ? "Buyer's\nincentive" : "Buyer's incentive", tx, (Y(u) + Y(p0)) / 2, { size: sz, weight: 800, color: '#0f6b57', a: a2 });
+      text(ctx, nar ? "Buyer's\nIncentive" : "Buyer's Incentive", tx, (Y(u) + Y(p0)) / 2, { size: sz, weight: 800, color: '#0f6b57', a: a2 });
       if (!nar) text(ctx, 'utility − price', tx, (Y(u) + Y(p0)) / 2 + 20, { size: 13, weight: 600, color: '#5b6474', a: a2 }); }
     if (S(3) > 0) text(ctx, nar ? 'efficiency' : 'engineers: efficiency', bx + bw * .5, Y(c) + 16, { size: nar ? 12 : 13, weight: 800, align: 'center', color: red, a: seg(S(3), .5, 1) });
     if (S(4) > 0) text(ctx, nar ? 'customer needs' : 'marketing: customer needs', bx + bw * .5, Y(u) - 16, { size: nar ? 12 : 13, weight: 800, align: 'center', color: red, a: seg(S(4), .5, 1) });
@@ -75,14 +75,14 @@ ECO_PARTS = [
     ("Inputs", 1.0, 2.4, "Everything starts with resources going in: the labor, capital and management the firm can draw on."),
     ("Transformation", 1.0, 2.6, "The firm's techniques, strategies, technology and mechanisms are where the inputs are turned into something new."),
     ("Outputs", 1.0, 2.4, "What comes out is the finished goods and services, the value the whole system exists to create."),
-    ("Feedback loop", 1.4, 2.8, "Information about how the outputs are received flows back and shapes the next round of inputs."),
+    ("Feedback Loop", 1.4, 2.8, "Word on how the outputs are received flows back to shape both the next round of inputs and the way they are transformed."),
     ("The system runs", 4.0, 1.5, "Round and round: each pass through the system is adjusted by what the last one taught."),
 ]
 ECO_JS = r"""
   var FIG = { draw: function (ctx, S, k, f, L) {
     var nar = L.nar, red = '#c62828', navy = '#003366';
     var B = [{ n: 'Inputs', d: nar ? 'labor, capital,\nmanagement' : 'labor\ncapital\nmanagement' },
-             { n: nar ? 'Transformation\nprocesses' : 'Transformation\nprocesses', d: nar ? 'techniques, strategies,\ntechnology, mechanisms' : 'techniques, strategies,\ntechnology,\nmechanisms' },
+             { n: 'Transformation\nProcesses', d: nar ? 'techniques, strategies,\ntechnology, mechanisms' : 'techniques, strategies,\ntechnology,\nmechanisms' },
              { n: 'Outputs', d: nar ? 'goods and services' : 'goods\nand services' }];
     var box = [];
     if (!nar) { var w = 178, h = 150, y = 46; [26, 271, 516].forEach(function (x) { box.push({ x: x, y: y, w: w, h: h }); }); }
@@ -125,11 +125,15 @@ ECO_JS = r"""
       ctx.save(); ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.setLineDash([9, 6]); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
       var acc = 0; for (var j = 1; j < pts.length; j++) { if (acc + lens[j - 1] <= dr) { ctx.lineTo(pts[j][0], pts[j][1]); acc += lens[j - 1]; } else { var e = at(dr); ctx.lineTo(e[0], e[1]); break; } }
       ctx.stroke(); ctx.restore();
-      if (s3 >= .8) { var hA = pts[pts.length - 2], hB = pts[pts.length - 1]; arrow(ctx, lerp(hA[0], hB[0], .5), lerp(hA[1], hB[1], .5), hB[0], hB[1], { head: 12, w: 3 }); }
-      var mid = !nar ? [(pts[1][0] + pts[2][0]) / 2, pts[1][1] - 16] : [pts[1][0] - 10, (pts[1][1] + pts[2][1]) / 2];
-      if (!nar) text(ctx, 'Feedback loop', mid[0], mid[1], { size: 16, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) });
+      if (s3 >= .8) { var hA = pts[pts.length - 2], hB = pts[pts.length - 1]; arrow(ctx, lerp(hA[0], hB[0], .5), lerp(hA[1], hB[1], .5), hB[0], hB[1], { head: 12, w: 3 });
+        // the loop also feeds the transformation processes, as the printed figure shows
+        var b1 = box[1], ba = seg(s3, .8, 1);
+        if (!nar) arrow(ctx, b1.x + b1.w / 2, pts[1][1], b1.x + b1.w / 2, lerp(pts[1][1], b1.y + b1.h + 8, ba), { head: 11, w: 3, a: ba });
+        else arrow(ctx, pts[1][0], b1.y + b1.h / 2, lerp(pts[1][0], b1.x + b1.w + 8, ba), b1.y + b1.h / 2, { head: 11, w: 3, a: ba }); }
+      var mid = !nar ? [(pts[1][0] + pts[2][0]) / 2, pts[1][1] + 18] : [pts[1][0] - 10, (pts[1][1] + pts[2][1]) / 2];
+      if (!nar) text(ctx, 'Feedback Loop', mid[0], mid[1], { size: 16, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) });
       else { ctx.save(); ctx.translate(pts[1][0] + 14, (pts[1][1] + pts[2][1]) / 2); ctx.rotate(-Math.PI / 2);
-        text(ctx, 'Feedback loop', 0, 0, { size: 14, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) }); ctx.restore(); }
+        text(ctx, 'Feedback Loop', 0, 0, { size: 14, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) }); ctx.restore(); }
     }
   } };
 """
@@ -153,9 +157,9 @@ TS_JS = r"""
     ctx.save(); ctx.strokeStyle = '#33415c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1 + 4, y1); ctx.stroke(); ctx.restore();
     for (var yr = 1; yr <= 4; yr++) { text(ctx, 'Year ' + yr, X(yr - .5), y1 + 15, { size: nar ? 12 : 14, weight: 700, align: 'center', color: '#33415c' });
       if (yr < 4) { ctx.save(); ctx.strokeStyle = '#dfe6ef'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(yr), Y(.74)); ctx.lineTo(X(yr), y1); ctx.stroke(); ctx.restore(); } }
-    text(ctx, 'Time', (x0 + x1) / 2, y1 + (nar ? 33 : 38), { size: 13, weight: 700, align: 'center', color: '#5b6474' });
+    text(ctx, 'TIME', (x0 + x1) / 2, y1 + (nar ? 33 : 38), { size: 13, weight: 700, align: 'center', color: '#5b6474' });
     ctx.save(); ctx.translate(nar ? 13 : 24, (Y(.36) + y1) / 2 - 10); ctx.rotate(-Math.PI / 2);
-    text(ctx, 'Demand', 0, 0, { size: 13, weight: 700, align: 'center', color: '#5b6474' }); ctx.restore();
+    text(ctx, 'DEMAND', 0, 0, { size: 13, weight: 700, align: 'center', color: '#5b6474' }); ctx.restore();
     var A = .40, tr = .12 * s[1], se = .11 * s[2], cy = .05 * s[3], ir = .022 * s[4];
     function trend(t) { return A + tr * (2 - t) / 2; }
     function cyc(t) { return trend(t) + cy * Math.sin(2 * Math.PI * t / 3.2 + .6); }
@@ -166,7 +170,7 @@ TS_JS = r"""
     function line(fn, upto, col, w, dash, a) { if (a <= 0 || upto <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash(dash);
       ctx.beginPath(); for (var q = 0; q <= 400 * upto; q++) { var t = q / 100; if (!q) ctx.moveTo(X(t), Y(fn(t))); else ctx.lineTo(X(t), Y(fn(t))); } ctx.stroke(); ctx.restore(); }
     line(function () { return A; }, seg(s[0], 0, .8), '#5b6474', 2, [7, 5], 1);
-    if (s[1] > 0) line(trend, seg(s[1], 0, .8), k === 1 ? red : navy, 2.6, null, 1);
+    if (s[1] > 0) line(trend, seg(s[1], 0, .8), '#3d6b2a', 3.6, [14, 8], 1);
     if (k >= 3) line(cyc, seg(s[3], 0, .8), k === 3 ? red : navy, 2, [2, 4], 1);
     var upto = k >= 4 ? 4 : k >= 3 ? 3 : k >= 2 ? 2 : 0;
     if (upto >= 2) {
@@ -175,16 +179,17 @@ TS_JS = r"""
     }
     // the seasonal peaks, pointed at
     if (k >= 2) { var a2 = seg(s[2], .6, 1), lx = X(nar ? 2.05 : 2.0), ly = Y(.70);
-      [1.45, 2.45].forEach(function (tp) { arrow(ctx, lx + (tp < 2 ? -4 : 4) + (nar ? 0 : 0), ly + 9, X(tp) + (tp < 2 ? 6 : -6), Y(val(tp, upto)) - 7, { color: navy, w: 1.6, head: 7, a: a2 }); });
-      text(ctx, 'Seasonal peaks', lx, ly, { size: nar ? 12 : 14, weight: 800, align: 'center', color: navy, a: a2 }); }
+      [.45, 1.45, 2.45, 3.45].forEach(function (tp) { var dx = X(tp) - lx, dy = Y(val(tp, upto)) - 7 - (ly + 9), dl = Math.hypot(dx, dy);
+        arrow(ctx, lx + dx / dl * 10, ly + 9 + dy / dl * 4, X(tp) - dx / dl * 5, Y(val(tp, upto)) - 7, { color: '#6b1030', w: 1.6, head: 7, a: a2 }); });
+      text(ctx, 'Seasonal Peaks', lx, ly, { size: nar ? 12 : 14, weight: 800, align: 'center', color: '#6b1030', a: a2 }); }
     // the key: one row per component, as it arrives
-    var rows = [['dash', '#5b6474', nar ? 'Average demand' : 'Average demand over 4 years', s[0]], ['solid', k === 1 ? red : navy, 'Trend component', s[1]],
-                ['dot', k === 3 ? red : navy, 'Cyclical component', k >= 3 ? s[3] : 0], ['red', red, nar ? 'Actual demand' : 'Actual demand line (with random variation)', k >= 4 ? s[4] : 0]];
+    var rows = [['dash', '#5b6474', nar ? 'Average demand' : 'Average demand over 4 years', s[0]], ['trend', '#3d6b2a', 'Trend Component', s[1]],
+                ['dot', k === 3 ? red : navy, 'Cyclical Component', k >= 3 ? s[3] : 0], ['red', red, nar ? 'Actual demand' : 'Actual demand line (with random variation)', k >= 4 ? s[4] : 0]];
     var kx = x0 + (nar ? 10 : 16), ky = y0 + (nar ? 8 : 10), rh = nar ? 17 : 20, colW = nar ? 0 : 300;
     rows.forEach(function (r, i) { var a = seg(r[3], .2, .8); if (a <= 0) return;
       var cx = kx + (nar ? 0 : (i % 2) * colW), yy = ky + (nar ? i : Math.floor(i / 2)) * rh;
-      ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = r[1]; ctx.lineWidth = r[0] === 'red' ? 3 : r[0] === 'dot' ? 2 : 2.4;
-      if (r[0] === 'dash') ctx.setLineDash([6, 4]); if (r[0] === 'dot') ctx.setLineDash([2, 4]);
+      ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = r[1]; ctx.lineWidth = r[0] === 'red' ? 3 : r[0] === 'dot' ? 2 : r[0] === 'trend' ? 3.4 : 2.4;
+      if (r[0] === 'dash') ctx.setLineDash([6, 4]); if (r[0] === 'trend') ctx.setLineDash([9, 5]); if (r[0] === 'dot') ctx.setLineDash([2, 4]);
       ctx.beginPath(); ctx.moveTo(cx, yy); ctx.lineTo(cx + 24, yy); ctx.stroke(); ctx.restore();
       text(ctx, r[2], cx + 32, yy, { size: nar ? 12 : 13.5, weight: 700, color: '#1c2a44', a: a }); });
   } };
@@ -242,7 +247,7 @@ DT_JS = r"""
       var endX = cX;
       seg2(dX + 14, dY, endX - 14, aY[al], p, { col: wide ? green : '#1c2a44', w: wide ? 4 : 2.4 });
       // the alternative's name, along its branch
-      along(names[al], dX + 14, dY, endX, aY[al], nar ? .42 : .5, al === 'none' ? -13 : 13, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
+      along(names[al], dX + 14, dY, endX, aY[al], nar ? (al === 'none' ? .5 : .42) : .5, al === 'none' ? -13 : 13, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
       if (lose) cut(dX + 14, dY, endX - 14, aY[al], seg(s4, .3, .7));
       // chance node and its two branches
       var ca = seg(s1, 0, .4);
@@ -258,7 +263,7 @@ DT_JS = r"""
           var w = ctx.measureText(signed(v)).width; rr(ctx, lX + 2, y2 - 13, w + 12, 26, 8); ctx.stroke(); ctx.restore(); }
       });
       // rolled-back value of the circle
-      pill(nar ? cX + 8 : cX, aY[al] + (nar ? (al === 'small' ? 28 : -26) : -30), money(VAL[sc][al]), seg(s3, .3, .9), '#c45d12', nar ? 'right' : undefined);
+      pill(nar ? cX + 8 : cX, aY[al] + (nar ? (al !== 'large' ? 28 : -26) : -30), money(VAL[sc][al]), seg(s3, .3, .9), '#c45d12', nar ? 'right' : undefined);
     });
     // the decision node
     var da = seg(s0, 0, .3);
@@ -291,7 +296,7 @@ def build(src, out):
             img("01-BuyerSellerIncentive"), INC_JS, W=640, H=380, nW=340, nH=380), None),
         ("m45-eco", img("02-EconomicSystem"), film(
             "p271eco", "The Economic System", ECO_PARTS,
-            "Inputs flow into transformation processes and out as outputs, with a feedback loop running from the outputs back to the inputs.",
+            "Inputs flow into transformation processes and out as outputs, with a feedback loop running from the outputs back to the inputs and the transformation processes.",
             img("02-EconomicSystem"), ECO_JS, W=720, H=300, nW=330, nH=420), None),
         ("m45-ts", img("03-TimeSeriesGraph"), film(
             "p271ts", "Decomposing a Time Series", TS_PARTS,
@@ -300,7 +305,7 @@ def build(src, out):
         ("m45-dt", img("04-DecisionTree"), film(
             "p271dt", "Rolling Back a Decision Tree", DT_PARTS,
             "A decision tree: build a large plant, a small plant, or do nothing; each plant faces a favorable or unfavorable market with the table's payoffs.",
-            img("04-DecisionTree"), DT_JS, extra_css=DT_CSS, W=720, H=420, nW=340, nH=400,
+            img("04-DecisionTree"), DT_JS, extra_css=DT_CSS, W=720, H=420, nW=340, nH=388,
             chips=[("eq", "Equally likely"), ("max", "Maximax"), ("min", "Maximin")]), None),
     ]
     apply(src, out, items)

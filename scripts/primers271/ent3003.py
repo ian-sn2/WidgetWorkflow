@@ -1,8 +1,9 @@
 """ENT3003 Spring '27 primer (Full): the page's diagrams, each built one idea at a time (2026-12-10).
 
-  01  Entrepreneurship Method       -> the six components arrive around a ring in the page's order (impact, means,
-                                        idea, action, stakeholders, affordable loss), "act, learn, build" fills the
-                                        centre, then the loop is run both ways, since the page says the method can
+  01  Entrepreneurship Method       -> the six components arrive clockwise as the printed ring has them (impact,
+                                        means, idea in pink; stakeholders, actions, affordable loss in blue), "act,
+                                        learn, build" fills the centre, the thought and action halves are named, then the
+                                        loop is run both ways, since the page says the method can
                                         start anywhere and go in either direction.
   02  value-creation matrix         -> the two headings, then the four example cells one at a time, worded as printed.
   03  stakeholder salience model    -> the power, legitimacy and urgency circles in turn, then each of the seven
