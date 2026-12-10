@@ -178,8 +178,9 @@ async function pops(browser, ids) {
         if (rr.length < 2) m = dt; rgap = Math.max(rgap, m); } }
       // a big one-frame change counts only when it arrived one normal frame after the last (a long capture gap under load
       // lumps several smooth frames together; that is reported as a gap, not as a pop)
-      let big = 0; for (let q = 1; q < idx.length; q++) if (T[idx[q]] - T[idx[q - 1]] <= 50 || cs[q - 1] < px * .0005) big = Math.max(big, cs[q] / px);
-      if (idx.length) big = Math.max(big, cs[0] / px);
+      // the reference time is the frame before, or the press when the picture was still before it
+      let big = 0; for (let q = 0; q < idx.length; q++) { const prevT = q ? T[idx[q - 1]] : -1e15, idle = !q || cs[q - 1] < px * .0005;
+        const ref = idle ? Math.max(prevT, pr.t) : prevT; if (T[idx[q]] - ref <= 50) big = Math.max(big, cs[q] / px); }
       rep.push({ label: pr.label, frames: idx.length, share: tot ? +(mx / tot).toFixed(3) : 0, maxFramePx: +(big * 100).toFixed(2) + '%', gapMs: Math.round(gap), pageFrameGapMs: Math.round(rgap),
         pop: tot > 2e5 && (mx / tot > .4 || big > .025), slow: rgap > 50, height: heights[i] }); });
     res[id] = { kind, presses: rep, heights: [...new Set(heights.map((h) => Math.round(h * 10) / 10))] };

@@ -5,10 +5,10 @@
 //
 //  1. SWEEP (canvas films, deterministic): the film is driven through its whole timeline at 1/60 s a frame with
 //     root.p271.jump(t), every chip in turn. Each frame's canvas is diffed against the last (pixels whose largest
-//     channel moved by more than 40); a POP is a frame whose change is over 150 px and over 4x the busiest of its
+//     channel moved by more than 40); a POP is a frame whose change is over 300 px and over 4x the busiest of its
 //     8 neighbours' median, i.e. something that arrived or left in one frame while the frames around it were calm.
-//     (Diffs are taken over 8x8-pixel blocks: a POP is 4 or more blocks changing in one frame and over 4x the
-//     neighbours' median.) Every 5th frame (83 ms) and at every rest state the canvas calls are logged by an init script (fillText with
+//     (A change a 1 px shift of the last frame explains is a sub-pixel glide snapping to the pixel grid, and is
+//     not counted.) Every 5th frame (83 ms) and at every rest state the canvas calls are logged by an init script (fillText with
 //     measureText and the transform; moveTo/lineTo/arc/arcTo/quadratic/bezier/rect/ellipse/strokeRect and
 //     stroke) and every stroked line is sampled every 1.5 px against every text's ink box, inflated by 1 px plus
 //     half the line's width: a sample inside is a COLLISION. Text under 5% opacity and strokes under 5% are skipped.
@@ -146,17 +146,23 @@ const DOMCHECK = `(root) => {
             if (check) { L.texts = []; L.strokes = []; L.fills = []; L.on = true; }
             P.jump(i / 60); L.on = false;
             if (check) collide(L).forEach(h => { const key = h.text; coll[key] = (coll[key] || 0) + 1; ncoll++; if (window.__dbg && !window.__dbgd[key]) { window.__dbgd[key] = 1; console.log('COLL', id, key, 't=' + (i / 60).toFixed(2), JSON.stringify(h.at)); } });
-            // the frame as 8x8 blocks, composited on white: a block counts as changed when its mean moves by more than 24
-            // in any channel, so a sub-pixel snap of something gliding does not count and a thing arriving at once does
-            const raw = cx.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height, BW = Math.ceil(W / 8), BH = Math.ceil(H / 8), d = new Float32Array(BW * BH * 3);
-            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = (y * W + x) * 4, al = raw[q + 3] / 255, o = ((y >> 3) * BW + (x >> 3)) * 3;
-              d[o] += 255 - al * (255 - raw[q]); d[o + 1] += 255 - al * (255 - raw[q + 1]); d[o + 2] += 255 - al * (255 - raw[q + 2]); }
-            for (let o = 0; o < d.length; o++) d[o] /= 64;
-            if (prev) { let n = 0; for (let q = 0; q < d.length; q += 3) if (Math.max(Math.abs(d[q] - prev[q]), Math.abs(d[q + 1] - prev[q + 1]), Math.abs(d[q + 2] - prev[q + 2])) > 24) n++; D.push(n); } else D.push(0);
+            // the frame composited on white; a pixel counts as changed when a channel moves by more than 40
+            const raw = cx.getImageData(0, 0, cv.width, cv.height).data, d = new Uint8Array(raw.length / 4 * 3);
+            for (let q = 0, o = 0; q < raw.length; q += 4, o += 3) { const al = raw[q + 3] / 255; d[o] = 255 - al * (255 - raw[q]); d[o + 1] = 255 - al * (255 - raw[q + 1]); d[o + 2] = 255 - al * (255 - raw[q + 2]); }
+            if (prev) { let n = 0; for (let q = 0; q < d.length; q += 3) { const m = Math.max(Math.abs(d[q] - prev[q]), Math.abs(d[q + 1] - prev[q + 1]), Math.abs(d[q + 2] - prev[q + 2])); if (m > 40) n++; }
+              // a whole-pixel snap of something gliding by a fraction of a pixel is motion, not a pop: what a 1 px shift explains is not counted
+              if (n > 300) { const W = cv.width, H = cv.height; let best = n;
+                for (const [sx, sy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let m2 = 0;
+                  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const q = (y * W + x) * 3, o = ((y + sy) * W + x + sx) * 3;
+                    if (Math.max(Math.abs(d[q] - prev[q]), Math.abs(d[q + 1] - prev[q + 1]), Math.abs(d[q + 2] - prev[q + 2])) > 40 &&
+                        Math.max(Math.abs(d[q] - prev[o]), Math.abs(d[q + 1] - prev[o + 1]), Math.abs(d[q + 2] - prev[o + 2])) > 40) m2++; }
+                  best = Math.min(best, m2); }
+                n = best; }
+              D.push(n); } else D.push(0);
             prev = d; frames++;
           }
           for (let i = 1; i < D.length; i++) { const nb = []; for (let j = i - 4; j <= i + 4; j++) if (j !== i && j > 0 && j < D.length) nb.push(D[j]); nb.sort((a, b) => a - b);
-            const med = nb[Math.floor(nb.length / 2)] || 0; if (D[i] >= 4 && D[i] > 4 * Math.max(med, 1)) pops.push({ chip: c, t: +(i / 60).toFixed(2), blocks: D[i], med }); }
+            const med = nb[Math.floor(nb.length / 2)] || 0; if (D[i] > 300 && D[i] > 4 * Math.max(med, 10)) pops.push({ chip: c, t: +(i / 60).toFixed(2), px: D[i], med }); }
         }
         return { pops, coll, ncoll, frames };
       }, [F.id, COLLIDE]);

@@ -32,18 +32,34 @@ BASE_CSS = r"""
 .@P .@P-lede { font-size:.9rem; color:var(--muted); margin:0 0 10px; }
 .@P .@P-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
 .@P .@P-tabs button, .@P .@P-bar button { font:inherit; font-size:.9rem; font-weight:800; min-height:44px; min-width:44px; padding:6px 12px; border-radius:9px;
-  cursor:pointer; border:1.5px solid #c5d2e4; background:#fff; color:var(--navy); line-height:1.15; -webkit-tap-highlight-color:transparent; flex:1 1 auto; }
+  cursor:pointer; border:1.5px solid #c5d2e4; background:#fff; color:var(--navy); line-height:1.15; -webkit-tap-highlight-color:transparent; flex:1 1 auto;
+  transition:background .25s, color .25s, border-color .25s, opacity .25s; }
 .@P .@P-tabs button[aria-pressed=true] { background:var(--navy); color:#fff; border-color:var(--navy); }
 .@P button:hover:not(:disabled):not([aria-pressed=true]) { background:#f4f8fd; }
 .@P button:focus { outline:none; } .@P button:focus-visible { outline:2px solid #2a78d6; outline-offset:2px; }
 .@P button:disabled { opacity:.4; cursor:default; }
 .@P .@P-say { display:grid; margin:10px 0 0; padding:8px 10px; border-left:4px solid var(--navy); background:#f5f9fe; border-radius:0 6px 6px 0; }
-.@P .@P-say p { grid-area:1 / 1; margin:0; font-size:.94rem; line-height:1.45; visibility:hidden; }
-.@P .@P-say p.on { visibility:visible; }
+.@P .@P-say p { grid-area:1 / 1; margin:0; font-size:.94rem; line-height:1.45; visibility:hidden; opacity:0; transition:opacity .35s ease, visibility 0s linear .35s; }
+.@P .@P-say p.on { visibility:visible; opacity:1; transition:opacity .35s ease .1s, visibility 0s; }
+.@P .fx { transition:opacity .17s ease; }
+.@P.measure, .@P.measure * { transition:none !important; }
 .@P .@P-say b { font-weight:900; color:var(--navy); }
 .@P .@P-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (max-width:600px) { .@P { padding:10px 8px; margin:16px 0; } .@P .@P-lede { display:none; } .@P .@P-tabs button { font-size:.84rem; padding:6px 8px; flex:1 1 calc(50% - 6px); } }
 @media (prefers-reduced-motion: reduce) { .@P * { transition:none !important; animation:none !important; } }
+"""
+
+
+# Text that changes fades out, changes while it is invisible, and fades back in (170 ms each way), so nothing on a
+# figure ever switches in a single frame. Reduced motion changes it at once.
+FADE_JS = r"""
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fade(el, text, after) {
+    if (el._want === text) return; el._want = text; el.classList.add('fx');
+    if (RM || el.textContent === '' && !el._seen) { el._seen = 1; el.textContent = text; if (after) after(); return; }
+    el._seen = 1; clearTimeout(el._t); el.style.opacity = 0;
+    el._t = setTimeout(function () { el.textContent = el._want; if (after) after(); el.style.opacity = 1; }, 180);
+  }
 """
 
 
@@ -83,7 +99,10 @@ AGT_CSS = r"""
 .@P .@P-stage svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 .@P .@P-stage line { stroke-width:3; vector-effect:non-scaling-stroke; transition:opacity .4s, stroke .4s; }
 .@P .@P-node { position:absolute; transform:translate(-50%,-50%); width:min(34%, 190px); text-align:center; padding:8px 6px 8px; border-radius:12px;
-  background:#fff; border:2px solid #9fbbe0; transition:border-color .35s, background .35s, opacity .35s; }
+  background:#fff; border:2px solid #9fbbe0; transition:border-color .35s, background .35s, opacity .35s;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.@P .@P-node::after { content:""; position:absolute; inset:-2px; border:2px dashed #7b8794; border-radius:12px; opacity:0; transition:opacity .35s; pointer-events:none; }
+.@P .@P-node .nm { position:relative; } .@P .@P-node .q { position:absolute; left:100%; padding-left:.2em; opacity:0; transition:opacity .35s; }
 .@P .@P-node .nm { display:block; font-weight:900; font-size:1rem; color:var(--navy); line-height:1.15; }
 .@P .@P-node .sub { display:block; font-size:.78rem; font-weight:700; color:var(--muted); min-height:1em; line-height:1.2; }
 .@P .@P-node .bd { display:inline-block; margin-top:5px; padding:3px 9px; border-radius:99px; font-size:.78rem; font-weight:900; line-height:1.2;
@@ -92,8 +111,8 @@ AGT_CSS = r"""
 .@P .@P-node.no .bd { background:#e9edf2; color:var(--muted); }
 .@P .@P-node.elect { border-color:#e0a030; background:#fff8ec; } .@P .@P-node.elect .bd { background:#f6c35b; color:#4a2c00; }
 .@P .@P-node.third .bd { background:var(--sky); color:var(--navy); }
-.@P .@P-node.hidden .nm::after { content:" ?"; }
-.@P .@P-node.unknown { border-style:dashed; opacity:.82; }
+.@P .@P-node.hidden .q { opacity:1; }
+.@P .@P-node.unknown { border-color:transparent; opacity:.82; } .@P .@P-node.unknown::after { opacity:1; }
 .@P .@P-tag { position:absolute; transform:translate(-50%,-50%); font-size:.78rem; font-weight:800; color:var(--muted); background:#fff; padding:0 5px;
   border-radius:6px; white-space:nowrap; transition:opacity .4s, color .4s; }
 .@P .@P-tag.bound { color:var(--red); }
@@ -108,19 +127,28 @@ AGT_JS = r"""
   var tabs = root.querySelectorAll('.@P-tabs button'), P = root.querySelector('.@P-node.p'), A = root.querySelector('.@P-node.a');
   var bound = root.querySelector('.@P-pt'), btag = root.querySelector('.@P-tag.bound'), sr = root.querySelector('.@P-sr');
   var SUB = { known: 'acts through the agent', hidden: 'identity concealed', unknown: 'unknown to the third party' };
+@FADE
   function show(i) {
     var c = cases[i];
     tabs.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
     P.className = '@P-node p ' + c[1] + ' ' + c[4]; A.className = '@P-node a ' + c[2];
-    P.querySelector('.bd').textContent = BADGE[c[1]]; A.querySelector('.bd').textContent = BADGE[c[2]];
-    P.querySelector('.sub').textContent = SUB[c[4]];
+    fade(P.querySelector('.bd'), BADGE[c[1]]); fade(A.querySelector('.bd'), BADGE[c[2]]);
+    fade(P.querySelector('.sub'), SUB[c[4]]);
     bound.style.opacity = c[3] ? 1 : 0; btag.style.opacity = c[3] ? 1 : 0;
     root.querySelectorAll('.@P-say p').forEach(function (p) { p.classList.toggle('on', +p.dataset.i === i); });
     sr.textContent = root.querySelector('.@P-say p[data-i="' + i + '"]').textContent;
     root.setAttribute('data-case', i);
   }
+  // each node is as tall as its tallest state at this width, so a longer badge never resizes it
+  function fit() {
+    if (!root.offsetWidth) return; root.classList.add('measure');
+    [[P, 1, 4], [A, 2, -1]].forEach(function (q) { var el = q[0], bd = el.querySelector('.bd'), sub = el.querySelector('.sub'), h = 0, keep = [bd.textContent, sub.textContent];
+      el.style.minHeight = ''; cases.forEach(function (c) { bd.textContent = BADGE[c[q[1]]]; if (q[2] > 0) sub.textContent = SUB[c[q[2]]]; h = Math.max(h, el.offsetHeight); });
+      bd.textContent = keep[0]; sub.textContent = keep[1]; el.style.minHeight = h + 'px'; });
+    void root.offsetWidth; root.classList.remove('measure');
+  }
   tabs.forEach(function (b, j) { b.addEventListener('click', function () { show(j); }); });
-  show(0);
+  show(0); fit(); window.addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
 """
 
@@ -144,13 +172,13 @@ def agency():
             f'<span class="{pre}-tag" style="left:27%;top:44%">agency</span>'
             f'<span class="{pre}-tag" style="left:50%;top:80%">contract</span>'
             f'<span class="{pre}-tag bound" style="left:73%;top:44%">bound</span>'
-            f'<div class="{pre}-node p" style="left:50%;top:16%"><span class="nm">Principal</span><span class="sub"></span><span class="bd"></span></div>'
+            f'<div class="{pre}-node p" style="left:50%;top:16%"><span class="nm">Principal<span class="q">?</span></span><span class="sub"></span><span class="bd"></span></div>'
             f'<div class="{pre}-node a" style="left:20%;top:80%"><span class="nm">Agent</span><span class="sub">signs the contract</span><span class="bd"></span></div>'
             f'<div class="{pre}-node third" style="left:80%;top:80%"><span class="nm">Third party</span><span class="sub">the other side</span><span class="bd">Holds the contract</span></div>'
             f'</div>\n'
             f'{says(pre, [c[5] for c in AGT_CASES])}\n'
             f'<script type="application/json" class="{pre}-data">{json.dumps(data)}</script>\n'
-            f'<script>{AGT_JS.replace("@P", pre)}</script>\n</div>')
+            f'<script>{AGT_JS.replace("@FADE", FADE_JS).replace("@P", pre)}</script>\n</div>')
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -191,8 +219,11 @@ BIZ_CSS = r"""
 .@P .@P-biz { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; background:var(--navy); color:#fff; }
 .@P .@P-biz .nm { font-weight:900; font-size:1.02rem; }
 .@P .@P-biz .debt { font-weight:800; font-size:.84rem; background:#c62828; border-radius:99px; padding:3px 10px; }
-.@P .@P-owners { display:flex; gap:10px; margin-top:0; }
-.@P .@P-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:stretch; }
+.@P .@P-owners { --g:10px; display:flex; gap:var(--g); margin-top:0; }
+.@P .@P-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:stretch; transition:transform .5s cubic-bezier(.45,0,.25,1), opacity .35s; }
+.@P .@P-owners.one .@P-col:first-child { transform:translateX(calc(50% + var(--g) / 2)); }
+.@P .@P-owners.one .@P-col:last-child { opacity:0; visibility:hidden; transition:transform .5s, opacity .35s, visibility 0s .35s; }
+.@P .@P-own { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .@P .@P-gap { position:relative; height:64px; }
 .@P .@P-arrow { position:absolute; left:50%; top:0; bottom:0; width:3px; margin-left:-1.5px; background:var(--red); transition:opacity .35s, transform .45s; transform-origin:top; }
 .@P .@P-arrow::after { content:""; position:absolute; left:50%; bottom:-2px; margin-left:-7px; border:7px solid transparent; border-top:10px solid var(--red); border-bottom:0; }
@@ -211,12 +242,14 @@ BIZ_CSS = r"""
 .@P .@P-tax { margin:10px 0 0; text-align:center; font-size:.88rem; font-weight:800; color:var(--navy); min-height:1.3em; }
 .@P .@P-tax span { display:inline-block; padding:4px 10px; border-radius:8px; background:var(--sky); }
 .@P .@P-tax.none span { visibility:hidden; }
+.@P .@P-pierce { transition:opacity .3s; } .@P .@P-pierce.off { opacity:0; transition:opacity .3s, visibility 0s .3s; }
+.@P .@P-pierce button { transition:background .25s, color .25s, border-color .25s; }
 .@P .@P-pierce { display:flex; justify-content:center; margin-top:8px; min-height:44px; }
 .@P .@P-pierce button { font:inherit; font-size:.88rem; font-weight:800; min-height:44px; padding:6px 14px; border-radius:9px; cursor:pointer;
   border:1.5px dashed var(--red); background:#fff; color:var(--red); }
 .@P .@P-pierce button[aria-pressed=true] { background:var(--red); color:#fff; border-style:solid; }
 .@P .@P-pierce.off { visibility:hidden; }
-@media (max-width:600px) { .@P .@P-owners { gap:6px; } .@P .@P-own .who { font-size:.86rem; } .@P .@P-gap { height:56px; } }
+@media (max-width:600px) { .@P .@P-owners { --g:6px; } .@P .@P-own .who { font-size:.86rem; } .@P .@P-gap { height:56px; } }
 """
 
 BIZ_JS = r"""
@@ -225,24 +258,41 @@ BIZ_JS = r"""
   var D = JSON.parse(root.querySelector('.@P-data').textContent), F = D.forms;
   var tabs = root.querySelectorAll('.@P-tabs button'), owners = root.querySelector('.@P-owners'), tax = root.querySelector('.@P-tax');
   var pw = root.querySelector('.@P-pierce'), pb = pw.querySelector('button'), sr = root.querySelector('.@P-sr'), cur = 0, pierced = false;
-  function col(o, open) {
-    return '<div class="@P-col ' + (open ? 'open' : 'shut') + '"><div class="@P-gap"><span class="@P-arrow"></span><span class="@P-shield">SHIELD</span></div>' +
-      '<div class="@P-own"><span class="who">' + o[0] + '</span><span class="assets">' + (open ? 'Personal assets at risk' : 'Personal assets safe') + '</span>' +
-      '<span class="note">' + o[2] + '</span></div></div>';
+@FADE
+  // two owner columns built once: a form's owners change by fading their words, the shields and arrows by transition,
+  // and a one-owner form slides its owner to the middle while the second column fades away
+  var tpl = '<div class="@P-col shut"><div class="@P-gap"><span class="@P-arrow"></span><span class="@P-shield">SHIELD</span></div>' +
+    '<div class="@P-own"><span class="who"></span><span class="assets"></span><span class="note"></span></div></div>';
+  owners.innerHTML = tpl + tpl; var cols = owners.querySelectorAll('.@P-col');
+  function paint(i, now) {
+    var f = F[i], set = now ? function (el, x) { el.textContent = x; el._want = x; } : fade;
+    owners.classList.toggle('one', f[1].length === 1);
+    f[1].forEach(function (o, j) { var open = !o[1] || pierced, c = cols[j];
+      c.className = '@P-col ' + (open ? 'open' : 'shut');
+      set(c.querySelector('.who'), o[0]); set(c.querySelector('.assets'), open ? 'Personal assets at risk' : 'Personal assets safe');
+      set(c.querySelector('.note'), pierced ? 'veil pierced' : o[2]); });
+    if (now) { set(tax.querySelector('span'), f[2] || '-'); tax.className = '@P-tax' + (f[2] ? '' : ' none'); }
+  }
+  // the owners' boxes are as tall as the tallest form's at this width
+  function fit() {
+    if (!root.offsetWidth) return; root.classList.add('measure'); var h = 0, keep = pierced;
+    owners.style.minHeight = '';
+    F.forEach(function (f, i) { [false, true].forEach(function (pz) { pierced = pz; paint(i, true); h = Math.max(h, owners.offsetHeight); }); });
+    pierced = keep; paint(cur, true); owners.style.minHeight = h + 'px'; void root.offsetWidth; root.classList.remove('measure');
   }
   function say(i) { root.querySelectorAll('.@P-say p').forEach(function (p) { p.classList.toggle('on', +p.dataset.i === i); });
     sr.textContent = root.querySelector('.@P-say p[data-i="' + i + '"]').textContent; }
   function show(i, keep) {
     cur = i; if (!keep) pierced = false; var f = F[i], corp = f[0] === 'Corporation';
     tabs.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
-    owners.innerHTML = f[1].map(function (o) { return col([o[0], o[1], pierced ? 'veil pierced' : o[2]], !o[1] || pierced); }).join('');
-    tax.className = '@P-tax' + (f[2] ? '' : ' none'); tax.querySelector('span').textContent = f[2] || '-';
+    paint(i, false);
+    var ts = tax.querySelector('span'); fade(ts, f[2] || '-', function () { tax.className = '@P-tax' + (f[2] ? '' : ' none'); });
     pw.classList.toggle('off', !corp); pb.setAttribute('aria-pressed', pierced ? 'true' : 'false'); pb.disabled = !corp;
     say(pierced ? F.length : i); root.setAttribute('data-form', i); root.setAttribute('data-pierced', pierced ? 1 : 0);
   }
   tabs.forEach(function (b, j) { b.addEventListener('click', function () { show(j); }); });
   pb.addEventListener('click', function () { pierced = !pierced; show(cur, true); });
-  show(0);
+  paint(0, true); show(0); fit(); window.addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
 """
 
@@ -265,7 +315,7 @@ def business():
             f'<div class="{pre}-pierce off"><button type="button" aria-pressed="false">Fraud: pierce the corporate veil</button></div>\n'
             f'{says(pre, [f[3] for f in BIZ_FORMS] + [BIZ_PIERCE])}\n'
             f'<script type="application/json" class="{pre}-data">{json.dumps(data)}</script>\n'
-            f'<script>{BIZ_JS.replace("@P", pre)}</script>\n</div>')
+            f'<script>{BIZ_JS.replace("@FADE", FADE_JS).replace("@P", pre)}</script>\n</div>')
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -302,7 +352,7 @@ SOX_CSS = r"""
 .@P .@P-up { position:absolute; z-index:2; right:calc(50% - 168px); width:34px; height:58px; top:41px; opacity:0; transition:opacity .35s; }
 .@P .@P-up.on { opacity:1; }
 .@P .@P-up svg { width:100%; height:100%; }
-.@P .@P-out { position:absolute; z-index:2; left:calc(50% + 128px); bottom:24px; display:flex; align-items:center; gap:6px; opacity:0; transform:translateX(-12px);
+.@P .@P-out { position:absolute; z-index:2; left:calc(50% + 128px); bottom:4px; display:flex; align-items:center; gap:6px; opacity:0; transform:translateX(-12px);
   transition:opacity .4s, transform .4s; font-weight:900; color:var(--red); font-size:.9rem; }
 .@P .@P-out.on { opacity:1; transform:none; }
 .@P .@P-bar { display:flex; align-items:center; gap:8px; margin-top:10px; }
@@ -314,7 +364,7 @@ SOX_CSS = r"""
 @media (max-width:600px) {
   .@P .@P-rail { left:6%; } .@P .@P-rail.r { right:6%; left:auto; }
   .@P .@P-rung .box { width:60%; max-width:none; font-size:.88rem; margin-right:20%; }
-  .@P .@P-up { right:20%; } .@P .@P-out { left:auto; right:2%; bottom:auto; top:154px; flex-direction:column; gap:0; font-size:.8rem; text-align:center; }
+  .@P .@P-up { right:20%; } .@P .@P-out { left:auto; right:2%; bottom:auto; top:160px; flex-direction:column; gap:0; font-size:.8rem; text-align:center; }
 }
 """
 
@@ -324,18 +374,19 @@ SOX_JS = r"""
   var n = +root.dataset.n, k = 0, R = root.querySelectorAll('.@P-rung'), U = root.querySelectorAll('.@P-up'), out = root.querySelector('.@P-out');
   var prev = root.querySelector('.@P-prev'), next = root.querySelector('.@P-next'), dots = root.querySelectorAll('.@P-dots i'), num = root.querySelector('.@P-n');
   var sr = root.querySelector('.@P-sr');
+@FADE
   // rungs run top to bottom: board (0), higher authority (1), attorney (2)
   function show(j) {
     k = Math.max(0, Math.min(n - 1, j));
     R[2].classList.toggle('lit', k >= 0 && k < 4); R[1].classList.toggle('lit', k >= 1 && k < 4); R[0].classList.toggle('lit', k >= 2 && k < 3);
     R[0].classList.toggle('fail', k >= 3);
-    R[0].querySelector('small').textContent = k >= 3 ? 'no corrective action' : '';
-    R[2].querySelector('small').textContent = k >= 4 ? 'withdraws' : k >= 0 ? 'spots wrongdoing' : '';
+    fade(R[0].querySelector('small'), k >= 3 ? 'no corrective action' : '\u00a0');
+    fade(R[2].querySelector('small'), k >= 4 ? 'withdraws' : 'spots wrongdoing');
     U[1].classList.toggle('on', k >= 1); U[0].classList.toggle('on', k >= 2); out.classList.toggle('on', k >= 4);
     R[2].classList.toggle('fail', k >= 4);
     prev.disabled = k === 0; next.disabled = k === n - 1;
     dots.forEach(function (d, i) { d.classList.toggle('on', i <= k); });
-    num.textContent = (k + 1) + ' / ' + n;
+    fade(num, (k + 1) + ' / ' + n);
     root.querySelectorAll('.@P-say p').forEach(function (p) { p.classList.toggle('on', +p.dataset.i === k); });
     sr.textContent = root.querySelector('.@P-say p[data-i="' + k + '"]').textContent;
     root.setAttribute('data-step', k);
@@ -367,7 +418,7 @@ def sox():
             f'<div class="{pre}-bar"><button type="button" class="{pre}-prev" aria-label="Previous step">&#9664;</button>'
             f'<span class="{pre}-dots">{dots}</span><span class="{pre}-n"></span>'
             f'<button type="button" class="{pre}-next" aria-label="Next step">&#9654;</button></div>\n'
-            f'<script>{SOX_JS.replace("@P", pre)}</script>\n</div>')
+            f'<script>{SOX_JS.replace("@FADE", FADE_JS).replace("@P", pre)}</script>\n</div>')
 
 
 AGT_ANCHOR = ("<p>In these cases, the authorized agent may be liable on the contract, at the election of the third party, "

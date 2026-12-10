@@ -91,13 +91,16 @@ VENN_CSS = r"""
 .bh-venn .bh-venn-title { font-weight:800; font-size:1.04rem; margin:0 0 2px; color:var(--navy); }
 .bh-venn .bh-venn-lede { font-size:.9rem; color:var(--muted); margin:0 0 10px; }
 .bh-venn .bh-venn-deal { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.bh-venn .bh-venn-card { flex:1 1 220px; min-height:44px; display:flex; align-items:center; justify-content:center; padding:6px 14px; border-radius:10px;
+.bh-venn .bh-venn-card { flex:1 1 220px; min-height:44px; display:grid; place-items:center; align-items:center; justify-content:center; padding:6px 14px; border-radius:10px;
   background:var(--sky); border:2px dashed #9fbbe0; font-weight:900; font-size:1.08rem; color:var(--navy); text-align:center; }
 .bh-venn .bh-venn-card.shake { animation:bh-venn-shake .42s; border-color:#c62828; }
 .bh-venn .bh-venn-card.done { border-style:solid; border-color:#9fbbe0; color:var(--muted); font-weight:700; font-size:.95rem; }
 @keyframes bh-venn-shake { 20% { transform:translateX(-7px); } 45% { transform:translateX(6px); } 70% { transform:translateX(-4px); } 90% { transform:translateX(2px); } }
 .bh-venn .bh-venn-go { display:flex; gap:6px; flex:2 1 300px; }
-.bh-venn button { font:inherit; font-size:.92rem; font-weight:800; min-height:44px; padding:6px 12px; border-radius:9px; cursor:pointer; flex:1;
+/* text that changes crossfades: two layers in one grid cell, the old fading out as the new fades in */
+.bh-venn .sw { grid-area:1 / 1; transition:opacity .3s ease; } .bh-venn .sw.off { opacity:0; }
+.bh-venn .bh-venn-n { display:inline-grid; }
+.bh-venn button { transition:background .2s, opacity .2s, color .2s; font:inherit; font-size:.92rem; font-weight:800; min-height:44px; padding:6px 12px; border-radius:9px; cursor:pointer; flex:1;
   border:1.5px solid #c5d2e4; background:#fff; color:var(--navy); -webkit-tap-highlight-color:transparent; line-height:1.15; }
 .bh-venn button[data-r=a] { color:var(--an); border-color:#efb3b3; }
 .bh-venn button[data-r=p] { color:var(--pl); border-color:#b4d7b6; }
@@ -106,16 +109,16 @@ VENN_CSS = r"""
 .bh-venn button:focus { outline:none; }
 .bh-venn button:focus-visible { outline:2px solid #2a78d6; outline-offset:2px; }
 .bh-venn button:disabled { opacity:.4; cursor:default; }
-.bh-venn .bh-venn-say { margin:8px 0 6px; min-height:2.9em; font-size:.93rem; line-height:1.42; padding:5px 10px; border-left:4px solid var(--rule); border-radius:0 6px 6px 0; }
+.bh-venn .bh-venn-say { display:grid; transition:background-color .3s, border-color .3s; margin:8px 0 6px; min-height:2.9em; font-size:.93rem; line-height:1.42; padding:5px 10px; border-left:4px solid var(--rule); border-radius:0 6px 6px 0; }
 .bh-venn .bh-venn-say.ok { border-left-color:#2e7d32; background:#f1f8f1; }
 .bh-venn .bh-venn-say.no { border-left-color:#c62828; background:#fdf2f1; }
 .bh-venn .bh-venn-say b { font-weight:900; }
 .bh-venn svg { display:block; width:100%; height:auto; }
-.bh-venn svg .rg { cursor:pointer; transition:fill-opacity .25s; }
+.bh-venn svg .rg { cursor:pointer; transition:fill-opacity .25s, fill .25s; }
 .bh-venn svg .rg.flash-ok { fill-opacity:.42; }
 .bh-venn svg .rg.flash-no { fill:#c62828 !important; fill-opacity:.25; }
 .bh-venn svg text { font-family:"Red Hat Display", system-ui, sans-serif; }
-.bh-venn svg .it { font-weight:800; fill:var(--ink); opacity:0; transition:opacity .45s, transform .45s; transform-box:fill-box; transform-origin:center; transform:scale(.6); }
+.bh-venn svg .it { font-weight:800; fill:var(--ink); opacity:0; transition:opacity .45s, transform .45s, fill .45s; transform-box:fill-box; transform-origin:center; transform:scale(.6); }
 .bh-venn svg .it.on { opacity:1; transform:none; }
 .bh-venn svg .it.new { fill:var(--navy); }
 .bh-venn .bh-venn-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 0; }
@@ -129,7 +132,7 @@ VENN_CSS = r"""
   .bh-venn .bh-venn-lede { display:none; }
   .bh-venn { display:flex; flex-direction:column; } .bh-venn .bh-venn-tall { order:2; } .bh-venn .bh-venn-say { order:3; } .bh-venn .bh-venn-foot { order:4; }
 }
-@media (prefers-reduced-motion: reduce) { .bh-venn svg .it { transition:none; } .bh-venn .bh-venn-card.shake { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .bh-venn svg .it, .bh-venn .sw, .bh-venn button, .bh-venn .bh-venn-say { transition:none; } .bh-venn .bh-venn-card.shake { animation:none; } }
 """
 
 
@@ -138,8 +141,8 @@ VENN_LAYOUT = {
                  tA=(150, 100), tP=(570, 100), tB=(360, 92),
                  a=lambda i: (148, 160 + i * 44), b=lambda i: (360, 118 + i * 24), p=lambda i: (574, 144 + i * 31)),
     "tall": dict(vb=(360, 500), A=(180, 170, 165, 160), P=(180, 330, 165, 160), size=14, wrap=(),
-                 tA=(180, 40), tP=(180, 470), tB=(180, 181),
-                 a=lambda i: (180, 82 + i * 30), b=lambda i: (180, 198 + i * 17), p=lambda i: (180, 352 + i * 21)),
+                 tA=(180, 40), tP=(180, 470), tB=(180, 186),
+                 a=lambda i: (180, 82 + i * 30), b=lambda i: (180, 199 + i * 16), p=lambda i: (180, 352 + i * 21)),
 }
 
 
@@ -184,6 +187,25 @@ VENN_JS = r"""
   var NAME = { a: 'Animal only', b: 'Both', p: 'Plant only' };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var placed = {}, timer = 0, tries = 0;
+  // crossfade an element's text: two stacked layers, the new one fades in over the old
+  function swap(el, html) {
+    if (!el._sw) { el._sw = [document.createElement('span'), document.createElement('span')]; el.innerHTML = '';
+      el._sw.forEach(function (s, i) { s.className = 'sw' + (i ? ' off' : ''); el.appendChild(s); }); el._on = 0; el._sw[0].innerHTML = html; return; }
+    var a = el._sw[el._on], b = el._sw[1 - el._on]; if (a.innerHTML === html) return;
+    b.innerHTML = html; a.classList.add('off'); b.classList.remove('off'); el._on = 1 - el._on;
+  }
+  // the box under the buttons is as tall as its longest message, measured at the current width, so nothing below moves
+  var SAYS = [D.hello, D.all];
+  IT.forEach(function (it) { SAYS.push('<b>It goes in ' + NAME[it[1]] + '.</b> ' + it[2]); SAYS.push('<b>' + NAME[it[1]] + '.</b> ' + it[2]); });
+  ['a', 'b', 'p'].forEach(function (r) { SAYS.push('<b>Not ' + NAME[r] + '.</b> Think about what it does, and whether both kinds of cell need that, then try again.'); });
+  var CARDS = IT.map(function (it) { return it[0]; }).concat(['All sorted: this is the finished diagram.']);
+  function reserve(el, list) {
+    var probe = el.cloneNode(false); probe.removeAttribute('aria-live'); probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;min-height:0;width:' + el.getBoundingClientRect().width + 'px';
+    el.parentNode.appendChild(probe); var h = 0; list.forEach(function (x) { probe.innerHTML = x; h = Math.max(h, probe.getBoundingClientRect().height); });
+    probe.className += ' done'; list.forEach(function (x) { probe.innerHTML = x; h = Math.max(h, probe.getBoundingClientRect().height); });
+    el.parentNode.removeChild(probe); el.style.minHeight = Math.ceil(h) + 'px';
+  }
+  function fit() { if (!root.offsetWidth) return; reserve(say, SAYS); reserve(card, CARDS); }
   function cur() { for (var j = 0; j < ORD.length; j++) if (!placed[ORD[j]]) return ORD[j]; return -1; }
   function count() { return Object.keys(placed).length; }
   function flash(r, ok) {
@@ -197,21 +219,21 @@ VENN_JS = r"""
   function ui() {
     var c = cur(), n = count();
     card.classList.toggle('done', c < 0);
-    card.textContent = c < 0 ? 'All sorted: this is the finished diagram.' : IT[c][0];
+    swap(card, c < 0 ? 'All sorted: this is the finished diagram.' : H(IT[c][0]));
     go.forEach(function (b) { b.disabled = c < 0; });
     allB.disabled = c < 0; resetB.disabled = n === 0;
-    nEl.textContent = n + ' of ' + IT.length + ' placed';
+    swap(nEl, n + ' of ' + IT.length + ' placed');
     root.setAttribute('data-placed', n);
   }
   function choose(r) {
     var i = cur(); if (i < 0 || timer) return;
     if (IT[i][1] === r) {
       place(i); flash(r, true); tries = 0;
-      say.className = 'bh-venn-say ok'; say.innerHTML = '<b>' + NAME[r] + '.</b> ' + IT[i][2];
+      say.className = 'bh-venn-say ok'; swap(say, '<b>' + NAME[r] + '.</b> ' + IT[i][2]);
     } else {
       tries++; flash(r, false); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       say.className = 'bh-venn-say no';
-      say.innerHTML = tries > 1 ? '<b>It goes in ' + NAME[IT[i][1]] + '.</b> ' + IT[i][2] : '<b>Not ' + NAME[r] + '.</b> Think about what it does, and whether both kinds of cell need that, then try again.';
+      swap(say, tries > 1 ? '<b>It goes in ' + NAME[IT[i][1]] + '.</b> ' + IT[i][2] : '<b>Not ' + NAME[r] + '.</b> Think about what it does, and whether both kinds of cell need that, then try again.');
     }
     ui();
   }
@@ -225,22 +247,25 @@ VENN_JS = r"""
     });
   });
   allB.addEventListener('click', function () {
-    if (timer) return; say.className = 'bh-venn-say'; say.innerHTML = 'Everything a plant cell and an animal cell share sits in the overlap: far more than what sets them apart.';
+    if (timer) return; say.className = 'bh-venn-say'; swap(say, D.all);
     (function next() { var i = cur(); if (i < 0) { timer = 0; ui(); return; } place(i); flash(IT[i][1], true); ui(); timer = setTimeout(next, reduce ? 0 : 280); })();
   });
   resetB.addEventListener('click', function () {
     clearTimeout(timer); timer = 0; placed = {}; tries = 0;
     root.querySelectorAll('.it').forEach(function (el) { el.classList.remove('on', 'new'); });
-    say.className = 'bh-venn-say'; say.innerHTML = D.hello; ui();
+    say.className = 'bh-venn-say'; swap(say, D.hello); ui();
   });
-  say.innerHTML = D.hello; ui();
+  function H(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  swap(say, D.hello); ui(); fit();
+  window.addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
 """
 
 
 def venn(img):
     data = {"items": [list(v) for v in VENN], "order": VENN_ORDER,
-            "hello": "Sort each structure into the diagram. Use the three buttons, or tap the part of the diagram where it belongs."}
+            "hello": "Sort each structure into the diagram. Use the three buttons, or tap the part of the diagram where it belongs.",
+            "all": "Everything a plant cell and an animal cell share sits in the overlap: far more than what sets them apart."}
     return (f'<div class="bh-venn" id="bh-venn">\n<style>{VENN_CSS}</style>\n'
             f'<p class="bh-venn-title">Animal Cell, Plant Cell, or Both?</p>\n'
             f'<p class="bh-venn-lede">Place each structure, and the diagram fills in.</p>\n'

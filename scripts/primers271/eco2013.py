@@ -297,8 +297,7 @@ w7 = {
                          "Consumer surplus is the triangle between demand and the $15 price, from $30 down to $15 across 450 units.",
                          "Producer surplus fills the triangle below $15. No other price gives a larger total than these two together."]},
         "above": {"label": "Price Greater Than Equilibrium (P = $20)", "curves": SDS,
-                  "hlines": [{"p": 20, "label": "$20"}],
-                  "points": [pt(450, 15, guides="q"), pt(300, 20, guides="q", showP=False, at=1),
+                  "points": [pt(450, 15, guides="q", showP=False), pt(300, 20, at=1),
                              pt(300, 10, guides="p", showQ=False, at=1, hiAt=3), dict(TOP, at=2)],
                   "areas": [{"pts": [[0, 20], [0, 30], [300, 20]], "label": "CS", "color": "teal", "at": 2},
                             {"pts": [[0, 0], [0, 20], [300, 20], [300, 10]], "label": "PS", "color": "orange", "at": 2},
@@ -307,13 +306,12 @@ w7 = {
                             {"text": "PS = ½ (300) ($10) + (300) ($20 – $10) = $4,500", "at": 2},
                             {"text": "TS = CS + PS = $1,500 + $4,500 = $6,000", "at": 2},
                             {"text": "DWL = ½ (450 – 300) ($20 – $10) = $750", "at": 3}],
-                  "steps": ["Now the price is held at $20, above the $15 equilibrium.",
+                  "steps": ["Left alone, this market would clear at $15 and 450 units. Now the price is held at $20 instead.",
                             "At $20 buyers take only 300 units, so only 300 are sold, though sellers would make the 300th for as little as $10.",
                             "Buyers keep a smaller triangle; sellers gain on price but sell fewer units. Total surplus falls from $6,750 to $6,000.",
                             "The $750 lost is the deadweight loss: units between 300 and 450 worth more to buyers than they cost to make, never traded."]},
         "below": {"label": "Price Less Than Equilibrium (P = $10)", "curves": SDS,
-                  "hlines": [{"p": 10, "label": "$10"}],
-                  "points": [pt(450, 15, guides="q"), pt(300, 10, guides="q", showP=False, at=1),
+                  "points": [pt(450, 15, guides="q", showP=False), pt(300, 10, at=1),
                              pt(300, 20, guides="p", showQ=False, at=1, hiAt=3), dict(TOP, at=2)],
                   "areas": [{"pts": [[0, 10], [0, 30], [300, 20], [300, 10]], "label": "CS", "color": "teal", "at": 2},
                             {"pts": [[0, 0], [0, 10], [300, 10]], "label": "PS", "color": "orange", "at": 2},
@@ -322,7 +320,7 @@ w7 = {
                             {"text": "PS = ½ (300) ($10) = $1,500", "at": 2},
                             {"text": "TS = CS + PS = $4,500 + $1,500 = $6,000", "at": 2},
                             {"text": "DWL = ½ (450 – 300) ($20 – $10) = $750", "at": 3}],
-                  "steps": ["Now the price is held at $10, below the $15 equilibrium.",
+                  "steps": ["Left alone, this market would clear at $15 and 450 units. Now the price is held at $10 instead.",
                             "At $10 sellers offer only 300 units, so only 300 are sold, though buyers value the 300th at $20.",
                             "Buyers gain on price but fewer of them are served; sellers keep a small triangle. Total surplus falls to $6,000.",
                             "The same $750 wedge is lost. A price pushed either way from equilibrium shrinks total surplus."]},
@@ -342,7 +340,7 @@ w8 = {
     "curves": [curve("D", "D", TD, ldx=6, ldy=-8), curve("S", "S", TS, ldx=-20, ldy=-10)],
     "hlines": [{"p": 75, "tag": "PRICE CEILING", "at": 1, "control": True}],
     "points": [pt(500, 100, until=1),
-               pt(500, 100, guides="q", showP=False, at=1),
+               pt(500, 100, at=1, **NOAX),     # 500 hands the axis to 375 and 562.5
                pt(375, 75, guides="q", at=1),
                pt(562.5, 75, guides="q", at=1)],
     "braces": [{"p": 75, "q1": 375, "q2": 562.5, "label": "Shortage\n(187.5 units)", "below": "in", "at": 2}],
@@ -352,7 +350,9 @@ w8 = {
 }
 
 # ---------------------------------------------------------------- W9 review (original 11)
-FLD = [curve("D", "Demand", D1, ldx=0, ldy=0), curve("S", "Supply", S1, ldx=-34, ldy=-10)]
+# the artwork runs both lines out of the axes, so the shaded areas close on them
+D0, S0 = [[0, 100], [100, 0]], [[0, 0], [100, 100]]
+FLD = [curve("D", "Demand", D0, ldx=0, ldy=-8), curve("S", "Supply", S0, ldx=-34, ldy=-10)]
 WEDGE = [[25, 75], [25, 25], [50, 50]]
 w9 = {
     "title": "Comparing Surpluses",
@@ -365,18 +365,18 @@ w9 = {
                  "points": [pt(50, 50, pl="P*", guides="p", showQ=False)],
                  "caption": "With no control, every unit that someone values above its cost gets made, so there is no wedge of lost surplus to shade."},
         "flr": {"label": "Price Floor (P > P*)", "curves": FLD,
-                "hlines": [{"p": 75, "label": "P_{Floor}", "control": True}],
+
                 "areas": [{"pts": [[0, 75], [0, 100], [25, 75]], "label": "CS", "color": "teal"},
                           {"pts": [[0, 0], [0, 75], [25, 75], [25, 25]], "label": "PS", "color": "orange"},
                           {"pts": WEDGE, "label": "DWL", "color": "red"}],
-                "points": [pt(25, 75, **NOAX)],
+                "points": [pt(25, 75, pl="P_{Floor}", guides=False, showQ=False)],
                 "caption": "Consumer surplus is cut to a sliver at the top, while producers gain the strip that used to belong to buyers but lose the wedge."},
         "cap": {"label": "Price Ceiling (P < P*)", "curves": FLD,
-                "hlines": [{"p": 25, "label": "P_{Ceiling}", "control": True}],
+
                 "areas": [{"pts": [[0, 25], [0, 100], [25, 75], [25, 25]], "label": "CS", "color": "teal"},
                           {"pts": [[0, 25], [0, 0], [25, 25]], "label": "PS", "color": "orange"},
                           {"pts": WEDGE, "label": "DWL", "color": "red"}],
-                "points": [pt(25, 25, **NOAX)],
+                "points": [pt(25, 25, pl="P_{Ceiling}", guides=False, showQ=False)],
                 "caption": "Now the picture flips: producers keep only the bottom sliver, buyers pick up the strip below P*, and the same wedge is lost."},
     },
 }

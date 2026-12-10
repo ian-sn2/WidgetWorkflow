@@ -54,7 +54,7 @@
     if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath();
     ctx.moveTo(-3, -18); ctx.lineTo(-3, -6); ctx.bezierCurveTo(-13, -4, -13, 14, 0, 14); ctx.bezierCurveTo(13, 14, 13, -4, 3, -6); ctx.lineTo(3, -18);
     ctx.fillStyle = '#dcedc8'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = '#558b2f'; ctx.stroke();
-    if (egg !== 0) { ctx.beginPath(); ctx.arc(0, 5, 5.2, 0, 6.2832); ctx.fillStyle = '#f48fb1'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#ad1457'; ctx.stroke(); }
+    if (egg > 0) { ctx.save(); ctx.globalAlpha *= egg; ctx.beginPath(); ctx.arc(0, 5, 5.2, 0, 6.2832); ctx.fillStyle = '#f48fb1'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#ad1457'; ctx.stroke(); ctx.restore(); }
     ctx.restore();
   }
   function zygote(x, y, s, a) { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; dot(x, y, 11 * s, '#ce93d8', '#6a1b9a', 1.8); dot(x, y, 4 * s, '#6a1b9a');
@@ -88,12 +88,13 @@
     spores(spr[0], spr[1], s, k >= 1 ? ss(.65, .85, F(1)) : 0, k === 1 ? .4 + .6 * ss(.65, 1, f) : 1);
     var mature = k >= 3 ? ss(.2, .5, F(3)) : 0;
     antheridium(gmt[0] - 13 * s, gmt[1] - 2, s, mature, k >= 4 ? ss(0, .3, F(4)) : 0);
-    archegonium(gmt[0] + 13 * s, gmt[1] + 2, s, mature, k >= 4 && F(4) > .7 ? 0 : 1);
+    archegonium(gmt[0] + 13 * s, gmt[1] + 2, s, mature, 1 - (k >= 4 ? ss(.55, .7, F(4)) : 0));   // the egg fades as the zygote forms
     if (k === 3 && f > .6) sperm(gmt[0] - 30 * s, gmt[1] + 18 * s, s, ss(.6, .8, f), g.clock * 8);
     // fertilization: one sperm swims to the egg and they fuse, crossing into the diploid half
     if (k === 4) {
-      var sw = ss(.05, .55, f), sx = lerp(gmt[0] - 13 * s, gmt[0] + 13 * s, sw), sy = gmt[1] - 2 + Math.sin(sw * Math.PI) * -16 * s;
-      if (sw < 1) sperm(sx, sy, s, 1, g.clock * 10);
+      // the sperm swims on from where the last part left it, and fades into the egg
+      var sw = ss(.05, .55, f), sx = lerp(gmt[0] - 30 * s, gmt[0] + 13 * s, sw), sy = lerp(gmt[1] + 18 * s, gmt[1] - 2, sw) + Math.sin(sw * Math.PI) * -16 * s;
+      if (f < .6) sperm(sx, sy, s, 1 - ss(.45, .58, f), g.clock * 10);
       var fz = ss(.6, 1, f); var fp = P(L, lerp(-140, -215, fz)); zygote(fp[0], fp[1], s, ss(.55, .7, f));
     }
     if (k >= 5) { var zt = k === 5 ? ss(0, .3, f) : 1; zygote(zyg[0], zyg[1], s, 1 - .6 * ss(.2, .45, F(5))); embryo(emb[0], emb[1], s, k === 5 ? ss(.2, .45, f) : 1); }

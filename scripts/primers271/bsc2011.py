@@ -180,7 +180,7 @@ def land_tree_data():
             ("Ferns", 3, .65), ("Cycads", 4, .5), ("Ginkgos", 4, .62), ("Gnetophytes", 4, .78), ("Conifers", 4, .8),
             ("Flowering plants", 5, .3)]],
         # x, y, label, label x, label y, step, from, number, leader
-        "marks": [[45, P["R"][1], "Protected\nembryo", 45, P["R"][1] + 32, 0, .35, 1, 0],
+        "marks": [[45, P["R"][1], "Protected\nembryo", 39, P["R"][1] + 32, 0, .35, 1, 0],
                   [mid("B", "C"), P["C"][1], "Vascular\ntissue", 106, 218, 2, .1, 2, 1],
                   [mid("C", "D"), P["D"][1], "Megaphylls\n(true leaves)", 136, 280, 3, .1, 3, 1],
                   [mid("D", "F"), P["F"][1], "Seeds; woody\nsecondary growth", 158, 340, 4, .1, 4, 1],

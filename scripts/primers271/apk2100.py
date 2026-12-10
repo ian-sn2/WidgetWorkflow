@@ -229,32 +229,38 @@ PLANE_JS = r"""
   var SIDES = [null, ['Posterior\n(back)', 'Anterior\n(front)'], ['Superior\n(upper)', 'Inferior\n(lower)'], ['Right\nhalf', 'Left\nhalf'], ['Right\n(larger)', 'Left\n(smaller)']];
   var FIG = { draw: function (ctx, S, k, f, L) {
     var n = L.nar, fy = L.H - (n ? 22 : 20), u = n ? 40 : 40.5, cx = L.W / 2, top = fy - 8.35 * u, bot = fy + .25 * u, fs = n ? 14 : 15;
-    var s = S(k), pin = k ? seg(s, .05, .45) : 0, gp = k ? seg(s, .55, 1) : 0, gap = gp * (k === 2 ? (n ? 22 : 26) : (n ? 13 : 18));
-    var side = k === 1, fade = k === 1 ? seg(s, 0, .15) : k === 2 ? seg(s, 0, .15) : 1;
+    var s = S(k);
     var drawFront = function () { body(ctx, FRONT, cx, fy, u, false); }, drawSide = function () { body(ctx, SIDE, cx, fy, u, true); };
-    if (k === 0) { ctx.save(); ctx.globalAlpha = seg(s, 0, .7); drawFront(); ctx.restore();
-      text(ctx, 'palms\nforward', cx + 1.45 * u, fy - 3.4 * u, { size: fs - 1, color: '#5b6474', a: seg(s, .6, 1) });
-      text(ctx, 'feet\ntogether', cx + .75 * u, fy - .55 * u, { size: fs - 1, color: '#5b6474', a: seg(s, .7, 1) }); return; }
-    // the view swaps between front and side as the story needs
-    if (k === 1 && fade < 1) { ctx.save(); ctx.globalAlpha = 1 - fade; drawFront(); ctx.restore(); }
-    if (k === 2 && fade < 1) { ctx.save(); ctx.globalAlpha = 1 - fade; drawSide(); ctx.restore(); }
-    var draw = side ? drawSide : drawFront;
-    ctx.save(); ctx.globalAlpha = fade;
-    var at, vert = k !== 2;
-    if (k === 1) at = cx + .02 * u; if (k === 3) at = cx; if (k === 4) at = cx + .55 * u; if (k === 2) at = fy - 4.25 * u;
-    if (gap > .2) split(ctx, L, vert, at, gap, draw); else draw();
-    ctx.restore();
-    // the plane slides in from the right (vertical) or from above (horizontal)
-    if (vert) { var xs = lerp(L.W + 30, at, pin); planeV(ctx, xs, top, bot, Math.min(1, pin * 3)); }
-    else { var ys = lerp(-20, at, pin); planeH(ctx, cx - 2.1 * u, cx + 2.1 * u, ys, Math.min(1, pin * 3)); }
-    if (vert) text(ctx, NAMES[k], at, top - 22, { size: fs + 1, weight: 900, color: '#c62828', align: 'center', a: seg(s, .3, .5) });
-    else text(ctx, n ? 'Transverse\n(horizontal)\nplane' : 'Transverse\n(horizontal) plane', cx - 2.1 * u - 8, at, { size: fs + 1, weight: 900, color: '#c62828', align: 'right', a: seg(s, .3, .5) });
-    var la = seg(gp, .4, 1), sd = SIDES[k];
-    if (vert) { var my = fy - 5.4 * u;
-      text(ctx, sd[0], at - gap - (k === 1 ? .7 : 1.45) * u - 8, my, { size: fs, weight: 800, color: '#003366', align: 'right', a: la });
-      text(ctx, sd[1], at + gap + (k === 1 ? .7 : k === 4 ? .9 : 1.45) * u + 8, my, { size: fs, weight: 800, color: '#003366', align: 'left', a: la }); }
-    else { text(ctx, sd[0], cx + 1.35 * u + 12, at - gap - 1.1 * u, { size: fs, weight: 800, color: '#003366', a: la });
-      text(ctx, sd[1], cx + .7 * u + 14, at + 1.6 * u, { size: fs, weight: 800, color: '#003366', a: la }); }
+    function sideOf(j) { return j === 1; }
+    function vertOf(j) { return j !== 2; }
+    function atOf(j) { return j === 1 ? cx + .02 * u : j === 2 ? fy - 4.25 * u : j === 3 ? cx : cx + .55 * u; }
+    function gapOf(j) { return j === 2 ? (n ? 22 : 26) : (n ? 13 : 18); }
+    function posture(a) {   // the anatomical-position notes on the opening figure
+      text(ctx, 'palms\nforward', cx + 1.45 * u, fy - 3.4 * u, { size: fs - 1, color: '#5b6474', a: a });
+      text(ctx, 'feet\ntogether', cx + .75 * u, fy - .55 * u, { size: fs - 1, color: '#5b6474', a: a }); }
+    function bodyAt(j, gap, a) { if (a <= 0) return; var d = j > 0 && sideOf(j) ? drawSide : drawFront; ctx.save(); ctx.globalAlpha = a;
+      if (j > 0 && gap > .2) split(ctx, L, vertOf(j), atOf(j), gap, d); else d(); ctx.restore(); }
+    function marks(j, pin, nameA, gap, labA) {   // part j's plane, its name and the two sides it makes
+      if (j < 1) return; var at = atOf(j), vert = vertOf(j), sd = SIDES[j];
+      if (pin > 0) { if (vert) planeV(ctx, lerp(L.W + 30, at, pin), top, bot, Math.min(1, pin * 3)); else planeH(ctx, cx - 2.1 * u, cx + 2.1 * u, lerp(-20, at, pin), Math.min(1, pin * 3)); }
+      if (vert) text(ctx, NAMES[j], at, top - 22, { size: fs + 1, weight: 900, color: '#c62828', align: 'center', a: nameA });
+      else text(ctx, n ? 'Transverse\n(horizontal)\nplane' : 'Transverse\n(horizontal) plane', cx - 2.1 * u - 8, at, { size: fs + 1, weight: 900, color: '#c62828', align: 'right', a: nameA });
+      if (labA <= 0) return;
+      if (vert) { var my = fy - 5.4 * u;
+        text(ctx, sd[0], at - gap - (j === 1 ? .7 : 1.45) * u - 8, my, { size: fs, weight: 800, color: '#003366', align: 'right', a: labA });
+        text(ctx, sd[1], at + gap + (j === 1 ? .7 : j === 4 ? .9 : 1.45) * u + 8, my, { size: fs, weight: 800, color: '#003366', align: 'left', a: labA }); }
+      else { text(ctx, sd[0], cx + 1.35 * u + 12, at - gap - 1.1 * u, { size: fs, weight: 800, color: '#003366', a: labA });
+        text(ctx, sd[1], cx + .7 * u + 14, at + 1.6 * u, { size: fs, weight: 800, color: '#003366', a: labA }); }
+    }
+    if (k === 0) { bodyAt(0, 0, seg(s, 0, .7)); posture(seg(s, .6, 1)); return; }
+    // each part first closes the previous cut (its halves slide back together, its plane and names fade), then makes its own
+    var j = k - 1, c = seg(s, 0, .3), t = cl((s - .3) / .7, 0, 1);
+    var gPrev = j > 0 ? gapOf(j) * (1 - c) : 0, pin = seg(t, .05, .45), gp = seg(t, .55, 1), gNew = gp * gapOf(k);
+    var sameView = (j > 0 ? sideOf(j) : false) === sideOf(k), v = seg(s, .25, .45);
+    if (sameView) { if (s < .3) bodyAt(j, gPrev, 1); else bodyAt(k, gNew, 1); }
+    else { bodyAt(j, gPrev, 1 - v); bodyAt(k, gNew, v); }
+    if (j === 0) posture(1 - c); else if (c < 1) { ctx.save(); ctx.globalAlpha = 1 - c; marks(j, 1, 1, gPrev, 1); ctx.restore(); }
+    marks(k, pin, seg(t, .3, .5), gNew, seg(gp, .4, 1));
   } };
 """
 
@@ -537,20 +543,22 @@ SKIN_JS = r"""
     if (s[1] > 0 && !n) text(ctx, 'reticular', bx0 + 6, yH - 26, { size: 12, weight: 700, color: '#7a2b2b', a: la(1) * (1 - acc) });
     if (s[6] > 0) { var skA = seg(s[6], .6, 1); text(ctx, 'Skin = epidermis + dermis', n ? 8 : bx0 - 8, n ? 16 : 22, { size: fs, weight: 900, color: '#003366', align: n ? 'left' : 'right', a: skA * (1 - acc * .0) }); }
     var RX = bx1 + 10, strA = 1 - seg(acc, 0, .5) + seg(thick, 0, .5) * (1 - 0);
-    strA = k === 7 ? 1 - seg(acc, 0, .4) : 1;
+    strA = (1 - seg(s[7], 0, .4)) + seg(s[8], .35, .75);   // strata names give way to the hair and glands, and return for thick skin
     // strata labels spread so they never touch, each led back to its band
     var ys = lab.map(function (l) { return l[1]; }), gapY = n ? 15 : 17;
     for (var i3 = ys.length - 1; i3 > 0; i3--) if (ys[i3 - 1] - ys[i3] < gapY) ys[i3 - 1] = ys[i3] + gapY;  // lab[0] is the deepest
     for (i3 = 1; i3 < ys.length; i3++) if (ys[i3 - 1] - ys[i3] < gapY) ys[i3] = ys[i3 - 1] - gapY;
     lab.forEach(function (l, i) { var a2 = l[2] * strA * (l[3] === 3 ? seg(thick, .3, 1) : 1); if (a2 <= 0) return; var ty = ys[i];
       ctx.save(); ctx.globalAlpha = a2; ctx.strokeStyle = '#7d8695'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx1 - 2, l[1]); ctx.lineTo(RX + 4, ty); ctx.stroke(); ctx.restore();
-      text(ctx, n ? l[0].replace('Stratum ', 'S. ') : l[0], RX + 8, ty, { size: n ? 13 : 14, weight: l[3] === k - 3 || (l[3] === 3 && k === 8) ? 900 : 700, color: l[3] === k - 3 || (l[3] === 3 && k === 8) ? '#003366' : '#4a5568', a: a2 }); });
+      var P = EP[l[3]][2], hl = seg(s[P], 0, .3) * (P === 8 ? 1 : 1 - seg(s[P + 1], 0, .3)), nm = n ? l[0].replace('Stratum ', 'S. ') : l[0];   // the stratum being added is bold
+      if (hl < 1) text(ctx, nm, RX + 8, ty, { size: n ? 13 : 14, weight: 700, color: '#4a5568', a: a2 * (1 - hl) });
+      if (hl > 0) text(ctx, nm, RX + 8, ty, { size: n ? 13 : 14, weight: 900, color: '#003366', a: a2 * hl }); });
     if (k === 7 || k === 8) { var aA = k === 7 ? seg(acc, .5, 1) : 1;
       var items = [['Hair shaft', fx - (n ? 20 : 26), surf - (n ? 36 : 44), hairA], ['Hair root', lerp(fx, fx + Math.tan(.28) * (yH + 4 - surf), .75), lerp(surf, yH, .75), hairA],
         ['Oil gland', lerp(fx, fx + Math.tan(.28) * (yH + 4 - surf), .38) + 34, lerp(surf, yH, .38) - 2, hairA], ['Sweat gland', lerp(bx0, bx1, n ? .78 : .74) + 10, yH - (n ? 22 : 26), seg(acc, 0, .6)]];
       if (k === 8) aA = 1;
       var ry0 = n ? surf - 30 : surf - 40;
-      items.forEach(function (it, i) { var a3 = aA * (k === 8 ? (i < 3 ? 1 - thick : 1) : it[3] > 0 ? 1 : 0); if (a3 <= 0) return; var ty = i === 0 ? ry0 : i === 3 ? it[2] : lerp(surf + 20, yH - 30, (i - 1) / 2);
+      items.forEach(function (it, i) { var a3 = aA * (k === 8 ? (i < 3 ? 1 - seg(thick, 0, .35) : 1) : it[3] > 0 ? 1 : 0); if (a3 <= 0) return; var ty = i === 0 ? ry0 : i === 3 ? it[2] : lerp(surf + 20, yH - 30, (i - 1) / 2);
         if (k === 8 && i === 3) ty = it[2];
         ctx.save(); ctx.globalAlpha = a3; ctx.strokeStyle = '#003366'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(it[1], it[2]); ctx.lineTo(RX + 4, ty); ctx.stroke(); ctx.restore();
         text(ctx, it[0], RX + 8, ty, { size: n ? 13 : 14, weight: 900, color: '#003366', a: a3 }); });
