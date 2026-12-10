@@ -190,10 +190,81 @@ def land_tree(img):
                 LAND_STEPS, tree_scene(land_tree_data()), img, wide=(720, 372), narrow=(360, 424))
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# 3. Alternation of generations
+# ---------------------------------------------------------------------------------------------------------------
+CYCLE_STEPS = [
+    ("two", "Two generations", 2.6,
+     "The cycle has two multicellular forms: a diploid sporophyte in the lower half and haploid gametophytes in the "
+     "upper half. Only meiosis and fertilization cross the line between them."),
+    ("mei", "Meiosis", 3.0,
+     "Cells in the sporangium undergo meiosis. The spores released are haploid, so the cycle crosses into the "
+     "gametophyte half here."),
+    ("gam", "Gametophytes", 2.4,
+     "Each spore germinates and divides by mitosis into a multicellular gametophyte. No fertilization is needed to "
+     "start this generation."),
+    ("gmt", "Gametes", 2.8,
+     "Gametophytes make gametes by mitosis, not meiosis, inside gametangia: sperm in the antheridium and an egg in "
+     "the archegonium."),
+    ("fer", "Fertilization", 3.4,
+     "A sperm swims to the egg and fuses with it. The zygote is diploid, so fertilization carries the cycle back "
+     "across into the sporophyte half."),
+    ("emb", "Embryo and sporophyte", 3.0,
+     "The zygote divides by mitosis into an embryo that stays in the gametophyte's tissue, fed through placental "
+     "transfer cells, and grows into a new sporophyte."),
+    ("dom", "Which generation dominates", 4.4,
+     "Bryophytes keep a large gametophyte with a small, dependent sporophyte. In later lineages the balance flips "
+     "and the sporophyte is the plant you see."),
+]
+
+
+def cycle(img):
+    return film("bt-cyc", "Alternation of Generations",
+                "Animated life cycle: a diploid sporophyte makes haploid spores by meiosis in its sporangium; spores "
+                "grow into gametophytes that make sperm and egg by mitosis; fertilization gives a diploid zygote that "
+                "grows into the next sporophyte.",
+                CYCLE_STEPS, js("bsc2011_cycle.js"), img, wide=(720, 410), narrow=(360, 420))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 4. Angiosperm seed formation
+# ---------------------------------------------------------------------------------------------------------------
+SEED_STEPS = [
+    ("mega", "Megaspore", 2.4,
+     "Inside the ovule, wrapped in two integuments that leave a small opening, the micropyle, a single haploid "
+     "megaspore will build the female gametophyte."),
+    ("div", "Nuclear divisions", 4.4,
+     "The megaspore's nucleus divides by mitosis again and again while the cell itself does not divide, until a "
+     "cluster of haploid nuclei sits at each end of the growing cell."),
+    ("pol", "Polar nuclei", 2.6,
+     "One nucleus from each end moves to the middle. These are the polar nuclei, and they will share the large "
+     "central cell."),
+    ("wall", "Cell walls", 3.0,
+     "Walls form around the other nuclei: the egg and its synergids at the micropyle end, the antipodal cells at "
+     "the far end, and the central cell between them."),
+    ("fert", "Double fertilization", 4.2,
+     "A pollen tube enters through the micropyle with two sperm. One fuses with the egg to make a diploid zygote; "
+     "the other joins the polar nuclei, making a triploid nucleus."),
+    ("seed", "The seed", 3.4,
+     "The zygote grows into the embryo, the triploid nucleus builds the endosperm that will feed it, and the two "
+     "integuments harden into the seed coat."),
+]
+
+
+def seed(img):
+    return film("bt-seed", "How an Angiosperm Seed Forms",
+                "Stepped animation inside an ovule: a megaspore's nucleus divides by mitosis, polar nuclei move to the "
+                "centre, walls form around the egg, synergids, central cell and antipodal cells, double fertilization "
+                "follows, and the seed forms with embryo, triploid endosperm and seed coat.",
+                SEED_STEPS, js("bsc2011_seed.js"), img, wide=(720, 360), narrow=(360, 420))
+
+
 def build(src):
     p = Page(src)
     p.replace_img("bsc2011-271-primer-01-plantcharacteristicstree.png", plant_tree)
     p.replace_img("BSC2011-252b-Overview-02-LandPlantsPhylogeneticTree.PNG", land_tree)
+    p.replace_img("BSC2011-252b-Overview-03-AlternationGenerationsLifeCycle.PNG", cycle)
+    p.replace_img("BSC2011-252b-Overview-04-AngiospermSeedFormation.PNG", seed)
     return p
 
 

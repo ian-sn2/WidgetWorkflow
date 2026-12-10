@@ -33,7 +33,7 @@ JS = r"""
     var aa = seg(s0, 0, .35);
     ctx.save(); ctx.globalAlpha = aa; ctx.strokeStyle = navy; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox, top - 8); ctx.lineTo(ox, oy); ctx.lineTo(x1 + 4, oy); ctx.stroke(); ctx.restore();
     arrow(ctx, ox, top + 4, ox, top - 12, { color: navy, w: 2, head: 9, a: aa }); arrow(ctx, x1 - 6, oy, x1 + 8, oy, { color: navy, w: 2, head: 9, a: aa });
-    ctx.save(); ctx.translate(ox - (n ? 14 : 22), (top + oy) / 2); ctx.rotate(-Math.PI / 2); text(ctx, 'Energy', 0, 0, { size: fs, weight: 800, color: navy, align: 'center', a: aa }); ctx.restore();
+    ctx.save(); ctx.translate(ox - (n ? 14 : 22), (top + oy) / 2); ctx.rotate(-Math.PI / 2); text(ctx, 'Potential energy', 0, 0, { size: fs, weight: 800, color: navy, align: 'center', a: aa }); ctx.restore();
     text(ctx, 'Progress of the reaction', (ox + x1) / 2, oy + (n ? 22 : 26), { size: fs, weight: 800, color: navy, align: 'center', a: aa });
     // reference levels
     function level(y, xFrom, xTo, a) { ctx.save(); ctx.globalAlpha = a; ctx.setLineDash([5, 5]); ctx.strokeStyle = '#8a97ab'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(xFrom, y); ctx.lineTo(xTo, y); ctx.stroke(); ctx.restore(); }

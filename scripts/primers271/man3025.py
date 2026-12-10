@@ -105,10 +105,10 @@ TASK = ["Customers", "Competitors", "Suppliers", "Distributors", "Strategic alli
         "Financial institutions", "Government regulators", "Special interest groups", "Mass media"]
 GENERAL = ["Economic", "Technological", "Sociocultural", "Demographic", "Political-legal", "International"]
 ENV_PARTS = [
-    ("Inside the company", 1.0, 2.6, "At the centre are the internal stakeholders: the people who work for, own and direct the company."),
-    ("The task environment", 1.4, 3.0, "Around the company sit the outside groups it deals with day to day, from customers and suppliers to regulators."),
-    ("The general environment", 1.4, 3.0, "Around all of that are broad forces no single company controls, such as the economy, technology and demographics."),
-    ("Forces press inward", 1.4, 3.8, "General forces work their way inward, reshaping the task environment and, through it, the company."),
+    ("Inside the company", 1.0, 2.6, "At the centre: the people who work for, own and direct the company."),
+    ("The task environment", 1.4, 3.0, "Around it are the outside groups it deals with day to day, from customers to regulators."),
+    ("The general environment", 1.4, 3.0, "Around all of that: broad forces no single company controls, like the economy or technology."),
+    ("Forces press inward", 1.4, 3.8, "General forces work inward, reshaping the task environment and, through it, the company."),
 ]
 ENV_CSS = r"""
 .@P .@P-env { padding:12px; }
