@@ -1,0 +1,367 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO2013 Fall '26 - Exchange Rates</title>
+    <link rel="stylesheet" href="https://smokinnotes.s3.us-east-1.amazonaws.com/content/sn25-v6.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+    MathJax = {
+      tex: {
+        displayMath: [['\\[','\\]']],
+        inlineMath: [['\\(','\\)']]
+      }
+    };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <script src="https://smokinnotes.s3.us-east-1.amazonaws.com/studyguide/sn25-v2.js"></script>
+<style>
+@media (max-width: 600px) {
+mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+mjx-container:not([display="true"]) { display: inline-block; vertical-align: middle; }
+}
+/* the balance-of-payments table: fits its column at any width */
+table.financial.bop { width: 100%; max-width: 620px; margin: 18px auto 22px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.financial.bop td { padding: 4px 10px; text-align: right; white-space: nowrap; border: none; background: none; }
+table.financial.bop td.lbl { text-align: left; white-space: normal; }
+table.financial.bop td.indent { padding-left: 1.6em; }
+table.financial.bop tr.section td { font-weight: 700; text-transform: uppercase; padding-top: 12px; text-align: left; white-space: normal; }
+table.financial.bop tr.bal td { font-weight: 700; border-top: 1px solid #333; }
+table.financial.bop tr.bal td.blank { border-top: none; }
+table.financial.bop td.note, table.financial.bop td.blank { width: 6.5em; }
+table.financial.bop td.note { position: relative; vertical-align: middle; font-size: 0.85em; line-height: 1.3; white-space: normal; padding-right: 16px; }
+/* a bracket grouping the two rows the note sums */
+table.financial.bop td.note::after { content: ""; position: absolute; right: 2px; top: 5px; bottom: 5px; width: 8px;
+  border: 2px solid #333; border-right: none; border-radius: 10px 0 0 10px; }
+@media (max-width: 600px) {
+table.financial.bop { font-size: 0.78em; }
+table.financial.bop td { padding: 3px 3px; }
+table.financial.bop td.indent { padding-left: 0.8em; }
+table.financial.bop td.note, table.financial.bop td.blank { width: 4.6em; }
+table.financial.bop td.note { padding-right: 12px; }
+table.financial.bop td.note::after { width: 6px; }
+}
+</style>
+</head>
+<body>
+
+<!-- IMAGE AUDIT: Verified all 'see below' references correctly placed -->
+<!-- FORMAT AUDIT: All italic, bold, and underline text visually verified -->
+
+<h1>Introduction to Exchange Rates</h1>
+
+<p>Money used in other countries is called <strong>foreign currency</strong>. Foreign currency is exchanged in the <strong>foreign exchange market</strong>, which is made up of banks, travelers, importers, exporters, and foreign exchange brokers worldwide. The foreign exchange market is almost always open and facilitates trillions of dollars <em>per day</em> in transactions.</p>
+
+<p>Buying and selling in the foreign exchange market establishes the <strong>nominal exchange rate</strong>, which is the price of one unit of a particular currency, denominated in units of another currency. The nominal exchange rate of the dollar is defined as the amount of another currency it takes to buy a dollar—for example, the number of euros (€) per dollar:</p>
+
+\[
+e(\$) = \frac{\text{€}}{\$}
+\]
+
+<p>The currency being described always appears in the denominator. If the exchange rate of the dollar is €0.87/$, it takes 87 euro cents to buy one U.S. dollar.</p>
+
+<p>An increase in the exchange rate of the dollar is called an <strong>appreciation</strong> of the dollar; a decrease is called a <strong>depreciation</strong>. If the rate rises from €0.87/$ to €0.90/$, the dollar has <em>appreciated</em> (and the euro has <em>depreciated</em>). If it falls from €0.87/$ to €0.86/$, the dollar has <em>depreciated</em> (and the euro has <em>appreciated</em>).</p>
+
+<p>The exchange rate is not a direct measure of purchasing power—it measures how many units of another currency one dollar can buy. Exchange rate fluctuations influence how many foreign goods a dollar can buy, but inflation and price levels also determine purchasing power.</p>
+
+<p>There are many different exchange rates of the dollar, but all establish the same underlying value. If €0.90 buys one U.S. dollar and 20 Mexican pesos also buy one U.S. dollar, then 20 pesos should equal €0.90. This eliminates any opportunity for a "roundtrip profit" through sequential currency conversions; if such an opportunity arose, exchange rates would quickly adjust to close it.</p>
+
+<h2>The Reciprocal Nature of Exchange Rates</h2>
+
+<p>A single exchange rate gives two pieces of information. If the exchange rate of the U.S. dollar is €0.87/$, the exchange rate of the euro is simply its reciprocal:</p>
+
+\[
+e(\text{€}) = \frac{1}{e(\$)} = \frac{1}{\text{€ } 0.87/\$} = \$1.15/\text{€}
+\]
+
+<p>If one U.S. dollar buys €0.87, then one euro buys approximately $1.15. Because the two exchange rates are inversely related, they never move in the same direction: if the dollar appreciates against the euro, the euro depreciates against the dollar. Dr. Knight may use different numbers (e.g., if one euro is worth $1.25, one U.S. dollar must be worth €0.80), but the reciprocal relationship works the same way.</p>
+
+<h2>What Determines Exchange Rates in the Short Run?</h2>
+
+<p>The exchange rate is a <em>price</em>—the price of a currency—determined by demand and supply. The diagram below shows demand and supply of U.S. dollars determining an equilibrium price in terms of euros. The quantity of U.S. dollars is on the horizontal axis; the exchange rate (euros per dollar) is on the vertical axis. Equilibrium occurs where supply and demand intersect. Dr. Knight may use a different equilibrium rate (such as €1.20/$), but the logic is the same.</p>
+
+<!-- IMAGE POSITION: right-aligned with text wrap -->
+<img 
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-01-dollar-market-diagram.png"
+  alt="Supply and demand diagram for U.S. dollars showing equilibrium at €0.87 per dollar"
+  class="image-wide-40 content-image"
+  loading="lazy"
+  width="auto"
+  height="auto"
+/>
+
+<p>The demand for U.S. dollars comes from foreign households and firms that want to buy things requiring dollars. The demand curve slopes downward for two reasons:</p>
+
+<ul>
+  <li><strong>Exports effect</strong> – When the dollar is strong, demand for U.S. exports (and thus dollars) is lower. When the dollar is weak, demand for U.S. exports is greater. For example, a Dutch family considering a Disney World vacation will find the trip expensive when the dollar is strong, but a great deal when the dollar is weak.</li>
+  
+  <li><strong>Expected profits effect</strong> – Speculators buy fewer dollars when the dollar is stronger (more likely to depreciate) and more when the dollar is weaker (more likely to appreciate).</li>
+</ul>
+
+<p>The demand for one currency is the same as the supply of another. If you buy 500 euros for $590, your <em>demand</em> for euros equals the exchanger's <em>supply</em> of euros, and the exchanger's <em>demand</em> for dollars equals your <em>supply</em> of dollars. Every foreign exchange transaction is a trade: anyone demanding one currency simultaneously supplies another.</p>
+
+<img 
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-02-currency-trading-image.png"
+  alt="Hands exchanging different currency bills and notes"
+  class="image-wide-35 content-image"
+  loading="lazy"
+  width="auto"
+  height="auto"
+/>
+
+<p>The supply of dollars mirrors the demand. The supply curve slopes upward for two reasons:</p>
+
+<ul>
+  <li><strong>Imports effect</strong> – When the dollar is strong, demand for imports (and thus the supply of dollars) is greater. When the dollar is weak, the supply of dollars is lower. A strong dollar makes attending a music festival in the UK or buying a German car cheaper, so Americans are more willing to exchange dollars.</li>
+  
+  <li><strong>Expected profits effect</strong> – Speculators sell more dollars when the dollar is stronger (likely to depreciate) and fewer when it is weaker (likely to appreciate).</li>
+</ul>
+
+<p>Do not confuse the foreign exchange market with the overall money market. The supply of dollars in the foreign exchange market includes only dollars being offered for conversion into other currencies—a tiny fraction of the total money supply.</p>
+
+<h2>Why Exchange Rates Matter</h2>
+
+<p>Exchange rate fluctuations affect import and export prices. Two rules to remember:</p>
+
+<ul>
+  <li>A country's <strong>net exports decrease</strong> when its currency <strong>appreciates</strong>.</li>
+  <li>A country's <strong>net exports increase</strong> when its currency <strong>depreciates</strong>.</li>
+</ul>
+
+<p>Tourism illustrates this clearly. A strong dollar makes foreign travel cheaper, increasing U.S. imports of foreign services and reducing net exports. When the dollar depreciates, U.S. goods become cheaper for foreigners, boosting foreign visits and U.S. net exports. Many people assume a strong currency is always desirable, but the downside is that exports become expensive and domestic exporters suffer.</p>
+
+<h2>Demand and Supply Shifters</h2>
+
+<p>Exchange rate fluctuations are driven by shifts in currency supply and demand. Dr. Knight marks each shifter with a plus sign (+), indicating a positive relationship: an increase in the factor increases demand for (or supply of) dollars, and a decrease lowers it. The following factors shift the demand for U.S. dollars to the right:</p>
+
+<ul>
+  <li><strong><i>An increase in the demand for U.S. exports</i></strong> – If foreigners want more U.S. goods and services, they need more dollars. For example, if Mexican households decide to buy more U.S.-produced pickup trucks, they must obtain more dollars. Banks handle the currency conversion behind the scenes, increasing demand for U.S. dollars and causing the dollar to appreciate.</li>
+
+  <li><strong><i>An increase in the U.S. real interest rate (relative to foreign interest rates)</i></strong> – Higher U.S. real interest rates make U.S. dollar-denominated assets more attractive to foreign investors. A British family might buy an American bond instead of a British one, exchanging pounds for dollars and increasing demand for U.S. dollars.
+  
+    <p>For example, if the Federal Reserve conducts contractionary monetary policy, the U.S. real interest rate rises relative to foreign rates, increasing foreign demand for U.S. assets and thus for dollars. The resulting dollar appreciation makes U.S. exports more expensive and imports cheaper, reducing U.S. net exports.</p>
+  </li>
+
+  <li><strong><i>Real GDP growth in close trading partner countries</i></strong> – Higher incomes in trading partner countries increase their demand for U.S. goods, requiring more dollars. For example, significant economic growth in Mexico raises household incomes, leading Mexicans to import more from the United States, increasing demand for U.S. dollars and causing the dollar to appreciate.</li>
+</ul>
+
+<p>A change in the current exchange rate does <em>not</em> shift the demand curve; it causes a movement along the curve.</p>
+
+<p>Supply shifters are the mirror image of demand shifters. The following factors shift the supply of U.S. dollars to the right:</p>
+
+<ul>
+  <li><strong><i>An increase in the U.S. demand for foreign imports</i></strong> – If U.S. residents want more foreign goods, they need foreign currency, increasing the supply of dollars. When an American buys a Honda produced in Japan, dollars must be supplied to the foreign exchange market so the Japanese manufacturer can be paid in yen.</li>
+
+  <li><strong><i>Increase in foreign real interest rates (relative to the U.S. real interest rate)</i></strong> – When foreign real interest rates rise, foreign assets become more attractive to Americans. To purchase them, Americans must supply dollars in exchange for foreign currency. For example, if Brazil's real interest rate rises sharply, an American might buy a Brazilian bond, supplying dollars to obtain Brazilian reais.</li>
+
+  <li><strong><i>Real GDP growth in the United States</i></strong> – Higher U.S. incomes increase demand for imports, requiring Americans to supply more dollars for foreign currency. For example, if U.S. GDP rises, Americans may buy more goods from Mexico, increasing the supply of dollars, depreciating the dollar, and appreciating the peso.</li>
+</ul>
+
+<p>A change in the current exchange rate does <em>not</em> shift the supply curve; it causes a movement along the curve.</p>
+
+<p>The reciprocal nature of exchange rates means that when Currency A appreciates against Currency B, Currency B must depreciate against Currency A. If American households decide to buy more Mexican-made appliances, the supply of U.S. dollars increases, the demand for Mexican pesos increases, the dollar depreciates, and the peso appreciates:</p>
+
+<!-- IMAGE POSITION: centered display -->
+<img 
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-03-reciprocal-market-diagrams.png"
+  alt="Side-by-side supply and demand diagrams showing reciprocal relationship between U.S. dollar and Mexican peso markets"
+  class="image-wide-75 content-image"
+  loading="lazy"
+  width="auto"
+  height="auto"
+/>
+
+<p>The increase in supply of U.S. dollars corresponds to an increase in demand for Mexican pesos because the <i>supply of dollars</i> and the <i>demand for pesos</i> are both driven by people who hold dollars and want pesos. Likewise, the <i>demand for dollars</i> and the <i>supply of pesos</i> are both driven by people who hold pesos and want dollars.</p>
+
+<p>Conversely, if Mexican households increase their demand for U.S. exports, demand for U.S. dollars increases and the supply of Mexican pesos increases, causing the dollar to appreciate and the peso to depreciate:</p>
+
+<!-- IMAGE POSITION: centered display -->
+<img 
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-04-second-reciprocal-example.png"
+  alt="Supply and demand diagrams showing dollar appreciation and peso depreciation when Mexican demand for U.S. exports increases"
+  class="image-wide-75 content-image"
+  loading="lazy"
+  width="auto"
+  height="auto"
+/>
+
+<p>Dr. Knight may illustrate this with a different example, such as European households buying more U.S. bourbon, causing the dollar to appreciate (e.g., from €1.20/$ to €1.25/$) and the euro to depreciate (from about $0.83/€ to $0.80/€).</p>
+
+<h1>Exchange Rate Policy</h1>
+
+<p><strong>Exchange rate policy</strong> refers to government policies regarding intervention in the foreign exchange market to influence the exchange rate. A country's central bank can buy or sell currency to adjust the exchange rate, but it does not have to. The United States and most other wealthy, industrialized countries do not intervene this way, but many other countries do.</p>
+
+<p>From least-interventionist to most-interventionist, the most common exchange rate policies are:</p>
+
+<ul>
+  <li>A <strong>floating exchange rate</strong> (also called a <em>market exchange rate</em>) is a market-determined regime in which a currency's value is set entirely by demand and supply. Most advanced economies—including the United States, Canada, the United Kingdom, Japan, Australia, and the eurozone—use a floating exchange rate. The Federal Reserve does not intervene in the foreign exchange market.</li>
+
+  <li>Countries using a <strong>managed float</strong> allow market forces to determine exchange rates within normal ranges but may intervene to keep the rate within set limits. If the currency appreciates above an upper limit, the central bank intervenes to bring it down; if it depreciates below a lower limit, the central bank intervenes to push it up.
+  
+    <p>This arrangement is most common among Eastern European countries trying to join the eurozone, which requires maintaining a currency within a narrow band for a period of years before admission. Staying within that band demonstrates that the currency already moves with the euro.</p>
+  </li>
+
+  <li>A <strong>crawling peg</strong> is a policy in which the central bank targets a fixed exchange rate but allows it to move slowly over time, adjusting the peg periodically. Day-to-day stability is maintained, but the rate can follow long-run trends. China uses this approach for the yuan, allowing gradual appreciation while preventing abrupt changes—appropriate for a large, fast-growing economy where rapid GDP growth creates sustained long-run upward pressure on currency value.</li>
+
+  <li>In a <strong>fixed exchange-rate regime</strong> (also called a <em>pegged exchange rate</em>), the government maintains a fixed exchange rate between its currency and another country's currency, typically the U.S. dollar. The peg promotes stable trade relations and reduces currency risk. For example, the Bahamas pegs at B$1 = US$1, reducing exchange rate risk for businesses that depend heavily on U.S. trade. Hong Kong pegs at HK$7.84 per U.S. dollar. Saudi Arabia fixes the riyal at 3.75 per U.S. dollar because crude oil is priced in dollars and dominates the Saudi economy.</li>
+</ul>
+
+<!-- IMAGE POSITION: right-aligned -->
+<img 
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-05-bahamian-dollar-note.png"
+  alt="Bahamian one dollar bill showing fixed exchange rate regime"
+  class="image-wide-30 content-image"
+  loading="lazy"
+  width="auto"
+  height="auto"
+/>
+
+<p>A weak currency benefits net exports. Some countries pursue export-led growth by keeping their currencies artificially weak. Others keep their currencies artificially strong—Argentina, for example, has traditionally kept the Argentine peso strong to reduce the cost of servicing foreign-denominated debt, resulting in an official exchange rate and an unofficial black-market rate.</p>
+
+<h2>How Countries Adjust the Currency Exchange Rate</h2>
+
+<p>A managed float, crawling peg, and fixed exchange rate all require the central bank to intervene at least occasionally—buying its own currency to cause appreciation or selling it to cause depreciation. To maintain a fixed exchange rate, the central bank must eliminate any shortages or surpluses at the target rate using its <strong>official reserves</strong>, which are foreign currencies and securities held by the central bank.</p>
+
+<p>The graph below shows a situation in which the market naturally achieves the Bahamian Central Bank's target of B$1 = US$1.</p>
+
+<!-- IMAGE POSITION: right-aligned -->
+<img 
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-06-equilibrium-fixed-rate.png"
+  alt="Supply and demand diagram showing natural equilibrium at the target fixed exchange rate"
+  class="image-wide-40 content-image"
+  loading="lazy"
+  width="auto"
+  height="auto"
+/>
+
+<p>Now suppose a decrease in tourism reduces demand for Bahamian dollars, pushing the market rate to US$0.80/B$. To restore the target of US$1/B$, the Bahamian Central Bank must use foreign reserves to buy Bahamian dollars, increasing demand.</p>
+
+<!-- IMAGE POSITION: right-aligned -->
+<img 
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-07-defending-fixed-rate-low.png"
+  alt="Supply and demand diagram showing central bank intervention to maintain fixed rate above market rate"
+  class="image-wide-50 content-image"
+  loading="lazy"
+  width="auto"
+  height="auto"
+/>
+
+<p>Because foreign reserves are finite, the central bank may eventually be unable to sustain this. For this reason, governments maintaining fixed exchange rates often impose <strong>capital controls</strong> that restrict how much currency can be bought and sold.</p>
+
+<p>If the market rate is <i>above</i> the target—say, US$1.20/B$—the central bank sells Bahamian dollars to buy foreign currency, shifting the supply of Bahamian dollars to the right and pushing the rate back down to US$1/B$.</p>
+
+<!-- IMAGE POSITION: right-aligned -->
+<img 
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-08-defending-fixed-rate-high.png"
+  alt="Supply and demand diagram showing central bank selling currency to lower exchange rate to target"
+  class="image-wide-50 content-image"
+  loading="lazy"
+  width="auto"
+  height="auto"
+/>
+
+<p>Selling currency is more sustainable than buying it because a country can always print more money—though doing so risks inflation.</p>
+
+<p>In summary, here is how a central bank maintains a fixed exchange rate:</p>
+
+<ul>
+  <li>If market forces push the exchange rate <strong>too low</strong>, the central bank buys its currency with foreign reserves, increasing demand and pushing the rate up.</li>
+  
+  <li>If market forces push the exchange rate <strong>too high</strong>, the central bank buys foreign reserves with its currency, increasing supply and pushing the rate down.</li>
+</ul>
+
+<p class="date">Wednesday, 12/2/26</p>
+
+<h1>The Balance of Payments</h1>
+
+<p>A country's <strong>balance of payments</strong> is an accounting of all financial flows into and out of a country in a given year, used to track the global flow of money.</p>
+
+<p>The following table shows the U.S. Balance of Payments in 2020:</p>
+
+<table class="financial bop" aria-label="U.S. balance of payments, 2020">
+<tbody>
+<tr class="section"><td class="blank"></td><td colspan="2">Current Account</td></tr>
+<tr><td class="note" rowspan="2"><b>NX</b> = -$677B</td><td class="lbl indent">Exports of Goods and Services</td><td>$2,134 billion</td></tr>
+<tr><td class="lbl indent">Imports of Goods and Services</td><td>-$2,811 billion</td></tr>
+<tr><td class="blank"></td><td class="lbl indent">Net Interest Income</td><td>+$197 billion</td></tr>
+<tr><td class="blank"></td><td class="lbl indent">Net Transfers</td><td>-$136 billion</td></tr>
+<tr class="bal"><td class="blank"></td><td class="lbl">Current Account Balance</td><td>-$616 billion</td></tr>
+<tr class="section"><td class="blank"></td><td colspan="2">Capital and Financial Account</td></tr>
+<tr><td class="note" rowspan="2"><b>Net Investment</b> = +$657B</td><td class="lbl indent">Foreign Investment in the United States</td><td>+$1,457 billion</td></tr>
+<tr><td class="lbl indent">U.S. Investment Abroad</td><td>-$800 billion</td></tr>
+<tr><td class="blank"></td><td class="lbl indent">Statistical Discrepancy</td><td>-$32 billion</td></tr>
+<tr class="bal"><td class="blank"></td><td class="lbl">Capital and Financial Account Balance</td><td>+$625 billion</td></tr>
+<tr class="section"><td class="blank"></td><td colspan="2">Official Settlements Account</td></tr>
+<tr class="bal"><td class="blank"></td><td class="lbl">Official Settlements Account Balance</td><td>-$9 billion</td></tr>
+</tbody>
+</table>
+
+<p><em>Editor's note: Tables like this confuse a lot of students. The official settlements account balance is <b>negative</b> $9 billion to offset the <b>positive</b> $9 billion sum of the current account balance and the capital and financial account balance, so that all three add to zero.</em></p>
+
+<p>The three components of the balance of payments are:</p>
+
+<ul>
+  <li>The <strong>current account</strong> records short-term flows of funds into or out of the country. It includes three items (exports and imports are split into two lines but represent a single item, net exports):
+    
+    <ul>
+      <li><strong>Net exports</strong> are the difference between the value of exports and imports. If the United States exports a Ford F-150 to Nicaragua, money enters the United States—a positive entry. If an American imports a sweatshirt made abroad, money leaves—a negative entry.
+      
+        <p>Tourism exports occur when foreign nationals purchase goods or services domestically. If a Dutch student comes to Gainesville and goes out to dinner, the United States is exporting services to the Netherlands—a positive entry in the U.S. current account and a negative entry in the Netherlands'.</p>
+      </li>
+
+      <li><strong>Net interest income</strong> reflects the difference between income earned on U.S. assets held abroad and income paid to foreigners on assets they hold in the United States. If an American owns a Brazilian bond, earns income on a factory in Canada, or receives rental income from an apartment in Madrid, these are positive entries. When BMW earns profits on its South Carolina factory and repatriates them to Germany, that is a negative entry. In 2020, U.S. net interest income was +$197 billion.
+      
+        <p>Do not confuse net interest income with net exports. A BMW assembled in South Carolina is not an import, so its purchase does not appear in net exports; however, when BMW repatriates the profit to Germany, that shows up as a negative entry under net interest income.</p>
+      </li>
+
+      <li><strong>Net transfers</strong> measure the difference between transfers received and made by U.S. residents. A transfer is a payment not made in exchange for any good or service. Categories include <strong>foreign development assistance</strong> and <strong>remittances</strong> between households. Only financial flows are recorded—shipping soybeans as aid creates no entry, but sending money does. Net transfers are almost always negative for rich countries because they give far more than they receive. In 2020, U.S. net transfers were −$136 billion.
+      
+        <p><em>Remittances</em> are payments from immigrants or visitors in one country to households in their home country. Though a small share of the U.S. current account, remittances are particularly important for some smaller countries.</p>
+      </li>
+    </ul>
+    
+    <p>The United States has negative net exports (trade deficit), negative net transfers, and positive net interest income. Overall, the current account was −$616 billion in 2020, meaning the United States sent $616 billion more out of the country than it brought in.</p>
+  </li>
+
+  <li>The <strong>capital and financial account</strong> records cross-border investment—the purchase of assets themselves, not the income they later generate. It has one substantive item plus a statistical discrepancy:
+    
+    <ul>
+      <li><strong>Net foreign investment</strong> measures U.S. purchases of assets abroad and foreign purchases of assets in the United States. A U.S. firm building a factory abroad is a negative entry (money leaving); a foreign firm building a factory in the United States is a positive entry. In 2020, foreigners purchased $1,457 billion of U.S. assets (+) and Americans purchased $800 billion of foreign assets (−).</li>
+
+      <li>The <strong>statistical discrepancy</strong> is measurement error. Because the three accounts must sum to zero, any deviation from zero in the data must be an error. In 2020 the discrepancy was −$32 billion. (Dr. Knight's analogy: if you know someone is exactly six feet tall but measure 5'11", you know you're off by one inch.)</li>
+    </ul>
+    
+    <p>The United States currently runs a capital account surplus—foreign households and firms invest more in the United States than U.S. households and firms invest abroad.</p>
+  </li>
+
+  <li>The <strong>official settlements account</strong> records the <b>change</b> in a country's holdings of foreign reserve currencies. A negative entry means official reserves grew; a positive entry means they shrank. In 2020, the United States had a −$9 billion entry, meaning it added $9 billion to its official reserves.</li>
+</ul>
+
+<p>For the current account and capital and financial account, positive entries reflect money flowing in and negative entries reflect money flowing out. It is important to separate the purchase of an asset from the income it later earns. For example, an American buying a bond in Brazil is a negative entry in the U.S. capital and financial account; the interest income that bond pays later is a positive entry in the U.S. current account under net interest income.</p>
+
+<p>The official settlements account is an exception: a negative entry records accumulation of reserves, and a positive entry records a drawdown. This convention ensures the balance of payments sums to zero. (Equivalently, holding foreign reserves can be thought of as "investing" in a foreign country, making an increase in reserves a negative entry.)</p>
+
+<h2>The Balance of Payments Must Balance</h2>
+
+<p>The current account, capital and financial account, and official settlements account must always sum to zero. In the 2020 table: −$616B + $625B + (−$9B) = $0.</p>
+
+<p>To see why, imagine you are a country that receives $10. You can spend it or save it. If you spend it, money leaves the country, creating a −$10 entry that cancels the +$10. If you save it, official reserves grow by $10, recorded as −$10 in the official settlements account—again canceling the original entry. This is exactly why reserves growing produces a negative official settlements entry and reserves shrinking produces a positive one.</p>
+
+<p>Two important implications follow:</p>
+
+<ul>
+  <li><strong>If the sum of the current account and the capital and financial account is negative, the official settlements account must be positive</strong>. A net outflow means official reserves are decreasing, and decreasing reserves produce a positive official settlements balance.</li>
+
+  <li><strong>If the sum of the current account and the capital and financial account is positive, the official settlements account must be negative</strong>. A net inflow means official reserves are increasing, and increasing reserves produce a negative official settlements balance.</li>
+</ul>
+
+<div style="text-align:center;">
+<p style="font-size: 120%;"><strong><em>This is the end of the material for Exam 3.</em></strong></p>
+<p style="font-size: 120%;"><strong><em>Please check SmokinNotes.com before your exam for updates and additions.</em></strong></p>
+<p style="font-size: 180%;"><strong><em>Good luck on your exam!</em></strong></p>
+</div>
+
+</body>
+</html>

@@ -437,6 +437,15 @@ case("every class date carried over", lambda r: r.take(
     _dates_case(_DATED, _DATED))
     or not r.has("FAIL", "dates", "does not carry it"))
 
+case("a date pill above the day's lead-in rather than its heading", lambda r: r.take(
+    _dates_case('<p class="date">Tuesday, 12/1/26</p><p>The geographic case.</p><h1>McDonald</h1>'))
+    or r.has("WARN", "dates", "lead-in paragraph"))
+
+case("date, heading, then lead-in", lambda r: r.take(
+    _dates_case('<p class="date">Tuesday, 12/1/26</p><h1>McDonald</h1><p>The geographic case.</p>'
+                '<p class="date">Monday, 11/9/26</p><p id="intro-note"><i>Intro.</i></p><h1>Tesco</h1>'))
+    or not r.has("WARN", "dates", "lead-in paragraph"))
+
 case("a file with no class date at all", lambda r: r.take(
     _dates_case('<h1>Culture</h1><p>Body.</p>'))
     or r.has("WARN", "dates", "no <p class=\"date\"> line"))
@@ -487,12 +496,55 @@ case("a calcs block makes every caption in the widget working", lambda r: C.chec
           "steps": ["no digits here at all " + "w" * (C.CAPTION_MAX + 10) + "."]}, "")], r)
     or not [l for l in r.lines if "characters" in l])
 
+# ---- text above the contents box (Ian, 2026-11-16) ---------------------------
+
+HEAD_SG = '<script src="https://smokinnotes.s3.us-east-1.amazonaws.com/studyguide/sn25-v2.js"></script>'
+MOVER = ("<script>document.addEventListener('DOMContentLoaded', function () { var b = document.getElementById("
+         "'intro-note'), t = document.querySelector('details.toc-box'); if (b && t) b.parentNode.insertBefore(t, b); });</script>")
+case("toc: a bare intro paragraph above the first h1 fails", lambda r: C.check_toc(
+    HEAD_SG + '<body><p class="date">Monday, 11/16/26</p><p>At the beginning of class...</p><h1>Species</h1></body>', r)
+    or r.has("FAIL", "toc", "intro-note"))
+case("toc: an intro-note without the mover script fails", lambda r: C.check_toc(
+    HEAD_SG + '<body><p id="intro-note"><i>At the beginning of class...</i></p><h1>Species</h1></body>', r)
+    or r.has("FAIL", "toc", "add the intro-note script"))
+case("toc: an intro-note with the mover script passes", lambda r: C.check_toc(
+    HEAD_SG + MOVER + '<body><p class="date">Monday, 11/16/26</p><p id="intro-note"><i>At the beginning of class...</i></p><h1>Species</h1></body>', r)
+    or not r.has("FAIL", "toc", ""))
+case("toc: a sticky-header bar without its hide line fails, once, as itself", lambda r: C.check_toc(
+    HEAD_SG + '<body><div id="sticky-header" class="sticky-header">Exam 1 Primer</div><h1>Exam 1 Information</h1></body>', r)
+    or (r.has("FAIL", "toc", "sticky-header") and len([l for l in r.lines if l[0] == "FAIL"]) == 1))
+case("toc: a sticky-header bar with its hide line passes", lambda r: C.check_toc(
+    HEAD_SG + "<script>document.addEventListener('DOMContentLoaded', function () { var s = document.getElementById('sticky-header'), h = document.querySelector('h1'); if (!s || !h) return; function f() { s.style.visibility = h.getBoundingClientRect().bottom < s.offsetHeight ? 'visible' : 'hidden'; } f(); document.addEventListener('scroll', f, { passive: true }); });</script>" + '<body><div id="sticky-header" class="sticky-header">Exam 1 Primer</div><h1>Exam 1 Information</h1></body>', r)
+    or not [l for l in r.lines if l[0] == "FAIL"])
+case("toc: the date pill alone above the first h1 is fine", lambda r: C.check_toc(
+    HEAD_SG + '<body><p class="date">Monday, 11/16/26</p><h1>Species</h1><p>Text.</p></body>', r)
+    or not r.has("FAIL", "toc", ""))
+
+case("toc: an all-italic intro under the first h1 fails (Ian, 2026-11-30)", lambda r: C.check_toc(
+    HEAD_SG + '<body><p class="date">Monday, 11/30/26</p><h1>Tools</h1>\n\n<p><em>Recall that we left off last class...</em></p><h2>A</h2></body>', r)
+    or r.has("FAIL", "toc", "intro_note.py"))
+case("toc: an ordinary first paragraph with a term in italics passes", lambda r: C.check_toc(
+    HEAD_SG + '<body><h1>Tools</h1><p>The <em>reserve requirement</em> is a ratio.</p></body>', r)
+    or not r.has("FAIL", "toc", ""))
+
+def _intro_fix():
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location("intro_note", os.path.join(os.path.dirname(os.path.abspath(__file__)), "intro_note.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    page = ('<html><head>' + HEAD_SG + '</head><body>\n<p class="date">Monday, 11/30/26</p>\n\n<h1>Tools</h1>\n\n'
+            '<p><em>Recall that we left off last class.</em></p>\n\n<h2>A</h2></body></html>')
+    out = m.fix(page)
+    return (out.index('<p class="date">') < out.index('id="intro-note"') < out.index("<h1>")
+            and "<i>Recall that we left off last class.</i>" in out and "insertBefore" in out)
+case("intro_note.py moves the intro above the h1 and adds the mover", lambda r: _intro_fix())
+
 # ---- the source-word rules, which have been narrowed three times -----------
 
 for txt, tag in [("<p>built from a lecture recording alone.</p>", "a lecture recording"),
                  ("<p>as the transcript shows, demand rises.</p>", "the transcript"),
                  ("<p>he drew it on the board during the review.</p>", "on the board"),
-                 ("<p>his slide shows the shift going right.</p>", "his slide")]:
+                 ("<p>his slide shows the shift going right.</p>", "his slide"),
+                 ("<p>as the lecture showed, supply shifts.</p>", "the lecture")]:
     case("source: %s" % tag,
          (lambda t: lambda r: C.check_source(t, [], r) or r.has("FAIL", "source", ""))(txt))
 
@@ -506,7 +558,10 @@ for txt, tag in [("<p>the class average was below 74.</p>", "the class average")
                  ("<p>roughly 20% of the class said otherwise.</p>", "the class said"),
                  ("<p>he explained the model in class last week.</p>", "in class"),
                  ("<p>the professor said demand shifts right.</p>", "the professor said"),
-                 ("<p>Dr. Rush discussed the Coase theorem.</p>", "a named professor")]:
+                 ("<p>Dr. Rush discussed the Coase theorem.</p>", "a named professor"),
+                 # Ian, 2026-11-16: "in this lecture" is how the notes open a topic
+                 ("<p>In this lecture, we will begin to talk about macroevolution.</p>", "in this lecture"),
+                 ("<p>Today's lecture covers speciation.</p>", "today's lecture")]:
     case("not a source: %s" % tag,
          (lambda t: lambda r: C.check_source(t, [], r) or not r.lines)(txt))
 

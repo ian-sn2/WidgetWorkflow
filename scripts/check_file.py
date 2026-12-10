@@ -60,6 +60,7 @@ PLACEHOLDER = "<!--SDG-ENGINE-->"
 # A professor, named or not, and what happened "in class" are not tested
 # (Ian, 2026-11-09: "get rid of the professor and in class warnings, the text in
 # the notes should be fine"). The notes Ian sends mention both on purpose.
+# "This lecture" is fine too (Ian, 2026-11-16); see OWN_LECTURE below.
 SOURCE_NOUNS = ["transcript", "lecture", "recording", "classroom"]
 # "on the board" and not "the board": a company has one of those too, and the
 # rule is about the classroom whiteboard. "the class" likewise skips "the class
@@ -465,9 +466,55 @@ def check_toc(src, r):
     matters is that it stays in step with the headings: a renamed heading
     silently breaks its own link."""
     body = src[src.find("<body"):] if "<body" in src else src
+    # The sticky-header bar shows the heading being read, and Ian wants it to
+    # follow the reader. Before anything scrolls, though, it sits as a second
+    # copy of the first <h1> under the contents box. So it needs the head line
+    # (CLAUDE.md rule 7) that keeps it hidden until that heading has scrolled
+    # away (Ian, 2026-12-10).
+    if re.search(r'<div\b[^>]*\bid="sticky-header"', body, re.I) and not re.search(
+            r"getElementById\(\s*['\"]sticky-header['\"]\s*\)[^<]*visibility", src):
+        r.fail("toc", 'a <div id="sticky-header"> shows the first heading twice at the top of the page; add the sticky-header line to the head (CLAUDE.md rule 7)')
     hs = [(int(m.group(1)), re.search(r'\bid="([^"]*)"', m.group(2)))
           for m in re.finditer(r"<h([123])\b([^>]*)>", body, re.I)]
     block = re.search(r'<details class="toc-box">(.*?)</details>', body, re.S)
+
+    # The study-guide script puts the contents box immediately before the first
+    # <h1>, so a paragraph above that heading reads above the contents. The
+    # house convention (Ian, 2026-11-16) keeps the intro where it is, first
+    # under <body>, as <p id="intro-note"><i>...</i></p>, and adds one line to
+    # the head that moves the contents box above it: date, contents, intro,
+    # first heading. Anything else above the first <h1>, or an intro-note with
+    # no mover script, still renders above the contents and fails.
+    h1 = re.search(r"<h1\b", body, re.I)
+    if h1 and re.search(r"studyguide/sn25-v\d+\.js", src):
+        above = re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", " ", body[:h1.start()], flags=re.S | re.I)
+        mover = re.search(r"getElementById\(\s*['\"]intro-note['\"]\s*\).*?insertBefore", src, re.S)
+        stray = []
+        for m in re.finditer(r"<(p|ul|ol|div|table|blockquote)\b([^>]*)>", above, re.I):
+            if re.search(r'class="[^"]*\bdate\b', m.group(2)):
+                continue
+            if re.search(r'\bid="intro-note"', m.group(2)) and mover:
+                continue
+            if re.search(r'\bid="sticky-header"', m.group(2)):
+                continue
+            stray.append(m)
+        if stray:
+            words = " ".join(re.sub(r"<[^>]+>", " ", above[stray[0].start():]).split())[:70]
+            how = ("add the intro-note script to the head, after sn25-v2.js" if re.search(r'id="intro-note"', above)
+                   else 'wrap it as <p id="intro-note"><i>...</i></p> and add the intro-note script to the head')
+            r.fail("toc", "text above the first <h1> renders above the table of contents; %s: %s..." % (how, words))
+
+    # An intro written as an all-italic paragraph directly under the first <h1>
+    # ("Recall that we left off last class...") belongs above it as the
+    # intro-note (Ian, 2026-11-30: "start doing that automatically");
+    # scripts/intro_note.py moves it.
+    h1u = re.search(r"<h1\b[^>]*>.*?</h1>\s*", body, re.S | re.I)
+    if h1u:
+        under = re.match(r"<p>\s*<(em|i)>((?:(?!</?(?:em|i)>).)*?)</\1>\s*</p>", body[h1u.end():], re.S)
+        if under:
+            words = " ".join(re.sub(r"<[^>]+>", " ", under.group(2)).split())[:70]
+            r.fail("toc", "the intro sits under the first <h1>; it goes above it as the intro-note, "
+                          "under the contents (scripts/intro_note.py moves it): %s..." % words)
 
     if not block:
         if hs and not re.search(r"studyguide/sn25-v\d+\.js", src):
@@ -2039,9 +2086,16 @@ def visible_text(src, cfgs):
     return parts
 
 
+# "In this lecture, we will..." is how the notes Ian sends open a topic, and it is
+# fine (Ian, 2026-11-16). It is the lecture as a *source* that stays out: "the
+# lecture", "a lecture recording", "as the lecture showed".
+OWN_LECTURE = re.compile(r"\b(?:this|today's|today’s) lecture\b", re.I)
+
+
 def check_source(src, cfgs, r):
     hits = {}
     for t in visible_text(src, cfgs):
+        t = OWN_LECTURE.sub(" ", t)
         probes = ([(r"\b" + re.escape(w) + r"\w*\b", w) for w in SOURCE_NOUNS]
                   + [(r"\b" + re.escape(w) + r"\b", w) for w in SOURCE_PHRASES]
                   + [(r"\b" + pat, w) for pat, w in SOURCE_GUARDED])
@@ -2077,6 +2131,13 @@ def check_dates(src, r, source=None):
     not in the output is a defect, and fails.
     """
     mine = [t.strip() for t in DATE_RE.findall(src)]
+    # A day that opens with a new <h1> puts its pill directly before that heading and its lead-in paragraph
+    # under it (Ian, 2026-12-02). The pill floats right, so a lead-in left between pill and heading wraps
+    # round it and the date reads as sitting mid-text. The first day's intro-note is exempt.
+    for m in re.finditer(r'<p class="date">([^<]*)</p>\s*((?:<p(?![^>]*(?:intro-note|class="date"))[^>]*>(?:(?!</p>).)*</p>\s*)+)<h1\b',
+                         src, re.S):
+        r.warn("dates", "%r sits above a lead-in paragraph rather than its <h1>: put the date, then the "
+                        "heading, then the lead-in" % m.group(1).strip())
     if source is None:
         if not mine:
             r.warn("dates", "no <p class=\"date\"> line in this file -- if it "

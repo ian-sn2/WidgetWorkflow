@@ -1,0 +1,11 @@
+{
+  "note": "GEB3373 Exam 3 Current Events through 12/2/26. The Full is the delivered Dec02 Full (portraits included); the Balanced and Concise are the API's (source/API-*.html) fixed to the house rules.",
+  "steps": [
+    ["scripts/geb3373/current_events_editions.py", "{source}", "{out}"]
+  ],
+  "outputs": [
+    "GEB3373-263-Exam3-CurrentEvents-Dec02-Full.html",
+    "GEB3373-263-Exam3-CurrentEvents-Dec02-Balanced.html",
+    "GEB3373-263-Exam3-CurrentEvents-Dec02-Concise.html"
+  ]
+}

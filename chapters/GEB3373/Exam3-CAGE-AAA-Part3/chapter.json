@@ -1,0 +1,10 @@
+{
+  "note": "GEB3373 Exam 3, Intro to the CAGE and AAA Frameworks (Part 3). The Full is the delivered page with the three infographics; the Balanced and Concise are the API's (source/API-*.html) fixed to the house rules, the Concise put back on the Full's headings (2026-12-02).",
+  "steps": [
+    ["scripts/geb3373/cage_part3_editions.py", "{source}", "{out}"]
+  ],
+  "outputs": [
+    "GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Balanced.html",
+    "GEB3373-263-Exam3-CAGEandAAAFrameworks-Part3-Concise.html"
+  ]
+}

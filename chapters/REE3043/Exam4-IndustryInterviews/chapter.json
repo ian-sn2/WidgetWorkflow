@@ -1,0 +1,11 @@
+{
+  "note": "REE3043 Exam 4 Industry Interviews (Joe Brady, Keith Schantz). The Full is the delivered reformat; the Balanced and Concise are the API's (source/API-*.html) fixed to the house rules.",
+  "steps": [
+    ["scripts/ree3043/industry_editions.py", "{source}", "{out}"]
+  ],
+  "outputs": [
+    "REE3043-263-Exam4-Industry-Interviews-Full.html",
+    "REE3043-263-Exam4-Industry-Interviews-Balanced.html",
+    "REE3043-263-Exam4-Industry-Interviews-Concise.html"
+  ]
+}

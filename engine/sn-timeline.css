@@ -1,0 +1,90 @@
+/* sn-timeline v1.2 -- an interactive timeline for Smokin' Notes pages (Ian, 2026-12-02).
+   Era bands on a dated track, event markers that can be clicked, stepped or played, a detail card beside a
+   running-stats panel. Horizontal at every width. Scoped to .sntl and shielded from the house stylesheet. */
+.sntl { --tl-navy: #13244b; --tl-blue: #1d4ed8; --tl-ink: #1f2937; --tl-mute: #6b7280; --tl-line: #cbd5e1;
+  --tl-card: #ffffff; --tl-bg: #f5f8ff; --tl-acc: #1d4ed8;
+  width: 78%; margin: 20px auto; padding: 12px 16px 12px; box-sizing: border-box; background: var(--tl-bg);
+  border: 1px solid #dbe4f5; border-radius: 14px; font-family: "Red Hat Display", system-ui, sans-serif;
+  color: var(--tl-ink); position: relative; }
+.sntl * { box-sizing: border-box; }
+@media (max-width: 600px) { .sntl { width: 100%; padding: 10px 10px; } }
+.sntl .sntl-title { font-size: 19px; font-weight: 800; color: var(--tl-navy); margin: 0; line-height: 1.2; }
+.sntl .sntl-lede { font-size: 13.5px; color: var(--tl-mute); margin: 2px 0 0; line-height: 1.35; }
+.sntl .sntl-kicker { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tl-blue); margin-right: 8px; }
+
+/* the track */
+.sntl .sntl-scroll { overflow-x: auto; overflow-y: hidden; margin: 8px -4px 4px; padding: 0 4px; scrollbar-width: thin; }
+.sntl .sntl-stage { position: relative; height: 172px; outline: none; }
+.sntl .sntl-stage:focus-visible { box-shadow: 0 0 0 3px rgba(29,78,216,.35); border-radius: 10px; }
+.sntl .sntl-era { position: absolute; top: 0; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; padding: 0 4px; overflow: hidden; white-space: nowrap;
+  background: #e6ebf4; color: #475569; transition: background .3s, color .3s, box-shadow .3s; }
+.sntl .sntl-era.on { background: var(--tl-acc); color: #fff; box-shadow: 0 2px 6px rgba(19,36,75,.2); }
+.sntl .sntl-era span { white-space: nowrap; }
+.sntl .sntl-espan { fill: var(--tl-acc); opacity: 0; transition: opacity .3s, fill .3s; }
+.sntl .sntl-espan.on { opacity: .14; }
+.sntl svg.sntl-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sntl .sntl-axis { stroke: var(--tl-line); stroke-width: 4; stroke-linecap: round; }
+.sntl .sntl-prog { stroke: var(--tl-acc); stroke-width: 4; stroke-linecap: round; transition: all .55s cubic-bezier(.2,.8,.2,1); }
+.sntl .sntl-stem { fill: none; stroke-linejoin: round; stroke: #94a3b8; stroke-width: 1.4; stroke-dasharray: 3 3; transition: stroke .3s; }
+.sntl .sntl-stem.past { stroke: var(--tl-acc); opacity: .55; }
+.sntl .sntl-stem.cur { stroke: var(--tl-acc); opacity: 1; stroke-dasharray: none; stroke-width: 2; }
+.sntl .sntl-tick { stroke: #94a3b8; stroke-width: 1.5; }
+.sntl .sntl-dot { fill: #fff; stroke: #94a3b8; stroke-width: 2; transition: all .3s; }
+.sntl .sntl-dot.past { fill: var(--tl-acc); stroke: var(--tl-acc); }
+.sntl .sntl-brk { stroke: var(--tl-bg); stroke-width: 7; }
+.sntl .sntl-brk2 { stroke: #94a3b8; stroke-width: 1.6; fill: none; }
+.sntl .sntl-year { position: absolute; top: 157px; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--tl-mute); white-space: nowrap; line-height: 14px; }
+.sntl button.sntl-node { position: absolute; width: 32px; height: 32px; margin: 0; padding: 0; border-radius: 50%;
+  border: 2px solid #94a3b8; background: #fff; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transform: translate(-50%, -50%); transition: transform .25s, background .25s, border-color .25s, color .25s, box-shadow .25s;
+  box-shadow: 0 2px 6px rgba(15,23,42,.08); font: inherit; line-height: 1; min-height: 0; min-width: 0; z-index: 1; }
+.sntl button.sntl-node::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }  /* 44px tap target */
+.sntl button.sntl-node:hover { border-color: var(--tl-acc); color: var(--tl-acc); transform: translate(-50%, -50%) scale(1.08); }
+.sntl button.sntl-node.past { border-color: var(--tl-acc); color: var(--tl-acc); }
+.sntl button.sntl-node.cur { background: var(--tl-acc); border-color: var(--tl-acc); color: #fff; transform: translate(-50%, -50%) scale(1.2);
+  box-shadow: 0 0 0 4px rgba(29,78,216,.16), 0 4px 10px rgba(29,78,216,.28); z-index: 2; }
+.sntl button.sntl-node svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sntl .sntl-nlabel { position: absolute; transform: translate(-50%, 0); font-size: 11px; font-weight: 700; color: var(--tl-mute);
+  white-space: nowrap; pointer-events: none; transition: color .25s; line-height: 14px; }
+.sntl .sntl-nlabel.cur { color: var(--tl-acc); }
+
+/* the foot: card beside stats and controls */
+.sntl .sntl-foot { display: flex; gap: 10px; align-items: stretch; }
+.sntl.sntl-narrow .sntl-foot { flex-direction: column; }
+.sntl .sntl-card { flex: 1 1 auto; min-width: 0; background: var(--tl-card); border-radius: 10px; border: 1px solid #e2e8f0;
+  padding: 9px 14px 11px 16px; position: relative; overflow: hidden; }
+.sntl .sntl-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tl-acc); }
+.sntl .sntl-card-in { animation: sntl-in .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes sntl-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sntl * { transition: none !important; animation: none !important; } }
+.sntl .sntl-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sntl .sntl-date { font-size: 17px; font-weight: 800; color: var(--tl-navy); }
+.sntl .sntl-chip { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.sntl .sntl-count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--tl-mute); }
+.sntl .sntl-etitle { font-size: 15px; font-weight: 800; color: var(--tl-ink); margin: 2px 0 2px; }
+.sntl .sntl-etext { font-size: 14px; line-height: 1.45; margin: 0; color: #374151; }
+.sntl .sntl-fig { display: inline-block; font-weight: 800; font-size: 12.5px; color: var(--tl-acc); background: #eef3ff; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+.sntl .sntl-pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; }
+.sntl .sntl-pbar i { display: block; height: 100%; width: 0; background: var(--tl-acc); }
+.sntl.playing .sntl-pbar i { animation: sntl-fill var(--tl-dwell, 4s) linear; }
+@keyframes sntl-fill { from { width: 0; } to { width: 100%; } }
+
+.sntl .sntl-side { flex: 0 0 232px; display: flex; flex-direction: column; gap: 8px; }
+.sntl.sntl-narrow .sntl-side { flex: none; }
+.sntl .sntl-stats { flex: 1 1 auto; background: var(--tl-navy); color: #fff; border-radius: 10px; padding: 7px 11px 8px;
+  display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.sntl .sntl-stat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sntl .sntl-stat-label { font-size: 11.5px; font-weight: 600; opacity: .8; }
+.sntl .sntl-stat-val { font-size: 16px; font-weight: 800; white-space: nowrap; transition: color .3s; }
+.sntl .sntl-stat-val.bump { color: #ffd166; }
+.sntl .sntl-stat-bar { height: 4px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; margin-top: 3px; }
+.sntl .sntl-stat-fill { height: 100%; width: 0; border-radius: 3px; background: #60a5fa; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.sntl .sntl-stat-note { font-size: 11px; opacity: .7; margin-top: 2px; line-height: 1.25; }
+.sntl .sntl-stat-note:empty { display: none; }
+.sntl .sntl-ctrl { display: flex; gap: 6px; }
+.sntl .sntl-ctrl button { flex: 1 1 auto; min-width: 44px; min-height: 44px; border-radius: 9px; border: 1.5px solid var(--tl-navy); background: #fff;
+  color: var(--tl-navy); font: 700 14px "Red Hat Display", system-ui, sans-serif; padding: 0 10px; cursor: pointer; margin: 0; }
+.sntl .sntl-ctrl button:hover:not(:disabled) { background: var(--tl-navy); color: #fff; }
+.sntl .sntl-ctrl button:disabled { opacity: .4; cursor: default; }
+.sntl .sntl-ctrl .sntl-play { background: var(--tl-navy); color: #fff; flex: 2 1 auto; }

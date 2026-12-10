@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 19 - Investment Decisions - NPV and IRR</title>
+    <link rel="stylesheet" href="https://smokinnotes.s3.us-east-1.amazonaws.com/content/sn25-v5.css">
+    <script>
+    MathJax = {
+        tex: {
+            displayMath: [['\\[','\\]']],
+            inlineMath: [['\\(','\\)']]
+        }
+    };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <script src="https://smokinnotes.s3.us-east-1.amazonaws.com/content/sn25-v5.js"></script>
+<style>
+/* HP 10bII+ interactive calculator widget — hp10bii.css */
+
+.hp-widget {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+  margin: 22px 0;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: #222;
+  --hp-orange: #f08a3c;
+  --hp-blue: #6fc0e6;
+  --hp-body: #19191b;
+  --hp-key: #2c2c2f;
+  --hp-lcd: #a9b78e;
+  --hp-lcd-ink: #1a2417;
+}
+.hp-widget.hp-hl-only { display: block; width: 258px; margin: 18px auto; float: none; }
+.hp-widget * { box-sizing: border-box; }
+
+/* ---------- calculator body ---------- */
+.hp-calc {
+  flex: 0 0 258px;
+  width: 258px !important;
+  max-width: 258px;
+  background: var(--hp-body);
+  border-radius: 14px 14px 10px 10px;
+  padding: 0 10px 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.35), inset 0 0 0 1px #3a3a3d;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hp-hl-only .hp-calc { width: 258px; }
+.hp-bezel {
+  background: linear-gradient(#d5d8dc, #b7babf);
+  margin: 0 -10px 10px;
+  padding: 9px 12px 10px;
+  border-radius: 14px 14px 0 0;
+}
+.hp-brand {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  color: #2a2a2c; font-size: 11.5px; line-height: 1.15; margin-bottom: 7px; font-weight: 600;
+}
+.hp-brand small { display: block; font-size: 8.5px; font-weight: 500; }
+.hp-lcd {
+  background: var(--hp-lcd);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px #7f8b6b, inset 0 3px 6px rgba(0,0,0,.35);
+  padding: 4px 8px 5px;
+  height: 52px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  color: var(--hp-lcd-ink);
+}
+.hp-lcd-top { display: flex; gap: 8px; font-size: 8px; height: 10px; letter-spacing: .5px; font-weight: 600; }
+.hp-lcd-top .hp-ann { visibility: hidden; }
+.hp-lcd-top .hp-ann.on { visibility: visible; }
+.hp-lcd-top .hp-ann.sh-o { color: #8a4a12; }
+.hp-lcd-top .hp-ann.sh-b { color: #1c4f73; }
+.hp-lcd-num {
+  font-family: "DejaVu Sans Mono", "Menlo", "Consolas", monospace;
+  font-size: 23px; font-weight: 700; text-align: right; letter-spacing: 1px;
+  white-space: nowrap; overflow: hidden; line-height: 1;
+  transform: skewX(-6deg);
+}
+.hp-lcd-bot { display: flex; justify-content: flex-end; gap: 9px; font-size: 7.5px; height: 9px; font-weight: 600; }
+.hp-lcd-bot .hp-ann { visibility: hidden; }
+.hp-lcd-bot .hp-ann.on { visibility: visible; }
+
+.hp-keys { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 6px; row-gap: 2px; }
+.hp-k { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.hp-k .hp-up {
+  font-size: 7.5px; color: var(--hp-blue); height: 11px; line-height: 11px;
+  white-space: nowrap; letter-spacing: .2px; font-weight: 600;
+}
+.hp-k button {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; height: 31px; margin: 0; padding: 2px 0 1px;
+  border: 1px solid #45454a; border-bottom-color: #0a0a0a;
+  border-radius: 7px; background: var(--hp-key); color: #fff;
+  font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  cursor: pointer;
+  transition: background .08s, transform .05s;
+}
+.hp-k button .hp-dn { font-size: 7px; color: var(--hp-orange); font-weight: 700; letter-spacing: .1px; }
+.hp-k button:hover { background: #3a3a3e; }
+.hp-k button:active, .hp-k button.hp-press { background: #55555b; transform: translateY(1px); }
+.hp-k button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.hp-k button.hp-lit { background: #fff; color: #111; border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.hp-k button.hp-lit .hp-dn { color: #c45d12; }
+.hp-k button.hp-glow { box-shadow: 0 0 0 3px #ffd23f; border-color: #ffd23f; animation: hp-pulse 1.4s ease-in-out infinite; }
+@keyframes hp-pulse { 50% { box-shadow: 0 0 0 5px rgba(255,210,63,.35); } }
+@media (prefers-reduced-motion: reduce) { .hp-k button.hp-glow { animation: none; } }
+.hp-k button.hp-shift-b { background: var(--hp-blue); color: #123; }
+.hp-k button.hp-shift-o { background: var(--hp-orange); color: #321; }
+.hp-k button.hp-shift-b.hp-lit, .hp-k button.hp-shift-o.hp-lit { background: #fff; }
+.hp-k button.hp-shift-b.hp-on { box-shadow: 0 0 0 2px #fff; }
+.hp-k button.hp-shift-o.hp-on { box-shadow: 0 0 0 2px #fff; }
+.hp-k .hp-arrow { font-size: 15px; line-height: 12px; }
+.hp-bracket {
+  grid-column: 1 / -1; height: 9px; margin-top: 3px;
+  color: var(--hp-blue); font-size: 7px; font-weight: 600; text-align: center; line-height: 9px;
+  position: relative;
+}
+.hp-bracket::before, .hp-bracket::after {
+  content: ""; position: absolute; top: 4px; height: 1px; background: var(--hp-blue); opacity: .8;
+}
+.hp-bracket.hp-br1::before { left: 8px; right: 60%; } .hp-bracket.hp-br1::after { left: 58%; right: 8px; }
+.hp-bracket.hp-br2::before { left: 22%; width: 12%; } .hp-bracket.hp-br2::after { left: 47%; width: 12%; }
+.hp-k.hp-blank { visibility: hidden; }
+.hp-widget.hp-static .hp-k button { cursor: default; }
+.hp-widget.hp-static .hp-k button:hover { background: var(--hp-key); }
+.hp-widget.hp-static .hp-k button.hp-shift-b:hover { background: var(--hp-blue); }
+.hp-widget.hp-static .hp-k button.hp-shift-o:hover { background: var(--hp-orange); }
+
+/* ---------- side panel ---------- */
+.hp-side { flex: 1 1 260px; min-width: 0; font-size: 14px; line-height: 1.45; }
+.hp-tl { display: block; width: 100%; height: auto; margin-bottom: 8px; }
+.hp-regs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+.hp-regs > div {
+  background: #f1f1ee; border-radius: 6px; padding: 5px 7px 6px; font-size: 11px; color: #666;
+  border: 1px solid #e3e3df; transition: background .2s, border-color .2s;
+}
+.hp-regs b { display: block; font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 12.5px; color: #222; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-regs > div.hp-stored { background: #e4f0f8; border-color: #9ccbe6; }
+.hp-regs > div.hp-solved { background: var(--hp-lcd); border-color: #7f8b6b; }
+.hp-regs > div.hp-solved b { color: var(--hp-lcd-ink); }
+.hp-regs.hp-cf { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+
+.hp-strip { display: flex; flex-wrap: wrap; gap: 4px 5px; margin-bottom: 10px; }
+.hp-strip .hp-grp { display: inline-flex; gap: 3px; padding: 3px 5px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; }
+.hp-strip .hp-grp:hover { border-color: #ccc; }
+.hp-strip .hp-grp.cur { background: #fff6e0; border-color: #f0b46b; }
+.hp-strip .hp-grp.done { opacity: .55; }
+.hp-strip .hp-grp.cur.done { opacity: 1; }
+.hp-strip kbd {
+  display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 4px; text-align: center;
+  background: #2c2c2f; color: #fff; font: 600 10.5px/1.5 "Helvetica Neue", Arial, sans-serif; border: 1px solid #000;
+}
+.hp-strip kbd.o { background: var(--hp-orange); color: #321; border-color: #b8641f; }
+.hp-strip kbd.b { background: var(--hp-blue); color: #123; border-color: #3f8fb3; }
+.hp-strip kbd.o::after, .hp-strip kbd.b::after { content: "\21B1"; }
+.hp-strip kbd.fn { background: #fff; color: #222; border-color: #999; }
+
+.hp-caption { min-height: 64px; margin-bottom: 8px; }
+.hp-caption .hp-res { font-weight: 700; }
+.hp-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hp-controls button {
+  appearance: none; font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 6px;
+  border: 1px solid #b9b9b4; background: #fff; color: #222; cursor: pointer;
+}
+.hp-controls button:hover { background: #f3f3f0; }
+.hp-controls button:focus-visible { outline: 2px solid #2b6cb0; outline-offset: 1px; }
+.hp-controls button.hp-play { background: var(--hp-orange); border-color: #c46a24; color: #201000; font-weight: 700; }
+.hp-controls button.hp-play:hover { background: #f79a54; }
+.hp-controls .hp-prog { font-size: 12px; color: #777; margin-left: 4px; }
+.hp-hint { font-size: 12px; color: #777; margin-top: 8px; }
+
+@media (max-width: 640px) {
+  .hp-widget { flex-direction: column; gap: 14px; }
+  .hp-calc { flex-basis: auto; }
+  .hp-side { width: 100%; flex-basis: auto; }
+  .hp-regs { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+  .hp-controls button { padding: 7px 12px; }
+  .hp-strip .hp-grp { padding: 5px 6px; }
+  .hp-strip kbd { font-size: 12px; padding: 2px 6px; }
+}
+@media print {
+  .hp-controls, .hp-hint { display: none; }
+}
+
+</style>
+</head>
+<body>
+
+<p class="date">Monday, 11/30/26</p>
+
+<h1>Introduction</h1>
+
+<p>In the previous section, we focused on ratios, multipliers, and other measures that rely only on the projection of the first-year net operating income. Examples include the capitalization rate and the effective gross income multiplier. Equity investors use these quantitative measures and rules of thumb to decide whether to invest or not, and at what price. Lenders use these quantitative measures and rules of thumb to determine whether to make a loan and how big of a loan to make. These measures are easy to calculate and understand, but they fail to consider the property's income-producing ability after the first year. This major downfall can lead to faulty valuations. Sophisticated investors typically use these single-year measures to screen potential acquisitions, and then apply a full discounted cash flow analysis to the few that pass.</p>
+
+<p>For example, suppose that a property will require significant capital expenditures (such as a roof or new air conditioning system) after the first year. The first-year NOI wouldn't incorporate this information, so valuation methods that rely only on the first-year NOI would produce a valuation that is too high (and a capitalization rate that is too low). In reality, the seller might have to lower the price (thereby increasing the capitalization rate) in order to compensate for these future capital expenditures.</p>
+
+<p>Multiyear discounted cash flow (DCF) valuation is potentially more accurate than valuation based on single-year measures, but it is also more complicated because it requires an assessment of the following:</p>
+
+<ul>
+    <li>The buyer's holding period</li>
+    <li>The net operating income for every year during the buyer's holding period</li>
+    <li>The net cash flow from the sale of the property after the holding period</li>
+    <li>The appropriate rate of return at which to discount future cash flows</li>
+</ul>
+
+<h1>Investment Valuation Using Discounted Cash Flow Models</h1>
+
+<p>A discounted cash flow analysis of commercial real estate has three parts: a year-by-year forecast of the cash flows the property will produce while the investor owns it, a forecast of what the investor will net when the property is sold, and a discount rate that converts all of those future amounts into a value today.</p>
+
+<p>We typically use a long projection period—normally, <strong>10 years</strong>—when performing a discounted cash flow valuation of income-producing property. Even if the investor only expects to hold the property for a few years, he or she should attempt to project its income-producing potential for the next 10 years because the market value (and terminal cash flow) when the investor sells the property will ultimately depend on these future cash flows. Many commercial properties have long-term leases that make these kinds of long-term predictions possible. Even over a 10-year horizon, the cash flow from the sale typically accounts for half or more of the total present value, so the assumptions behind the estimated sale price are critical.</p>
+
+<p>Even though the standard holding period is 10 years, your textbook uses a 5-year holding period in its examples to make the calculations simpler and more manageable.</p>
+
+<h2>Centre Point Example</h2>
+
+<p>Recall the Centre Point example, which we've been considering throughout the course. The spreadsheet below is a pro forma that shows the expected cash flows for the next 6 years:</p>
+
+<img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-01-centrepoint-proforma-spreadsheet.png" alt="Centre Point pro forma spreadsheet showing projected cash flows for 6 years with assumptions for rental revenue growth vacancy rates operating expenses and capital expenditures" class="image-wide-100 content-image" loading="lazy" width="auto" height="auto" />
+
+<p>This spreadsheet makes the following assumptions:</p>
+
+<ul>
+    <li>Market rents will increase by 3% per year.</li>
+    <li>Vacancy and collection losses will be 10% per year.</li>
+    <li>Operating expenses are 40% of effective gross income.</li>
+    <li>Capital expenditures are 5% of effective gross income.</li>
+    <li>The expected holding period is 5 years.</li>
+    <li>Selling expenses are 4% of the sale price.</li>
+</ul>
+
+<p>Many of these assumptions are overly simplistic. For example, the assumption that market rents will increase by 3% per year ignores the fact that existing tenants may have long-term leases that prevent their <em>contract rents</em> from increasing every year. In the real world, most tenants have multi-year leases that fix their rent, so contract rents—not market rents—should be used to estimate cash flows for these tenants. (The distinction between market rents and contract rents is less important for multifamily apartment complexes, where the leases do typically renew every year.) In a real pro forma, the analyst would forecast the rent for each of Centre Point's eight suites separately, based on the lease in place for each one, and then add them up.</p>
+
+<p>Note that we have to project NOI through Year 6 because the residual value is calculated as the expected net operating income in Year 6 divided by the "going-out" cap rate:</p>
+
+\[
+V_5 = \frac{\text{NOI}_6}{R_t} = \frac{\$103,291}{0.0875} = \$1,180,469
+\]
+
+<p>The "going-out" cap rate (\(R_t\)) is also called the terminal capitalization rate. The going-out cap rate is usually higher than the going-in cap rate because a property's ability to produce income declines as it ages. (You would be given this rate in an exam problem.)</p>
+
+<p>After subtracting the selling expenses—4% of the sale price or $47,219—this leaves expected net sale proceeds of $1,133,250.</p>
+
+<h2>Calculating Before-Tax Cash Flows and Before-Tax Equity Reversion</h2>
+
+<p>Now that we have made these calculations, we need to consider the impact of <strong>leverage</strong>, or the use of mortgage debt, on the investor's available cash flows. Every investor's mortgage financing assumptions will differ. Again, we will make the following assumptions:</p>
+
+<ul>
+    <li>A purchase price of $1,056,000</li>
+    <li>A 75% LTV loan ($792,000)</li>
+    <li>An annual mortgage interest rate of 6.5%</li>
+    <li>A loan term and amortization period of 30 years and monthly payments</li>
+    <li>Up-front financing costs of 3% of the loan amount (or $23,760)</li>
+</ul>
+
+<p>Up-front financing costs reduce the <strong>net loan proceeds</strong> to $792,000 − $23,760 = $768,240. The investor's down payment, which is the purchase price minus the net loan proceeds, is calculated as follows:</p>
+
+\[
+\text{Down Payment} = \text{Purchase price} - \text{Debt financing} + \text{Up-front costs}
+\]
+\[
+\text{Down Payment} = \$1,056,000 - \$792,000 + \$23,760 = \$287,760
+\]
+
+<p>We determine the monthly payment for this fully amortizing loan as follows:</p>
+
+<div class="hp10bii" data-n="360" data-iyr="6.5/12" data-pv="-792000" data-fv="0" data-solve="PMT" data-period="month"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-02-calculator-monthly-payment.png" alt="Financial calculator display showing inputs for calculating monthly mortgage payment with N equals 360 I/YR equals 6.5 divided by 12 PV equals negative 792000 and result of 5005.98" class="image-wide-70 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+<p>Therefore, the <em>annual</em> mortgage payment is \(12 \times \$5,005.98 = \$60,072\).</p>
+
+<p>The annual NOIs and the net sale proceeds are <strong>unlevered cash flows</strong>: they show what the property itself produces, before anything is paid to a lender. <strong>Levered cash flows</strong> are what is left for the equity investor after the lender has been paid. (If the buyer uses any debt financing at all, levered cash flows will always be lower than unlevered cash flows.)</p>
+
+<p>Because the mortgage is secured by the property, the lender is paid before the owner. For this reason, the equity investor is said to hold a <em>residual claim</em> on the cash flow stream. That is, the equity investor is paid only after operating expenses, capital expenditures, taxes, and the mortgage payment have been covered.</p>
+
+<p>The <strong>before-tax cash flows (BTCFs)</strong> are calculated by subtracting the annual mortgage payment from the net operating income from that year. (For this reason, before-tax cash flows are considered levered cash flows.)</p>
+
+<p>Recall that the debt service on the loan is $60,072 per year. The before-tax cash flow for each period can be calculated as follows:</p>
+
+<table>
+    <tr>
+        <th></th>
+        <th>Year 1</th>
+        <th>Year 2</th>
+        <th>Year 3</th>
+        <th>Year 4</th>
+        <th>Year 5</th>
+    </tr>
+    <tr>
+        <td>NOI</td>
+        <td>$89,100</td>
+        <td>$91,773</td>
+        <td>$94,526</td>
+        <td>$97,362</td>
+        <td>$100,283</td>
+    </tr>
+    <tr>
+        <td>− Debt Service</td>
+        <td>$60,072</td>
+        <td>$60,072</td>
+        <td>$60,072</td>
+        <td>$60,072</td>
+        <td>$60,072</td>
+    </tr>
+    <tr>
+        <td><b>= BTCF</b></td>
+        <td><b>$29,028</b></td>
+        <td><b>$31,701</b></td>
+        <td><b>$34,454</b></td>
+        <td><b>$37,290</b></td>
+        <td><b>$40,211</b></td>
+    </tr>
+</table>
+
+<p>Because this loan is amortized over 30 years, there will be a large outstanding loan balance when the investor sells it at the end of the five-year holding period. The <strong>before-tax equity reversion (BTER)</strong> is the selling price at the end of the holding period (less selling expenses) minus the remaining mortgage balance. It is simply the before-tax cash flow from the sale.</p>
+
+<p>You should remember how to calculate the remaining mortgage balance after 5 years from earlier in the course. For a level-payment loan, the mortgage balance at any point in time is the present value (at that time) of future payments, discounted at the contract interest rate. After 5 years, there will be 25 years (or 300 months) left in the mortgage, so the remaining mortgage balance can be calculated as follows:</p>
+
+<div class="hp10bii" data-n="300" data-iyr="6.5/12" data-pmt="-5005.98" data-fv="0" data-solve="PV" data-period="month"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-03-calculator-remaining-balance.png" alt="Financial calculator display showing inputs for calculating remaining mortgage balance with N equals 300 I/YR equals 6.5 divided by 12 PMT equals negative 5005.98 and result of 741399.13" class="image-wide-70 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+<p>Therefore, the remaining mortgage balance at the end of year 5 is $741,399.</p>
+
+<p>The BTER is calculated as follows:</p>
+
+\[
+\text{BTER} = \text{Net sale proceeds} - \text{Remaining mortgage balance}
+\]
+\[
+\text{BTER} = \$1,133,250 - \$741,399 = \$391,851
+\]
+
+<p>We can also use these numbers to find the loan's <strong>effective borrowing cost</strong> over the five-year holding period, which we will need later when we look at leverage. The borrower nets $768,240 at closing, pays $5,005.98 per month for 60 months, and then pays off the $741,399 balance:</p>
+
+<p>60 [N]; 768,240 [PV]; −5,005.98 [PMT]; −741,399 [FV]; solve for [I/YR]</p>
+
+<div class="hp10bii" data-n="60" data-pv="768240" data-pmt="-5005.98" data-fv="-741399" data-solve="I/YR" data-order="N,PV,PMT,FV" data-period="month" data-note="Multiply this monthly rate by 12 to get the annual effective borrowing cost of about 7.24%."></div>
+
+<p>The calculator returns a monthly rate of 0.6031%. Multiplying by 12 gives an effective borrowing cost of about 7.24%, compared with the 6.5% contract rate. The difference comes from the up-front financing costs.</p>
+
+<h2>Calculating the Net Present Value</h2>
+
+<p>Recall that the <strong>net present value (NPV)</strong> of an investment is the difference between the present value of the cash inflows and the present value of the cash outflows:</p>
+
+\[
+\text{NPV} = \text{PV}_{\text{inflows}} - \text{PV}_{\text{outflows}}
+\]
+
+<p>An investment decision is worthwhile—assuming the investor has adequate capital resources—when the net present value of an investment is positive.</p>
+
+<p>In this case, the present value of the cash outflows is simply the amount of the equity down payment that the investor must make—$287,760. The present value of the cash inflows is determined by discounting the annual before-tax cash flows and before-tax equity reversion back to present value at an appropriate discount rate.</p>
+
+<p>The appropriate discount rate depends on the investor's cost of capital and risk premium. Different investors have different costs of capital, and they have different risk profiles. For this reason, the discount rate used by one investor might differ substantially from the discount rate used by another investor.</p>
+
+<p>Note that the appropriate discount rate for levered cash flows is higher than the appropriate discount rate for unlevered cash flows because levered cash flows are riskier. The use of leverage increases the risk of default, and it also increases the variability of the investor's return on equity.</p>
+
+<p>Let's suppose that an appropriate discount rate for the levered cash flows in this case is 14%, compared with 10% for the unlevered cash flows. The table below shows the total before-tax cash flows (including the equity reversion in Year 5):</p>
+
+<table>
+    <tr>
+        <th colspan="2">Total Before-Tax Cash Flows<br>(Including Equity Reversion)</th>
+    </tr>
+    <tr>
+        <td>Year 0</td>
+        <td>−$287,760</td>
+    </tr>
+    <tr>
+        <td>Year 1</td>
+        <td>$29,028</td>
+    </tr>
+    <tr>
+        <td>Year 2</td>
+        <td>$31,701</td>
+    </tr>
+    <tr>
+        <td>Year 3</td>
+        <td>$34,454</td>
+    </tr>
+    <tr>
+        <td>Year 4</td>
+        <td>$37,290</td>
+    </tr>
+    <tr>
+        <td>Year 5</td>
+        <td>$432,062</td>
+    </tr>
+</table>
+
+<p>Here, we assume (for simplicity) that all of these cash flows occur in one lump sum at the end of the year. Obviously, this is just an assumption. Properties earn income periodically throughout the year.</p>
+
+<p>Note that the −$287,760 in Year 0 is negative because it represents a cash outflow—the equity down payment that the investor must come up with when buying the property. The $432,062 in Year 5 includes two things: (1) The $40,211 in cash flow from the difference between the property's net operating income and the debt service, and (2) the $391,851 before-tax equity reversion upon the sale of the property.</p>
+
+<p>First, we can find the <em>present value</em> of the cash inflows alone by entering 0 as the Year 0 cash flow:</p>
+
+<p>[Shift] [C All]<br>
+0 [CF<sub>j</sub>]<br>
+29028 [CF<sub>j</sub>]<br>
+31701 [CF<sub>j</sub>]<br>
+34454 [CF<sub>j</sub>]<br>
+37290 [CF<sub>j</sub>]<br>
+432062 [CF<sub>j</sub>]<br>
+14 [I/YR]<br>
+[Shift] [NPV]</p>
+
+<div class="hp10bii-cf" data-cf="0,29028,31701,34454,37290,432062" data-iyr="14" data-solve="NPV"></div>
+
+<p>The present value of the levered cash flows is about $319,590. (The textbook shows $319,591 because it rounds each year's present value.) Even though you press the NPV key, this is a present value problem, not a net present value problem, because there is no cash outflow at Time 0. Read each exam question carefully to see which of the two it is asking for.</p>
+
+<p>To find the <em>net</em> present value, we enter the −$287,760 equity investment as the Year 0 cash flow instead:</p>
+
+<p>[Shift] [C All]<br>
+−287760 [CF<sub>j</sub>]<br>
+29028 [CF<sub>j</sub>]<br>
+31701 [CF<sub>j</sub>]<br>
+34454 [CF<sub>j</sub>]<br>
+37290 [CF<sub>j</sub>]<br>
+432062 [CF<sub>j</sub>]<br>
+14 [I/YR]<br>
+[Shift] [NPV]</p>
+
+<div class="hp10bii-cf" data-cf="-287760,29028,31701,34454,37290,432062" data-iyr="14" data-solve="NPV"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-04-calculator-npv-calculation.png" alt="Financial calculator with cash flow inputs and NPV calculation showing result of 31829.65 with CFj and NPV buttons highlighted" class="image-wide-80 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+
+
+<p>The net present value is about $31,830, which equals the $319,590 present value of the inflows minus the $287,760 equity investment. (The textbook shows $31,831 due to rounding.) Because the net present value is positive, the investor should make this investment.</p>
+<p>This is a change in wealth, not a change in cash. At closing, the investor's cash actually falls by $287,760, but the right to the future cash flows is worth about $319,590 today, so the investor's wealth rises by the difference.</p>
+<p>In this case, we assumed that the investor's required internal rate of return—what we used to discount the cash flows—was 14%. We could easily calculate the net present value under different discount rates by entering different values for I/YR. For example, the NPV at a required IRR = 10% is $84,461, and the NPV at a required IRR = 20% is −$29,997. Note that the NPV declines as the required IRR increases. This makes sense: If the investor's required rate of return is higher, his or her discount rate will be higher, the present value of future cash flows will be lower, and the net present value of the project will be lower.</p>
+
+<p>Taking on any project with a positive NPV will increase your wealth and is therefore worthwhile. Of course, most people have limited resources, so they have to choose when presented with several potentially profitable projects.</p>
+
+<div class="other-box">
+    <h4>Where Do Discount Rates Come From?</h4>
+
+    <p>Recall from Chapter 14 that the investor's discount rate has two parts:</p>
+
+    \[
+    E(R_j) = R_f + RP_j
+    \]
+
+    <p>In this equation, \(E(R_j)\) is the expected or required return on the investment (which is the discount rate that the investor will use). \(R_f\) is the risk-free rate of return, and \(RP_j\) is the required risk premium for that particular property.</p>
+
+    <p>The risk-free rate of return is the return that the investor could achieve if he or she invested in U.S. Treasury securities with a maturity equal to the expected holding period on the property in question. This data is readily available and easily observable. The portion of the discount rate that is much more subjective and difficult to determine is the required risk premium for the particular property.</p>
+
+    <p>Attitudes about risk vary from investor to investor, so one investor's risk premium on a particular investment may be different from another's. Nevertheless, it is useful for investors to determine the risk premium that other investors, on average, require on similar investments. To do so, investors may consult the Real Estate Research Corporation's survey of real estate return expectations, which is published quarterly in the <em>Situs AMC Real Estate Report</em>.</p>
+
+    <p>Required returns vary because risk premiums vary: by property type, by market and submarket, and between existing properties and new development. They also rise with the amount of leverage used. For example, the required return on high-quality, relatively safe real estate investments is currently about 7% to 9%, while the required return on development projects might be 15% to 30% or more.</p>
+</div>
+
+<p>In class, Dr. Ling showed data that tracked the average investor's required unlevered return on high-quality apartment properties with a 10-year holding period, as well as the yield on 10-year U.S. Treasury securities. The difference between these two values is the average investor's risk premium on apartments with a 10-year holding period. For example, if the total required return was 7% and the yield on Treasury securities was 2%, the risk premium was 5%.</p>
+
+<p>This risk premium has varied over time. It fell in the years leading up to the financial crisis of 2007–08, which lowered discount rates and pushed property values up. It jumped during the crisis, fell sharply again in the early 2020s, and has edged up slightly in recent quarters. (These figures are for the very best apartments, in the very best markets, on an unlevered basis. Risk premiums are higher for other types of properties, and they are higher when leverage is used.)</p>
+
+<p>In the end, choosing a discount rate is a subjective process. Privately traded real estate has no formal model like those used to price publicly traded stocks, so investors rely on Treasury yields and on what other owners, appraisers, and investors say they require.</p>
+
+<h1>Calculating the Internal Rate of Return</h1>
+
+<p>A property's <em>actual</em> <strong>internal rate of return</strong> is the discount rate that would make the net present value of the investment zero. That is, it is the interest rate at which the present value of the cash inflows would equal the present value of the cash outflows. Internal rates of return are commonly used to compare different investment alternatives.</p>
+
+<p>We could calculate the internal rate of return for the Centre Point project by entering a series of cash flows and using −287,760 (a cash outflow) as our initial cash outflow and then pressing the IRR/YR button:</p>
+
+<p>[Shift] [C All]<br>
+−287,760 [CF<sub>j</sub>]<br>
+29,028 [CF<sub>j</sub>]<br>
+31,701 [CF<sub>j</sub>]<br>
+34,454 [CF<sub>j</sub>]<br>
+37,290 [CF<sub>j</sub>]<br>
+432,062 [CF<sub>j</sub>]<br>
+[Shift] [IRR/YR]</p>
+
+<div class="hp10bii-cf" data-cf="-287760,29028,31701,34454,37290,432062" data-solve="IRR"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-05-calculator-irr-calculation.png" alt="Financial calculator with cash flow inputs and IRR calculation showing result of 16.873 with IRR/YR button highlighted" class="image-wide-80 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+
+
+<p>The internal rate of return (or investment yield) on this project is 16.87%, which is greater than the investor's required return of 14%. Therefore, this is a profitable project for the investor. We could have predicted this: because the NPV is positive at a 14% discount rate, the IRR must be above 14%. Likewise, the negative NPV at 20% means the IRR is below 20%.</p>
+
+<h2>The Use of the Internal Rate of Return</h2>
+
+<p>In general, a project should be accepted if the going-in IRR (\(r\)) is greater than or equal to the investor's required return on equity projects of similar risk (\(y_e\)), and a project should be rejected if the going-in IRR is less than the investor's required returns on projects of similar risk. That is,</p>
+
+<p>If \(r \geq y_e\), accept the project.<br>
+If \(r < y_e\), reject the project.</p>
+
+<p>In the Centre Point example, the going-in IRR was 16.873%. If the investor's required rate of return is less than this, the project would be worthwhile. If the investor's required rate of return is greater than this, the project would not be worthwhile.</p>
+
+<p>Both the NPV approach and the IRR approach will produce the same conclusion as to whether to accept or reject the project. That is, NPV ≥ 0 when \(r \geq y_e\), so both tools would suggest that the project should be accepted.</p>
+
+<p>There are at least 3 technical problems associated with the use of the IRR as an investment criterion:</p>
+
+<ul>
+    <li>The IRR calculation builds in an assumption that every cash flow the investor receives can be reinvested to earn the IRR itself, which may not be realistic. (The NPV approach is better in this respect because it assumes that cash flows are reinvested at the investor's required rate of return.)</li>
+    <li>When several acceptable projects are <em>ranked</em>, the order by IRR can differ from the order by NPV. The NPV order is the one to trust because it always points to the project that adds the most to the investor's wealth.</li>
+    <li>A project can have more than one IRR if its cash flows switch sign more than once—for example, an initial outlay, several positive years, and then a negative year caused by a major renovation. (You wouldn't know this because your calculator only gives a single value for IRR.)</li>
+</ul>
+
+<p>Notwithstanding these technical problems—and even though the NPV approach is a better approach—the IRR approach is widely used to make comparisons among investment opportunities.</p>
+
+<p>Some investors also look at the <strong>equity multiple</strong>: the total cash an investment is expected to return divided by the equity invested. For Centre Point, the five BTCFs plus the BTER total about $564,500, and $564,500 ÷ $287,760 = 1.96. This measure is widely quoted, but it ignores the timing of the cash flows.</p>
+
+<h1>The Impact of Leverage on Expected Returns and Risk</h1>
+
+<p>Above, we considered a scenario in which 75% of the acquisition price was borrowed. In this case, the levered IRR was 16.87%. If we were to change the amount of leverage used, we would change the levered IRR. Specifically, the use of leverage will increase the levered IRR as long as the unlevered IRR is greater than the effective borrowing cost of the mortgage. (Recall that the unlevered IRR is the IRR that the investor would earn if he or she paid for the property in cash and did not use any debt financing.)</p>
+
+<p>In this case, the effective borrowing cost (including up-front financing costs) is 7.24%, as calculated above, and the unlevered IRR is 10.1%. This suggests that the use of financial leverage increases the project's IRR, and that increasing leverage would increase the expected IRR. For example, if we used 90% leverage rather than 75% leverage, the expected IRR increases from 16.87% to 25.7%.</p>
+
+<p>Two similar rules apply to other measures. Holding everything else constant, more leverage increases the calculated <em>NPV</em> when the equity discount rate (14% here) is greater than the effective borrowing cost (7.24%). More leverage increases the first-year <em>cash-on-cash return</em> when the going-in cap rate (8.4% here) is greater than the annual mortgage constant, which is the annual payment divided by the net loan proceeds (7.82% here). Dr. Ling stressed that you need to know the NPV and IRR rules.</p>
+
+<p>While the increased use of leverage increases the investor's <em>expected</em> IRR, it also increases the riskiness of the project. Therefore, the investor's financing decision is complicated: He or she could employ leverage to increase his or her <em>expected returns</em>, but in doing so, he or she would be taking on more risk. Because of this added risk, the required return on equity should rise as leverage rises.</p>
+
+<p>Leverage increases risk in two ways. First, it increases <em>financial risk</em>, or the risk that NOI will not cover the debt service. With a 60% loan, Centre Point's first-year debt coverage ratio is $89,100 ÷ $48,057 = 1.85. With a 90% loan, it is only $89,100 ÷ $72,086 = 1.24 (shown as 1.23 in the lecture slides).</p>
+
+<p>Second, leverage makes the return on equity more sensitive to changes in rent growth. In the base case, we assumed that potential gross income would grow by 3% per year. Suppose instead that there is a 5% probability of −1% growth, a 20% probability of 1% growth, a 50% probability of 3% growth, a 20% probability of 5% growth, and a 5% probability of 7% growth. The table below shows the mean (expected) IRR and the standard deviation of the IRR, which is a common measure of risk, at three levels of leverage:</p>
+
+<table>
+    <tr>
+        <th></th>
+        <th>0% LTV</th>
+        <th>60% LTV</th>
+        <th>75% LTV</th>
+    </tr>
+    <tr>
+        <td>Mean IRR</td>
+        <td>10.1%</td>
+        <td>13.6%</td>
+        <td>16.5%</td>
+    </tr>
+    <tr>
+        <td>Standard Deviation of IRR</td>
+        <td>1.8%</td>
+        <td>3.8%</td>
+        <td>5.4%</td>
+    </tr>
+    <tr>
+        <td><b>Mean IRR ÷ Standard Deviation</b></td>
+        <td><b>5.7</b></td>
+        <td><b>3.6</b></td>
+        <td><b>3.1</b></td>
+    </tr>
+</table>
+
+<p>The mean IRR rises with leverage, but its standard deviation rises faster, so the expected return <em>per unit of risk</em> falls. Investors care about both the expected return and its riskiness. (You will not be asked to calculate a standard deviation.)</p>
+
+<p>Financial leverage is a "double-edged sword"; it magnifies positive equity returns when a property is performing well, but it also magnifies negative equity returns when a property is performing poorly. The investor must weigh the potential for a higher IRR against the increased risk of levered investing.</p>
+
+<h1>Income Taxes and Investor Cash Flows</h1>
+
+<p>Pro formas usually stop at before-tax cash flows because each investor's tax situation is different. However, the cash flows that are most relevant to investors are <em>after-tax</em> cash flows. To calculate after-tax cash flows, we subtract investors' tax liability from before-tax cash flows:</p>
+
+<p><strong>After-Tax Cash Flow (ATCF)</strong> = Before-tax cash flow (BTCF) − Tax liability</p>
+
+<p>The table below shows how after-tax cash flows are calculated for the Centre Point example that we've been talking about:</p>
+
+<table>
+    <tr>
+        <th></th>
+        <th>Year 1</th>
+        <th>Year 2</th>
+        <th>Year 3</th>
+        <th>Year 4</th>
+        <th>Year 5</th>
+    </tr>
+    <tr>
+        <td>NOI</td>
+        <td>$89,100</td>
+        <td>$91,773</td>
+        <td>$94,526</td>
+        <td>$97,362</td>
+        <td>$100,283</td>
+    </tr>
+    <tr>
+        <td>− Debt Service</td>
+        <td>$60,072</td>
+        <td>$60,072</td>
+        <td>$60,072</td>
+        <td>$60,072</td>
+        <td>$60,072</td>
+    </tr>
+    <tr>
+        <td><b>= BTCF</b></td>
+        <td><b>$29,028</b></td>
+        <td><b>$31,701</b></td>
+        <td><b>$34,454</b></td>
+        <td><b>$37,290</b></td>
+        <td><b>$40,211</b></td>
+    </tr>
+    <tr>
+        <td>− Tax Liability</td>
+        <td>$7,058</td>
+        <td>$8,111</td>
+        <td>$9,202</td>
+        <td>$10,332</td>
+        <td>$5,564</td>
+    </tr>
+    <tr>
+        <td><b>= ATCF</b></td>
+        <td><b>$21,970</b></td>
+        <td><b>$23,590</b></td>
+        <td><b>$25,253</b></td>
+        <td><b>$26,958</b></td>
+        <td><b>$34,647</b></td>
+    </tr>
+</table>
+
+<p>Note that the tax liability is <em>not</em> simply the BTCF multiplied by a tax rate. Taxable income differs from cash flow, mainly because depreciation is a tax deduction but not a cash outflow. (The Year 3 figures are off by $1 due to rounding.)</p>
+
+<p>(<em>Editor's note: Don't worry about how the tax liability in the table above was calculated. Chapter 20 discusses how to calculate tax liability, but we are not covering Chapter 20 in this course.</em>)</p>
+
+<p>Likewise, to calculate the <strong>after-tax equity reversion</strong>, we subtract the taxes due on sale (at the end of the holding period) from the before-tax equity reversion:</p>
+
+<p><strong>After-Tax Equity Reversion (ATER)</strong> = Before-tax equity reversion (BTER) − Taxes due on sale</p>
+
+<p>In the Centre Point example, the before-tax equity reversion was $391,851. Assume that the taxes due on sale are $32,214. Therefore, the after-tax equity reversion can be calculated as follows:</p>
+
+<p><strong>ATER</strong> = $391,851 − $32,214 = <strong><u>$359,637</u></strong></p>
+
+<p>Recall that we applied a 14% discount rate to the <em>before-tax</em> cash flows in the Centre Point example. This reflected the <em>before-tax</em> return that the investor could earn on alternative projects if he or she did not invest in Centre Point.</p>
+
+<p>The appropriate discount rate to apply to find the present value of <em>after-tax</em> cash flows is less than 14% because the investors' expected <em>after-tax</em> return on alternative investments is less than 14%. Assuming an effective tax rate of 24% on alternative investments, the appropriate after-tax discount rate is calculated as follows:</p>
+
+<p>After-Tax Discount Rate = 14% × (1 − 0.24) = 10.6%</p>
+
+<p>We now have everything we need to calculate the NPV of the project using after-tax cash flows:</p>
+
+<p>[Shift] [C All]<br>
+−287760 [CF<sub>j</sub>]<br>
+21970 [CF<sub>j</sub>]<br>
+23590 [CF<sub>j</sub>]<br>
+25253 [CF<sub>j</sub>]<br>
+26958 [CF<sub>j</sub>]<br>
+394284 [CF<sub>j</sub>]<br>
+10.6 [I/YR]<br>
+[Shift] [NPV]</p>
+
+<div class="hp10bii-cf" data-cf="-287760,21970,23590,25253,26958,394284" data-iyr="10.6" data-solve="NPV"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-06-calculator-aftertax-npv.png" alt="Financial calculator with after-tax cash flow inputs and NPV calculation showing result of 36497 with CFj and NPV buttons highlighted" class="image-wide-80 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+
+
+<p>The after-tax NPV is about $26,322. Because it is greater than $0, this is a worthwhile project.</p>
+
+<p>Similarly, we can calculate the after-tax IRR as follows:</p>
+
+
+<p>[Shift] [C All]<br>
+−287760 [CF<sub>j</sub>]<br>
+21970 [CF<sub>j</sub>]<br>
+23590 [CF<sub>j</sub>]<br>
+25253 [CF<sub>j</sub>]<br>
+26958 [CF<sub>j</sub>]<br>
+394284 [CF<sub>j</sub>]<br>
+[Shift] [IRR/YR]</p>
+
+<div class="hp10bii-cf" data-cf="-287760,21970,23590,25253,26958,394284" data-solve="IRR"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-07-calculator-sq4-monthly-payment.png" alt="Financial calculator with after-tax cash flow inputs and IRR calculation showing result of 12.8368" class="image-wide-70 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+
+<p>The after-tax IRR (12.8%) exceeds the investor's after-tax required return (10.6%), so this is a worthwhile project.</p>
+
+<h2>Summary</h2>
+
+<p>In this section, we have seen that income taxes reduce the going-in IRR from 16.9% (without taxes) to 12.8% (with taxes). Income taxes also reduce the project's NPV, but only modestly: from $31,831 (at the 14% before-tax discount rate) to $26,322 (at the 10.6% after-tax discount rate).</p>
+
+<p>The investor's <strong>effective tax rate</strong> in this investment is 24%, because taxes reduce the IRR by 24%: (16.9% − 12.8%) ÷ 16.9% = 0.24. This is lower than the 30% ordinary tax rate for two reasons. Depreciation deductions push part of the tax bill back to the year of sale, and much of the gain at sale is taxed at capital gains rates, which are usually lower than ordinary rates.</p>
+
+<h1>More Detailed Cash Flow Projections</h1>
+
+<p>In the Centre Point example, we considered a very simple pro forma with only a few categories of revenues and expenses. In the real world, pro formas are much more complex, reflecting the variety of revenue and expense types that are involved in most properties. The textbook presents a more detailed pro forma for another office complex that provides much more detail about the breakdown of revenue sources, vacancies, operating expenses, capital expenditures, debt service, and more.</p>
+
+<h1>Varying the Assumptions</h1>
+
+<p>The Centre Point example was overly simplistic because it made a number of simplifying assumptions, such as future rental income growth, vacancy rates, and operating expenses. A deviation in any of these variables would change the project's NPV and IRR. Therefore, it is useful for investors to calculate different potential scenarios using optimistic and pessimistic assumptions in order to see how sensitive NPV and IRR are to variations in these important input assumptions. Computer programs such as Microsoft Excel and ARGUS Enterprise greatly assist in this kind of sensitivity analysis. In practice, most risk analysis is done this way, by comparing a base case with best-case and worst-case assumptions for inputs such as rent growth or the going-out cap rate.</p>
+
+<p>Another tool is a Monte Carlo simulation, which assigns a probability distribution to each key input. For example, annual rent growth might be assumed to follow a normal distribution with a mean of 3% and a standard deviation of 2%, with similar distributions for vacancies and expenses. The simulation re-runs the calculations many times and produces a whole distribution of possible IRRs, so the analyst can estimate, for example, the probability that the IRR will fall below a certain level.</p>
+
+<p>While computer programs and spreadsheets can come in handy, a competent financial analyst in real estate has to be able to create a simple pro forma by hand. Dr. Ling presented two quotes from Nathan Collier that emphasized the importance of being able to create a rough pro forma, on your own, from scratch. This is why you have to remember how to create a simple pro forma by hand in this class.</p>
+
+<h1>Additional Practice Problems</h1>
+
+<p><em>Dr. Ling included three study questions with solutions in the lecture slides and told students to work through them. Below, we will briefly review these problems.</em></p>
+
+<h2>Study Question 19-4</h2>
+
+<p><strong>Consider the following investment in a retail shopping center:</p>
+
+<ul>
+    <li>The purchase price is $2.1 million.</li>
+    <li>The property is purchased with a 30-year, 75% LTV, 8% (annual) loan with monthly amortization.</li>
+    <li>The holding period is 4 years.</li>
+    <li>The property will appreciate by 4% per year during the holding period.</li>
+    <li>Selling expenses are 8%.</li>
+</ul>
+</strong>
+<p><strong>What is the before-tax equity reversion?</strong></p>
+
+<p>Recall that the <em>before-tax equity reversion</em> is the net selling price minus the remaining mortgage balance at the end of the holding period.</p>
+
+<p>In this case, we are told that the property will appreciate by 4% per year during the holding period. Therefore, the market value of the property after four years can be calculated as follows:</p>
+
+\[
+\text{Value at the end of Year 4} = (\$2.1 \text{ million}) \times (1.04)^4 = \$2,456,703
+\]
+
+<p>Selling expenses are 8% of this, or $196,536, so the net selling price can be calculated as follows:</p>
+
+\[
+\text{Net Selling Price} = \$2,456,703 - \$196,536 = \$2,260,167
+\]
+
+<p>Now, we have to find the remaining mortgage balance at the end of year 4. To do so, we must first find the fixed monthly payment. This is a 75% LTV loan, so the face value of the loan is ($2.1 million) × 0.75 = $1,575,000. The monthly payment can be calculated as follows:</p>
+<div class="hp10bii" data-n="360" data-iyr="8/12" data-pv="-1575000" data-fv="0" data-solve="PMT" data-period="month"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-08-calculator-sq4-remaining-balance.png" alt="Financial calculator showing inputs N equals 360 I/YR equals 8 divided by 12 PV equals negative 1575000 and result of 11556.792" class="image-wide-65 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+
+<p>We can use this monthly payment to calculate the remaining loan balance at the end of Year 4, which is simply the present value (at that time—when 312 months are left in the mortgage) of the future payments, discounted at the contract interest rate:</p>
+
+<div class="hp10bii" data-n="312" data-iyr="8/12" data-pmt="-11556.79" data-fv="0" data-solve="PV" data-period="month"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-09-calculator-sq7-irr.png" alt="Financial calculator" class="image-wide-65 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+<p>Therefore, the remaining mortgage balance after the holding period is $1,515,450. We now have all of the information we need to calculate the before-tax equity reversion:</p>
+
+\[
+\text{Before-Tax Equity Reversion} = \text{Net Selling Price} - \text{Unpaid Mortgage Balance}
+\]
+\[
+\text{Before-Tax Equity Reversion} = \$2,260,167 - \$1,515,450 = \$744,717
+\]
+
+<h2>Study Question 19-7</h2>
+
+<p><strong>Consider the following investment in an office building:</strong></p>
+<strong>
+<ul>
+    <li>The purchase price is $720,000.</li>
+    <li>The property is to be purchased with 100% equity financing.</li>
+    <li>The NOI is expected to be $130,000 in Year 1.</li>
+    <li>The NOI is expected to increase 5% annually after Year 1.</li>
+    <li>The property is sold after Year 4 for $860,000.</li>
+    <li>Selling costs are 4%.</li>
+    <li>The required unlevered rate of return is 14%.</li>
+</ul>
+</strong>
+<p><strong>What is the unlevered internal rate of return (IRR)? What is the unlevered net present value?</strong></p>
+
+<p>In this case, the property is purchased with 100% equity, so no leverage is used. Therefore, the cash flows that we calculate will be unlevered cash flows, and the IRR and NPV that we calculate based on those cash flows will also be unlevered.</p>
+
+<p>We are told that NOI is $130,000 in Year 1, and that it increases by 5% per year. We can use this information to calculate the NOI in Years 2 through 4:</p>
+
+\[
+\text{NOI}_{\text{Year 1}} = \$130,000
+\]
+\[
+\text{NOI}_{\text{Year 2}} = \$130,000 \times (1.05)^1 = \$136,500
+\]
+\[
+\text{NOI}_{\text{Year 3}} = \$130,000 \times (1.05)^2 = \$143,325
+\]
+\[
+\text{NOI}_{\text{Year 4}} = \$130,000 \times (1.05)^3 = \$150,491.25
+\]
+
+<p>We're told that the sale price is $860,000 and that selling costs are 4%. Selling costs are therefore calculated as follows:</p>
+
+\[
+\text{Selling Costs} = \$860,000 \times 4\% = \$34,400
+\]
+
+<p>The net sale proceeds are therefore calculated as follows:</p>
+
+\[
+\text{Net Sale Proceeds} = \text{Sale Proceeds} - \text{Selling Costs}
+\]
+\[
+\text{Net Sale Proceeds} = \$860,000 - \$34,400 = \$825,600
+\]
+
+<p>Let's arrange all of this information in a table that shows the total (undiscounted) cash flows for each year:</p>
+
+<table>
+    <tr>
+        <th>Year</th>
+        <th>Purchase Price</th>
+        <th>NOI</th>
+        <th>Net Sale Proceeds</th>
+        <th>Total Cash Flow</th>
+    </tr>
+    <tr>
+        <td>Year 0</td>
+        <td>($720,000)</td>
+        <td></td>
+        <td></td>
+        <td>($720,000)</td>
+    </tr>
+    <tr>
+        <td>Year 1</td>
+        <td></td>
+        <td>$130,000</td>
+        <td></td>
+        <td>$130,000</td>
+    </tr>
+    <tr>
+        <td>Year 2</td>
+        <td></td>
+        <td>$136,500</td>
+        <td></td>
+        <td>$136,500</td>
+    </tr>
+    <tr>
+        <td>Year 3</td>
+        <td></td>
+        <td>$143,325</td>
+        <td></td>
+        <td>$143,325</td>
+    </tr>
+    <tr>
+        <td>Year 4</td>
+        <td></td>
+        <td>$150,491.25</td>
+        <td>$825,600</td>
+        <td>$976,091.25</td>
+    </tr>
+</table>
+
+<p>We could calculate the internal rate of return for this project by entering a series of cash flows and then pressing the IRR/YR button:</p>
+
+<p>[Shift] [C All]<br>
+−720,000 [CF<sub>j</sub>]<br>
+130,000 [CF<sub>j</sub>]<br>
+136,500 [CF<sub>j</sub>]<br>
+143,325 [CF<sub>j</sub>]<br>
+976,091.25 [CF<sub>j</sub>]<br>
+[Shift] [IRR/YR]</p>
+
+<div class="hp10bii-cf" data-cf="-720000,130000,136500,143325,976091.25" data-solve="IRR"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-10-calculator-sq7-npv.png" alt="Financial calculator with cash flow inputs and IRR calculation showing result of 21.8832 with IRR/YR button highlighted" class="image-wide-80 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+
+<p>We could similarly calculate the net present value assigning a required rate of return of 14% (which we were given in the problem):</p>
+
+<p>[Shift] [C All]<br>
+−720,000 [CF<sub>j</sub>]<br>
+130,000 [CF<sub>j</sub>]<br>
+136,500 [CF<sub>j</sub>]<br>
+143,325 [CF<sub>j</sub>]<br>
+976,091.25 [CF<sub>j</sub>]<br>
+14 [I/YR]<br>
+[Shift] [NPV]</p>
+
+<div class="hp10bii-cf" data-cf="-720000,130000,136500,143325,976091.25" data-iyr="14" data-solve="NPV"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-11-calculator-sq9-npv.png" alt="Financial calculator with cash flow inputs and NPV calculation showing result of 173732.08 with CFj and NPV buttons highlighted" class="image-wide-80 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+
+<p>As you can see, the IRR on this project is 21.88%, which is higher than the investor's required rate of return (14%). Therefore, accepting this project would be worthwhile because it would increase the investor's wealth. The difference between the present value of the expected inflows from the project and the expected outflows from the project—the net present value—is $173,732.</p>
+
+<h2>Study Question 19-9</h2>
+
+<p><strong>Consider the following investment in an office building:</strong></p>
+<strong>
+<ul>
+    <li>The purchase price is $775,000.</li>
+    <li>The property is to be purchased with 75% debt and 25% equity.</li>
+    <li>The mortgage is a 30-year, fixed-rate, 7.5% loan.</li>
+    <li>Upfront financing costs are 3% of the loan amount.</li>
+    <li>The holding period is 5 years.</li>
+    <li>The expected before-tax cash flows from operations are $48,492 in Year 1; $53,768 in Year 2; $59,282 in Year 3; $65,043 in Year 4; and $71,058 in Year 5.</li>
+    <li>The before-tax cash flow from the sale of the property at the end of Year 5 is $295,050.</li>
+    <li>The required rate of return on levered cash flows is 12%.</li>
+</ul>
+</strong>
+<p><strong>a) What is the required equity investment?</strong></p>
+
+<p>The required equity investment is the amount that the buyer will have to bring to the table to close the deal. This includes the 25% equity, but it also includes the 3% upfront financing costs.</p>
+
+\[
+\text{25% Equity} = 0.25 \times \$775,000 = \$193,750
+\]
+\[
+\text{3% Upfront Financing Costs} = 0.03 \times (\$775,000 - \$193,750) = \$17,437.50
+\]
+\[
+\text{Total Required Equity Investment} = \$193,750 + \$17,437.50 = \$211,187.50
+\]
+
+<p><strong>b) What is the net present value of the investment?</strong></p>
+
+<p>Let's arrange all of this information in a table that shows the total (undiscounted) cash flows for each year:</p>
+
+<table>
+    <tr>
+        <th>Year</th>
+        <th>Purchase Price</th>
+        <th>BTCF</th>
+        <th>BTCF from Sale</th>
+        <th>Total Cash Flow</th>
+    </tr>
+    <tr>
+        <td>Year 0</td>
+        <td>($211,187.50)</td>
+        <td></td>
+        <td></td>
+        <td>($211,187.50)</td>
+    </tr>
+    <tr>
+        <td>Year 1</td>
+        <td></td>
+        <td>$48,492</td>
+        <td></td>
+        <td>$48,492</td>
+    </tr>
+    <tr>
+        <td>Year 2</td>
+        <td></td>
+        <td>$53,768</td>
+        <td></td>
+        <td>$53,768</td>
+    </tr>
+    <tr>
+        <td>Year 3</td>
+        <td></td>
+        <td>$59,282</td>
+        <td></td>
+        <td>$59,282</td>
+    </tr>
+    <tr>
+        <td>Year 4</td>
+        <td></td>
+        <td>$65,043</td>
+        <td></td>
+        <td>$65,043</td>
+    </tr>
+    <tr>
+        <td>Year 5</td>
+        <td></td>
+        <td>$71,058</td>
+        <td>$295,050</td>
+        <td>$366,108</td>
+    </tr>
+</table>
+
+<p>We can use this information to find the NPV of the investment, assuming a 12% required rate of return on levered cash flows:</p>
+
+<p>[Shift] [C All]<br>
+−211,187.50 [CF<sub>j</sub>]<br>
+48,492 [CF<sub>j</sub>]<br>
+53,768 [CF<sub>j</sub>]<br>
+59,282 [CF<sub>j</sub>]<br>
+65,043 [CF<sub>j</sub>]<br>
+366,108 [CF<sub>j</sub>]<br>
+12 [I/YR]<br>
+[Shift] [NPV]</p>
+
+<div class="hp10bii-cf" data-cf="-211187.50,48492,53768,59282,65043,366108" data-iyr="12" data-solve="NPV"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-12-calculator-sq9-irr.png" alt="Financial calculator" class="image-wide-80 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+<p>The NPV is about $166,244. Because it is positive, the investment is worthwhile.</p>
+
+
+<p><strong>c) What is the levered IRR?</strong></p>
+
+<p>The cash flows in the table above give a levered IRR of 31.09%, which is far above the 12% required rate of return:</p>
+
+<p>[Shift] [C All]<br>
+−211,187.50 [CF<sub>j</sub>]<br>
+48,492 [CF<sub>j</sub>]<br>
+53,768 [CF<sub>j</sub>]<br>
+59,282 [CF<sub>j</sub>]<br>
+65,043 [CF<sub>j</sub>]<br>
+366,108 [CF<sub>j</sub>]<br>
+[Shift] [IRR/YR]</p>
+
+<div class="hp10bii-cf" data-cf="-211187.50,48492,53768,59282,65043,366108" data-solve="IRR"><noscript><img src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/ree3043-253-exam3-chapter19-13-calculator-aftertax-irr.png" alt="Financial calculator" class="image-wide-80 content-image" loading="lazy" width="auto" height="auto" /></noscript></div>
+
+
+<script>
+/* HP 10bII+ interactive calculator widget — hp10bii.js
+ *
+ * Usage (place after loading hp10bii.css):
+ *
+ *   TVM example (annual convention, P/YR treated as 1, rate converted by hand):
+ *   <div class="hp10bii" data-n="5" data-iyr="5" data-pv="-1000" data-pmt="0" data-solve="FV"></div>
+ *
+ *     data-solve      which register to solve for: N, I/YR, PV, PMT, FV
+ *     data-order      entry order, default "N,I/YR,PV,PMT,FV" (the solved key is skipped automatically)
+ *     data-beg="1"    annuity due — playback switches the calculator to BEGIN mode first
+ *     data-iyr="5/12" a rate typed as an expression: keys 5 ÷ 12 = are played
+ *     data-timeline="0" suppresses the timeline drawing
+ *     data-period     word used for periods, default "year" (e.g. "month")
+ *     data-note       extra sentence appended to the final step's caption
+ *
+ *   Cash-flow example:
+ *   <div class="hp10bii-cf" data-cf="0,1000,2000,3000,6000" data-iyr="8" data-solve="NPV"></div>
+ *   <div class="hp10bii-cf" data-cf="-425000,48000,49440,50923,52451,614025" data-solve="IRR"></div>
+ *
+ *   Key highlight (static picture of the calculator with keys glowing):
+ *   <div class="hp10bii-keys" data-keys="PMT"></div>
+ *   <div class="hp10bii-keys" data-keys="SHIFT_O,MAR"></div>
+ */
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------ */
+  /* Keyboard definition (matches the HP 10bII+ faceplate)               */
+  /* up = blue label above the key, dn = orange label printed on the key */
+  /* ------------------------------------------------------------------ */
+  var KEYS = [
+    { id: "N", main: "N", up: "AccInt", dn: "xP/YR" },
+    { id: "I/YR", main: "I/YR", up: "YTM", dn: "NOM%" },
+    { id: "PV", main: "PV", up: "PRICE", dn: "EFF%" },
+    { id: "PMT", main: "PMT", up: "CPN%", dn: "P/YR" },
+    { id: "FV", main: "FV", up: "CALL", dn: "AMORT" },
+
+    { id: "INPUT", main: "INPUT", up: "D.MY/M.DY", dn: "DATE" },
+    { id: "MU", main: "MU", up: "360/Act", dn: "\u0394DAYS" },
+    { id: "CST", main: "CST", up: "Semi/Ann", dn: "IRR/YR" },
+    { id: "PRC", main: "PRC", up: "SetDate", dn: "NPV" },
+    { id: "MAR", main: "MAR", up: "MatDate", dn: "Beg/End" },
+
+    { bracket: "BREAKEVEN", cls: "hp-br1" },
+    { id: "K", main: "K", up: "UNITS", dn: "SWAP" },
+    { id: "%", main: "%", up: "SP", dn: "%CHG" },
+    { id: "CFj", main: "CF<sub style='font-size:8px'>j</sub>", up: "VC", dn: "Nj" },
+    { id: "SIGMA+", main: "\u03A3+", up: "FC", dn: "\u03A3\u2212" },
+    { id: "BKSP", main: "<span class='hp-arrow'>\u2190</span>", up: "PROFIT", dn: "RND" },
+
+    { bracket: "DEPRECIATION", cls: "hp-br2" },
+    { id: "+/-", main: "+/\u2212", up: "SL", dn: "E" },
+    { id: "RCL", main: "RCL", up: "SOYD", dn: "STO" },
+    { id: "STO", main: "\u2192M", up: "DB", dn: "C STAT" },
+    { id: "RM", main: "RM", up: "HYP", dn: "(" },
+    { id: "M+", main: "M+", up: "INV", dn: ")" },
+
+    { id: "SHIFT_B", main: "<span class='hp-arrow'>\u21B1</span>", up: "", dn: "", shift: "b" },
+    { id: "7", main: "7", up: "\u03A3x\u00B2", dn: "x\u0304,y\u0304" },
+    { id: "8", main: "8", up: "\u03A3y\u00B2", dn: "sx,sy" },
+    { id: "9", main: "9", up: "\u03A3xy", dn: "\u03C3x,\u03C3y" },
+    { id: "/", main: "\u00F7", up: "SIN", dn: "1/x" },
+
+    { id: "SHIFT_O", main: "<span class='hp-arrow'>\u21B1</span>", up: "", dn: "", shift: "o" },
+    { id: "4", main: "4", up: "n", dn: "x\u0302,r" },
+    { id: "5", main: "5", up: "\u03A3x", dn: "y\u0302,m" },
+    { id: "6", main: "6", up: "\u03A3y", dn: "x\u0304w,b" },
+    { id: "*", main: "\u00D7", up: "COS", dn: "y\u02E3" },
+
+    { id: "C", main: "C", up: "C MEM", dn: "C ALL" },
+    { id: "1", main: "1", up: "REGR", dn: "e\u02E3" },
+    { id: "2", main: "2", up: "df,t\u21C4P", dn: "LN" },
+    { id: "3", main: "3", up: "Z\u21C4P", dn: "n!" },
+    { id: "-", main: "\u2212", up: "TAN", dn: "\u221Ax" },
+
+    { id: "ON", main: "ON", up: "Alg/Chain", dn: "OFF" },
+    { id: "0", main: "0", up: "\u2099P\u1D63", dn: "\u03C0" },
+    { id: ".", main: "\u2022", up: "\u2099C\u1D63", dn: "\u00B7/,", },
+    { id: "=", main: "=", up: "RAND", dn: "DISP" },
+    { id: "+", main: "+", up: "Rad/Deg", dn: "x\u00B2" }
+  ];
+
+  var LABEL = { "N": "N", "I/YR": "I/YR", "PV": "PV", "PMT": "PMT", "FV": "FV", "CFj": "CFj",
+    "MAR": "MAR", "PRC": "PRC", "CST": "CST", "C": "C", "+/-": "+/\u2212", "/": "\u00F7", "*": "\u00D7",
+    "-": "\u2212", "+": "+", "=": "=", "BKSP": "\u2190" };
+  var FULLNAME = { "N": "the number of periods", "I/YR": "the interest rate per period", "PV": "the present value",
+    "PMT": "the periodic payment", "FV": "the future value" };
+
+  /* ------------------------------------------------------------------ */
+  /* Number formatting                                                    */
+  /* ------------------------------------------------------------------ */
+  function fmt(x, d) {
+    if (d === undefined) d = 4;
+    if (!isFinite(x)) return "Error";
+    var r = Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
+    if (Object.is(r, -0)) r = 0;
+    return r.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtEntry(e) {
+    var neg = e.charAt(0) === "-";
+    if (neg) e = e.slice(1);
+    var parts = e.split(".");
+    var ip = parts[0].replace(/^0+(?=\d)/, "") || "0";
+    ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + ip + (parts.length > 1 ? "." + parts[1] : "");
+  }
+  function money(x) { var a = Math.abs(x), s = fmt(a, Math.abs(a - Math.round(a)) < 1e-9 ? 0 : 2); return (x < 0 ? "\u2212$" : "$") + s; }
+  function plain(x) { var s = fmt(Math.abs(x), 4).replace(/\.?0+$/, ""); return (x < 0 ? "\u2212" : "") + s; }
+
+  /* ------------------------------------------------------------------ */
+  /* Calculator engine (P/YR = 1; rates converted by hand as in the guide) */
+  /* ------------------------------------------------------------------ */
+  function Engine() { this.clearAll(); this.beg = false; }
+  Engine.prototype.clearAll = function () {
+    this.R = { "N": 0, "I/YR": 0, "PV": 0, "PMT": 0, "FV": 0 }; this.touched = {};
+    this.cfs = [];
+    this.clearEntry();
+    this.shO = false; this.shB = false;
+  };
+  Engine.prototype.clearEntry = function () {
+    this.entry = ""; this.hasEntry = false; this.disp = 0; this.acc = null; this.op = null;
+  };
+  Engine.prototype.value = function () { return this.hasEntry && this.entry !== "" ? (parseFloat(this.entry) || 0) : this.disp; };
+  Engine.prototype.displayText = function () {
+    if (this.entry !== "") return fmtEntry(this.entry);
+    return fmt(this.disp);
+  };
+  Engine.prototype.fvOf = function (n, i, pv, pmt) {
+    var r = i / 100;
+    if (r === 0) return -(pv + pmt * n);
+    var g = Math.pow(1 + r, n), a = this.beg ? (1 + r) : 1;
+    return -(pv * g + pmt * a * (g - 1) / r);
+  };
+  Engine.prototype.solveTVM = function (k) {
+    var R = this.R, r = R["I/YR"] / 100, n = R.N, g = Math.pow(1 + r, n), a = this.beg ? (1 + r) : 1, x, self = this;
+    if (k === "FV") x = this.fvOf(n, R["I/YR"], R.PV, R.PMT);
+    else if (k === "PV") x = r === 0 ? -(R.FV + R.PMT * n) : -(R.FV + R.PMT * a * (g - 1) / r) / g;
+    else if (k === "PMT") x = r === 0 ? -(R.PV + R.FV) / n : -(R.PV * g + R.FV) / (a * (g - 1) / r);
+    else if (k === "N") {
+      if (r === 0) x = -(R.PV + R.FV) / R.PMT;
+      else { var p = R.PMT * a / r; x = Math.log((p - R.FV) / (p + R.PV)) / Math.log(1 + r); }
+    } else if (k === "I/YR") {
+      var f = function (i) { return self.fvOf(n, i, R.PV, R.PMT) - R.FV; };
+      var lo = -99, hi = 1000, flo = f(lo), fhi = f(hi);
+      if (isNaN(flo) || isNaN(fhi) || (flo < 0) === (fhi < 0)) return NaN;
+      for (var t = 0; t < 300; t++) {
+        var mid = (lo + hi) / 2, fm = f(mid);
+        if ((fm < 0) === (flo < 0)) { lo = mid; flo = fm; } else hi = mid;
+      }
+      x = (lo + hi) / 2;
+    }
+    return x;
+  };
+  Engine.prototype.expandCF = function () {
+    var out = [];
+    this.cfs.forEach(function (c, idx) { var reps = idx === 0 ? 1 : (c.n || 1); for (var j = 0; j < reps; j++) out.push(c.amt); });
+    return out;
+  };
+  Engine.prototype.npv = function (i) {
+    var r = i / 100, cf = this.expandCF(), s = 0;
+    for (var t = 0; t < cf.length; t++) s += cf[t] / Math.pow(1 + r, t);
+    return s;
+  };
+  Engine.prototype.irr = function () {
+    var self = this, f = function (i) { return self.npv(i); };
+    var lo = -99.9, hi = 1000, flo = f(lo), fhi = f(hi);
+    if (isNaN(flo) || isNaN(fhi) || (flo < 0) === (fhi < 0)) return NaN;
+    for (var t = 0; t < 300; t++) {
+      var mid = (lo + hi) / 2, fm = f(mid);
+      if ((fm < 0) === (flo < 0)) { lo = mid; flo = fm; } else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  Engine.prototype.apply = function (a, op, b) {
+    if (op === "+") return a + b; if (op === "-") return a - b; if (op === "*") return a * b; if (op === "/") return b === 0 ? NaN : a / b;
+    return b;
+  };
+
+  /* press() returns an event object describing what happened */
+  Engine.prototype.press = function (k) {
+    var ev = { key: k };
+    var shO = this.shO, shB = this.shB;
+    if (k === "SHIFT_O") { this.shO = !this.shO; this.shB = false; return ev; }
+    if (k === "SHIFT_B") { this.shB = !this.shB; this.shO = false; return ev; }
+    this.shO = false; this.shB = false;
+
+    if (shO) {
+      if (k === "C") { var beg = this.beg; this.clearAll(); this.beg = beg; ev.type = "clearall"; return ev; }
+      if (k === "MAR") { this.beg = !this.beg; ev.type = "begend"; return ev; }
+      if (k === "PRC") { var v = this.npv(this.R["I/YR"]); this.entry = ""; this.hasEntry = false; this.disp = v; ev.type = "npv"; ev.value = v; return ev; }
+      if (k === "CST") { var irr = this.irr(); this.entry = ""; this.hasEntry = false; this.disp = irr; ev.type = "irr"; ev.value = irr; return ev; }
+      if (k === "CFj") { if (this.cfs.length > 1) { this.cfs[this.cfs.length - 1].n = Math.max(1, Math.round(this.value())); } this.entry = ""; this.hasEntry = false; ev.type = "nj"; return ev; }
+      ev.type = "unused"; return ev;
+    }
+    if (shB) { ev.type = "unused"; return ev; }
+
+    if (/^[0-9]$/.test(k)) {
+      if (!this.hasEntry) { this.entry = ""; }
+      if (this.entry.replace(/[-.]/g, "").length >= 12) return ev;
+      this.entry += k; this.hasEntry = true; ev.type = "digit"; return ev;
+    }
+    if (k === ".") {
+      if (!this.hasEntry) this.entry = "";
+      if (this.entry.indexOf(".") < 0) { this.entry = (this.entry === "" || this.entry === "-" ? this.entry + "0" : this.entry) + "."; }
+      this.hasEntry = true; ev.type = "digit"; return ev;
+    }
+    if (k === "+/-") {
+      if (this.entry !== "") { this.entry = this.entry.charAt(0) === "-" ? this.entry.slice(1) : "-" + this.entry; }
+      else { this.disp = -this.disp; this.entry = ""; }
+      this.hasEntry = true; ev.type = "sign"; return ev;
+    }
+    if (k === "BKSP") { if (this.entry !== "") { this.entry = this.entry.slice(0, -1); if (this.entry === "" || this.entry === "-") { this.entry = ""; this.disp = 0; } } ev.type = "digit"; return ev; }
+    if (k === "C") { this.clearEntry(); ev.type = "clear"; return ev; }
+    if (k === "+" || k === "-" || k === "*" || k === "/") {
+      var cur = this.value();
+      this.acc = (this.op !== null && this.acc !== null) ? this.apply(this.acc, this.op, cur) : cur;
+      this.op = k; this.disp = this.acc; this.entry = ""; this.hasEntry = false; ev.type = "op"; return ev;
+    }
+    if (k === "=") {
+      var b = this.value(), res = (this.op !== null && this.acc !== null) ? this.apply(this.acc, this.op, b) : b;
+      this.disp = res; this.entry = ""; this.hasEntry = true; this.op = null; this.acc = null; ev.type = "equals"; ev.value = res; return ev;
+    }
+    if (k in this.R) {
+      if (this.hasEntry) { var sv = this.value(); this.R[k] = sv; this.touched[k] = true; this.disp = sv; this.entry = ""; this.hasEntry = false; ev.type = "store"; ev.reg = k; ev.value = sv; return ev; }
+      var sol = this.solveTVM(k); this.R[k] = isFinite(sol) ? sol : 0; this.touched[k] = true; this.disp = sol; this.entry = ""; ev.type = "solve"; ev.reg = k; ev.value = sol; return ev;
+    }
+    if (k === "CFj") { var a = this.value(); this.cfs.push({ amt: a, n: 1 }); this.disp = a; this.entry = ""; this.hasEntry = false; ev.type = "cf"; ev.index = this.cfs.length - 1; ev.value = a; return ev; }
+    ev.type = "unused"; return ev;
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* DOM: calculator                                                      */
+  /* ------------------------------------------------------------------ */
+  function buildCalc(container, engine, interactive) {
+    var calc = document.createElement("div");
+    calc.className = "hp-calc";
+    var html = '<div class="hp-bezel"><div class="hp-brand"><div>HP 10bII+<small>Financial Calculator</small></div></div>' +
+      '<div class="hp-lcd" aria-live="polite">' +
+      '<div class="hp-lcd-top"><span class="hp-ann sh-o" data-ann="sho">\u2B06 SHIFT</span><span class="hp-ann sh-b" data-ann="shb">\u2B06 SHIFT</span><span class="hp-ann" data-ann="pend">PEND</span></div>' +
+      '<div class="hp-lcd-num" data-lcd>0.0000</div>' +
+      '<div class="hp-lcd-bot"><span class="hp-ann" data-ann="begin">BEGIN</span><span class="hp-ann" data-ann="input">INPUT</span></div>' +
+      '</div></div><div class="hp-keys">';
+    KEYS.forEach(function (k) {
+      if (k.bracket) { html += '<div class="hp-bracket ' + k.cls + '">' + k.bracket + '</div>'; return; }
+      var cls = k.shift === "b" ? " hp-shift-b" : k.shift === "o" ? " hp-shift-o" : "";
+      var title = k.shift === "b" ? "Blue shift" : k.shift === "o" ? "Orange shift" : k.id;
+      html += '<div class="hp-k"><div class="hp-up">' + (k.up || "&nbsp;") + '</div>' +
+        '<button type="button" data-key="' + k.id + '" class="' + cls.trim() + '" aria-label="' + title + '"' + (interactive ? "" : " tabindex='-1'") + '>' +
+        '<span>' + k.main + '</span>' + (k.dn ? '<span class="hp-dn">' + k.dn + '</span>' : "") + '</button></div>';
+    });
+    html += "</div>";
+    calc.innerHTML = html;
+    container.appendChild(calc);
+    var view = {
+      el: calc,
+      lcd: calc.querySelector("[data-lcd]"),
+      ann: {},
+      keyEl: function (id) { return calc.querySelector('[data-key="' + id + '"]'); },
+      render: function () {
+        if (!engine) return;
+        this.lcd.textContent = engine.displayText();
+        this.ann.sho.classList.toggle("on", engine.shO);
+        this.ann.shb.classList.toggle("on", engine.shB);
+        this.ann.pend.classList.toggle("on", engine.op !== null);
+        this.ann.begin.classList.toggle("on", engine.beg);
+        this.keyEl("SHIFT_O").classList.toggle("hp-on", engine.shO);
+        this.keyEl("SHIFT_B").classList.toggle("hp-on", engine.shB);
+      },
+      flash: function (id, ms) {
+        var b = this.keyEl(id); if (!b) return;
+        b.classList.add("hp-lit");
+        setTimeout(function () { b.classList.remove("hp-lit"); }, ms || 420);
+      }
+    };
+    ["sho", "shb", "pend", "begin"].forEach(function (a) { view.ann[a] = calc.querySelector('[data-ann="' + a + '"]'); });
+    return view;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Keystroke helpers                                                    */
+  /* ------------------------------------------------------------------ */
+  function numKeys(spec) {
+    spec = String(spec).trim();
+    var m = spec.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);
+    if (m) return numKeys(m[1]).concat(["/"], numKeys(m[2]), ["="]);
+    var neg = spec.charAt(0) === "-"; if (neg) spec = spec.slice(1);
+    var keys = spec.split("");
+    if (neg) keys.push("+/-");
+    return keys;
+  }
+  function evalSpec(spec) {
+    spec = String(spec).trim();
+    var m = spec.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);
+    if (m) return parseFloat(m[1]) / parseFloat(m[2]);
+    return parseFloat(spec);
+  }
+  function specText(spec) {
+    spec = String(spec).trim();
+    var m = spec.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);
+    if (m) return plain(parseFloat(m[1])) + " \u00F7 " + plain(parseFloat(m[2])) + " =";
+    var v = parseFloat(spec);
+    return plain(Math.abs(v)) + (v < 0 ? ", then +/\u2212" : "");
+  }
+  function chip(k) {
+    if (k === "SHIFT_O") return '<kbd class="o" title="Orange shift"></kbd>';
+    if (k === "SHIFT_B") return '<kbd class="b" title="Blue shift"></kbd>';
+    return "<kbd>" + (LABEL[k] || k) + "</kbd>";
+  }
+  function chipsFor(keys) {
+    var out = "", i;
+    for (i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if ((k === "SHIFT_O") && i + 1 < keys.length) {
+        var fn = { "C": "C ALL", "MAR": "Beg/End", "PRC": "NPV", "CST": "IRR/YR", "CFj": "Nj" }[keys[i + 1]];
+        if (fn) { out += chip(k) + '<kbd class="fn">' + fn + "</kbd>"; i++; continue; }
+      }
+      out += chip(k);
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Timeline SVG                                                          */
+  /* ------------------------------------------------------------------ */
+  function timelineSVG(opts) {
+    // opts: { n, flows: {0: label, 1: label, ...}, pmtLabel, unitLabel, stagger }
+    var n = Math.max(1, Math.round(opts.n));
+    var showAll = n <= 7, cols = showAll ? n + 1 : 6;
+    var W = 520, H = 104, x0 = 40, x1 = W - 40, step = (x1 - x0) / (cols - 1), AX = 64;
+    var s = '<svg class="hp-tl" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline of cash flows">';
+    s += '<line x1="' + (x0 - 16) + '" y1="' + AX + '" x2="' + (x1 + 16) + '" y2="' + AX + '" stroke="#444" stroke-width="1.4"/>';
+    var slots = [];
+    if (showAll) { for (var t = 0; t <= n; t++) slots.push(t); }
+    else { slots = [0, 1, 2, "\u2026", n - 1, n]; }
+    var FF = 'font-family="Helvetica Neue, Arial, sans-serif"';
+    slots.forEach(function (t, i) {
+      var x = x0 + i * step;
+      if (t === "\u2026") { s += '<text x="' + x + '" y="' + (AX + 4) + '" font-size="15" text-anchor="middle" fill="#444">\u2026</text>'; return; }
+      s += '<line x1="' + x + '" y1="' + (AX - 6) + '" x2="' + x + '" y2="' + (AX + 6) + '" stroke="#444" stroke-width="1.4"/>';
+      s += '<text x="' + x + '" y="' + (AX + 22) + '" font-size="12" text-anchor="middle" fill="#444" ' + FF + '>' + t + '</text>';
+      var lab = opts.flows[t];
+      if (lab) {
+        var q = lab.indexOf("?") >= 0, col = q ? "#c45d12" : "#1f2a3a";
+        var y = opts.stagger && (i % 2 === 1) ? AX - 34 : AX - 16;
+        var anchor = "middle"; if (i === 0 && !opts.stagger) anchor = "start"; if (i === slots.length - 1 && !opts.stagger) anchor = "end";
+        if (i === 0 && opts.stagger) anchor = "start";
+        var lx = anchor === "start" ? x - 10 : anchor === "end" ? x + 10 : x;
+        s += '<text x="' + lx + '" y="' + y + '" font-size="12.5" font-weight="' + (q ? "700" : "500") + '" text-anchor="' + anchor + '" fill="' + col + '" ' + FF + '>' + lab + '</text>';
+      }
+    });
+    if (opts.pmtLabel) s += '<text x="' + (W / 2) + '" y="14" font-size="11.5" text-anchor="middle" fill="#666" ' + FF + '>' + opts.pmtLabel + '</text>';
+    if (opts.unitLabel) s += '<text x="' + (W / 2) + '" y="' + (AX + 38) + '" font-size="11" text-anchor="middle" fill="#888" ' + FF + '>' + opts.unitLabel + '</text>';
+    s += "</svg>";
+    return s;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Shared player                                                         */
+  /* ------------------------------------------------------------------ */
+  function Player(root, engine, view, steps, side, onAfterStep) {
+    this.root = root; this.engine = engine; this.view = view; this.steps = steps; this.side = side;
+    this.pos = -1; this.timer = null; this.playing = false; this.animating = false; this.onAfterStep = onAfterStep;
+    var self = this;
+    this.strip = side.querySelector(".hp-strip");
+    this.caption = side.querySelector(".hp-caption");
+    this.prog = side.querySelector(".hp-prog");
+    this.playBtn = side.querySelector(".hp-play");
+    this.strip.innerHTML = steps.map(function (st, i) { return '<span class="hp-grp" data-i="' + i + '" role="button" tabindex="0" title="Jump to this step">' + chipsFor(st.keys) + "</span>"; }).join("");
+    this.strip.addEventListener("click", function (e) { var g = e.target.closest(".hp-grp"); if (g) { self.stop(); self.goTo(+g.getAttribute("data-i")); } });
+    this.strip.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var g = e.target.closest(".hp-grp"); if (g) { e.preventDefault(); self.stop(); self.goTo(+g.getAttribute("data-i")); } } });
+    side.querySelector(".hp-next").addEventListener("click", function () { self.stop(); self.next(); });
+    side.querySelector(".hp-prev").addEventListener("click", function () { self.stop(); if (self.pos > 0) self.goTo(self.pos - 1); else self.restart(); });
+    side.querySelector(".hp-reset").addEventListener("click", function () { self.stop(); self.restart(); });
+    this.playBtn.addEventListener("click", function () {
+      if (self.playing) { self.stop(); return; }
+      if (self.pos >= self.steps.length - 1) self.pos = -1;
+      self.playing = true;
+      self.playBtn.textContent = "Pause";
+      self.next();
+    });
+    view.el.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-key]"); if (!b) return;
+      self.stop(); self.userKey(b.getAttribute("data-key"));
+    });
+    this.restart();
+  }
+  Player.prototype.stop = function () { this.playing = false; if (this.timer) { clearTimeout(this.timer); this.timer = null; } this.playBtn.textContent = "Play"; };
+  /* Reading time for a caption: a base pause plus time proportional to its length (about 200 words a minute). */
+  Player.prototype.readingDelay = function (html) {
+    var words = html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length;
+    return Math.min(20000, Math.max(3000, 1800 + words * 300));
+  };
+  Player.prototype.scheduleNext = function () {
+    var self = this;
+    if (!this.playing) return;
+    if (this.pos >= this.steps.length - 1) { this.stop(); return; }
+    this.timer = setTimeout(function () { self.timer = null; if (self.playing) self.next(); }, this.readingDelay(this.caption.innerHTML));
+  };
+  Player.prototype.restart = function () {
+    this.pos = -1; this.engine.clearAll(); this.engine.beg = false; this.view.render();
+    this.caption.innerHTML = this.steps.intro || "";
+    this.prog.textContent = "";
+    this.markStrip();
+    this.onAfterStep(null, -1);
+  };
+  Player.prototype.markStrip = function () {
+    var pos = this.pos;
+    Array.prototype.forEach.call(this.strip.children, function (g, i) { g.classList.toggle("cur", i === pos); g.classList.toggle("done", i < pos); });
+  };
+  Player.prototype.next = function () { if (this.pos < this.steps.length - 1) this.goTo(this.pos + 1); else this.stop(); };
+  Player.prototype.goTo = function (n) {
+    var self = this;
+    if (this.animating) return;
+    this.engine.clearAll(); this.engine.beg = false;
+    var i, j, last = null;
+    for (i = 0; i < n; i++) for (j = 0; j < this.steps[i].keys.length; j++) last = this.engine.press(this.steps[i].keys[j]);
+    this.pos = n; this.markStrip();
+    this.view.render();
+    var keys = this.steps[n].keys, idx = 0, evs = [];
+    this.animating = true;
+    this.caption.innerHTML = "";
+    var tick = function () {
+      if (idx >= keys.length) {
+        self.animating = false;
+        self.caption.innerHTML = self.steps[n].text(evs);
+        self.prog.textContent = "Step " + (n + 1) + " of " + self.steps.length;
+        self.onAfterStep(evs[evs.length - 1], n);
+        self.scheduleNext();
+        return;
+      }
+      var k = keys[idx++];
+      evs.push(self.engine.press(k));
+      self.view.flash(k, 720);
+      self.view.render();
+      setTimeout(tick, 660);
+    };
+    tick();
+  };
+  Player.prototype.userKey = function (k) {
+    var ev = this.engine.press(k);
+    this.view.flash(k, 200); this.view.render();
+    this.pos = -1; this.markStrip(); this.prog.textContent = "";
+    var msg;
+    if (ev.type === "store") msg = "Stored " + fmt(ev.value) + " in " + ev.reg + ".";
+    else if (ev.type === "solve") msg = isFinite(ev.value) ? ev.reg + " = " + fmt(ev.value) : "No solution with these inputs — check the signs of PV, PMT and FV.";
+    else if (ev.type === "clearall") msg = "C ALL: all registers cleared. BEGIN/END mode is unchanged.";
+    else if (ev.type === "begend") msg = this.engine.beg ? "BEGIN mode: payments at the start of each period." : "END mode: payments at the end of each period.";
+    else if (ev.type === "cf") msg = "CF" + ev.index + " = " + fmt(ev.value) + " added to the cash-flow list.";
+    else if (ev.type === "npv") msg = "NPV = " + fmt(ev.value) + " at " + plain(this.engine.R["I/YR"]) + "%.";
+    else if (ev.type === "irr") msg = isFinite(ev.value) ? "IRR/YR = " + fmt(ev.value) + "%" : "No IRR found — the list needs at least one sign change.";
+    else if (ev.type === "nj") msg = "Nj: repeat count set for the last cash flow.";
+    else if (ev.type === "unused") msg = "That function isn't needed in this course.";
+    else msg = "";
+    if (msg) this.caption.innerHTML = '<span style="color:#666">' + msg + "</span>";
+    this.onAfterStep(ev, -1);
+  };
+
+  function sideShell(extra) {
+    var d = document.createElement("div");
+    d.className = "hp-side";
+    d.innerHTML = extra +
+      '<div class="hp-strip"></div><div class="hp-caption"></div>' +
+      '<div class="hp-controls"><button type="button" class="hp-play">Play</button><button type="button" class="hp-prev" aria-label="Previous step">\u2039 Back</button><button type="button" class="hp-next" aria-label="Next step">Next \u203A</button><button type="button" class="hp-reset">Restart</button><span class="hp-prog"></span></div>' +
+      '<div class="hp-hint">Click any step to jump to it, or press the keys on the calculator yourself.</div>';
+    return d;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* TVM widget                                                            */
+  /* ------------------------------------------------------------------ */
+  function initTVM(root) {
+    var d = root.dataset;
+    var solve = (d.solve || "FV").toUpperCase(); if (solve === "I") solve = "I/YR";
+    var order = (d.order || "N,I/YR,PV,PMT,FV").split(",").map(function (s) { return s.trim().toUpperCase() === "I" ? "I/YR" : s.trim().toUpperCase(); }).filter(function (k) { return k !== solve; });
+    var spec = { "N": d.n, "I/YR": d.iyr, "PV": d.pv, "PMT": d.pmt, "FV": d.fv };
+    var beg = d.beg === "1" || d.beg === "true";
+    var period = d.period || "year";
+    var periods = period + "s";
+    var engine = new Engine();
+    root.classList.add("hp-widget");
+    var view = buildCalc(root, engine, true);
+
+    var vals = {};
+    order.forEach(function (k) { vals[k] = spec[k] === undefined ? 0 : evalSpec(spec[k]); });
+
+    /* timeline */
+    var tlHTML = "";
+    if (d.timeline !== "0") {
+      var n = vals.N || 1, flows = {}, pmtLabel = "";
+      var pvv = vals.PV, fvv = vals.FV, pmtv = vals.PMT;
+      if (solve === "PV") flows[0] = "PV = ?"; else if (pvv) flows[0] = "PV = " + money(pvv);
+      if (solve === "FV") flows[Math.round(n)] = "FV = ?"; else if (fvv) flows[Math.round(n)] = (flows[Math.round(n)] ? flows[Math.round(n)] + " + " : "") + "FV = " + money(fvv);
+      if (solve === "PMT") pmtLabel = "PMT = ? each " + period + (beg ? " (beginning)" : " (end)");
+      else if (pmtv) pmtLabel = "PMT = " + money(pmtv) + " every " + period + (beg ? ", paid at the beginning of the " + period : ", paid at the end of the " + period);
+      if (solve === "N") { flows[Math.round(n)] = undefined; }
+      var tl = timelineSVG({ n: solve === "N" ? 5 : n, flows: flows, pmtLabel: pmtLabel, unitLabel: solve === "N" ? "N = ?  (" + periods + ")" : periods });
+      tlHTML = tl;
+    }
+    var regsHTML = '<div class="hp-regs">' + ["N", "I/YR", "PV", "PMT", "FV"].map(function (k) { return '<div data-reg="' + k + '">' + k + "<b>\u2014</b></div>"; }).join("") + "</div>";
+    var side = sideShell(tlHTML + regsHTML);
+    root.appendChild(side);
+
+    /* build steps */
+    var steps = [];
+    steps.push({ keys: ["SHIFT_O", "C"], text: function () {
+      return "Press the orange shift key, then <b>C</b>. This runs <b>C ALL</b> and wipes every register (N, I/YR, PV, PMT, FV) left over from the previous problem. It does <i>not</i> change the BEGIN/END setting" +
+        (beg ? ", which we'll set next." : ", so check that <b>BEGIN</b> is not showing on the display. If it is, press the orange shift key and <b>MAR</b> to get back to END mode.");
+    } });
+    if (beg) steps.push({ keys: ["SHIFT_O", "MAR"], text: function () {
+      return "Press the orange shift key, then <b>MAR</b> to run <b>Beg/End</b>. <b>BEGIN</b> now appears on the display: the calculator will treat each payment as arriving at the <i>start</i> of the period, which is what an annuity due needs.";
+    } });
+    order.forEach(function (k) {
+      var s = spec[k] === undefined ? "0" : String(spec[k]);
+      var v = vals[k];
+      steps.push({ keys: numKeys(s).concat([k]), text: function (evs) {
+        var last = evs[evs.length - 1], stored = fmt(last.value);
+        var typed = "Type " + specText(s) + ", then press <b>" + k + "</b>. ";
+        if (k === "N") return typed + "The calculator now holds " + plain(v) + " as the number of " + periods + (period !== "year" ? " (the years have been converted to " + periods + ")" : "") + ".";
+        if (k === "I/YR") {
+          if (s.indexOf("/") >= 0) return typed + "The annual rate has to be converted to a rate per " + period + " before it goes into I/YR. Letting the calculator do the division and pressing <b>=</b> leaves the result on the display, so pressing I/YR stores " + stored + "%.";
+          return typed + "Interest goes in as a percentage (" + plain(v) + "), not as a decimal (" + plain(v / 100) + ").";
+        }
+        if (k === "PV") {
+          if (v < 0) return typed + "Money that leaves your pocket today is a cash <i>outflow</i>, so the present value carries a minus sign. (Type the digits first, then +/\u2212.)";
+          if (v === 0) return typed + "Nothing changes hands at time 0 in this problem. Entering the zero explicitly is safer than trusting whatever was left in the register.";
+          return typed + "The present value is entered as a positive amount because it is money received today.";
+        }
+        if (k === "PMT") {
+          if (v === 0) return typed + "This is a lump-sum problem, so there is no periodic payment. A leftover PMT from an earlier problem is the single most common cause of a wrong answer, so always enter the 0.";
+          if (v < 0) return typed + "Each deposit is money leaving your pocket, so the payment is negative.";
+          return typed + "Each payment is money coming in to you, so it is positive.";
+        }
+        if (k === "FV") {
+          if (v === 0) return typed + "There is no lump sum at the end of this annuity, so the future value is zero.";
+          if (v > 0) return typed + "The amount received in the future is a cash inflow, so it is positive.";
+          return typed + "This future amount is a cash outflow, so it is negative.";
+        }
+        return typed;
+      } });
+    });
+    steps.push({ keys: [solve], text: function (evs) {
+      var ev = evs[0], r = ev.value, res;
+      if (!isFinite(r)) return "Press <b>" + solve + "</b>. The calculator can't find a solution with these inputs.";
+      if (solve === "I/YR") res = '<span class="hp-res">' + fmt(r) + "%</span>";
+      else if (solve === "N") res = '<span class="hp-res">' + fmt(r) + "</span> " + periods;
+      else res = '<span class="hp-res">' + fmt(r) + "</span>";
+      var t = "Press <b>" + solve + "</b> <i>without</i> typing a number first. With the other four values stored, the calculator solves for " + FULLNAME[solve] + ": " + res + ". ";
+      if (solve === "PV" && r < 0) t += "It shows as a negative number because it is the amount you would pay out today.";
+      else if (solve === "FV" && r > 0) t += "It is positive because it is money flowing back to you.";
+      else if (solve === "FV" && r < 0) t += "It is negative because it is money you will owe at the end.";
+      else if (solve === "PMT") t += (r < 0 ? "It is negative because each payment is money you pay out." : "It is positive because each payment is money you receive.");
+      else if (solve === "I/YR") t += "This is the rate per " + period + " implied by the other four values.";
+      if (d.note) t += " " + d.note;
+      return t;
+    } });
+    steps.intro = "Press <b>Play</b> to step through the keystrokes" + (beg ? " for this annuity due." : ".");
+
+    var regEls = {};
+    side.querySelectorAll("[data-reg]").forEach(function (e) { regEls[e.getAttribute("data-reg")] = e; });
+    var refresh = function (ev) {
+      ["N", "I/YR", "PV", "PMT", "FV"].forEach(function (k) {
+        var cell = regEls[k], b = cell.querySelector("b");
+        var touched = !!engine.touched[k];
+        b.textContent = touched ? fmt(engine.R[k]) : "\u2014";
+        cell.classList.toggle("hp-stored", !!(ev && ev.type === "store" && ev.reg === k));
+        cell.classList.toggle("hp-solved", !!(ev && ev.type === "solve" && ev.reg === k));
+      });
+    };
+    new Player(root, engine, view, steps, side, refresh);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Cash-flow widget                                                      */
+  /* ------------------------------------------------------------------ */
+  function initCF(root) {
+    var d = root.dataset;
+    var cfs = (d.cf || "0").split(",").map(function (s) { return s.trim(); });
+    var solve = (d.solve || "NPV").toUpperCase();
+    var iyr = d.iyr;
+    var period = d.period || "year";
+    var engine = new Engine();
+    root.classList.add("hp-widget");
+    var view = buildCalc(root, engine, true);
+
+    var tlHTML = "";
+    if (d.timeline !== "0") {
+      var flows = {};
+      cfs.forEach(function (c, i) { var v = evalSpec(c); if (v !== 0 || i === 0) flows[i] = money(v); });
+      tlHTML = timelineSVG({ n: cfs.length - 1, flows: flows, unitLabel: period + "s", stagger: true });
+    }
+    var regsHTML = '<div class="hp-regs hp-cf">' + cfs.map(function (c, i) { return '<div data-cf="' + i + '">CF' + i + "<b>\u2014</b></div>"; }).join("") +
+      (solve === "NPV" ? '<div data-cf="I">I/YR<b>\u2014</b></div>' : "") +
+      '<div data-cf="RES">' + (solve === "NPV" ? "NPV" : "IRR/YR") + "<b>\u2014</b></div></div>";
+    var side = sideShell(tlHTML + regsHTML);
+    root.appendChild(side);
+
+    var steps = [];
+    steps.push({ keys: ["SHIFT_O", "C"], text: function () {
+      return "Press the orange shift key, then <b>C</b> to run <b>C ALL</b>. This matters even more for cash-flow problems: <b>CF<sub>j</sub></b> keeps <i>adding</i> to whatever list is already in memory, so an old list would quietly corrupt this answer.";
+    } });
+    cfs.forEach(function (c, i) {
+      var v = evalSpec(c);
+      steps.push({ keys: numKeys(c).concat(["CFj"]), text: function () {
+        var typed = "Type " + specText(c) + ", then press <b>CF<sub>j</sub></b>. ";
+        if (i === 0) {
+          if (v === 0) return typed + "The first entry is always <b>CF0</b>, the cash flow at time 0. It is zero here because we only want the present value of the future cash flows, not a net present value after paying a price.";
+          if (v < 0) return typed + "The first entry is always <b>CF0</b>, the cash flow at time 0. The purchase price is money paid out, so it goes in as a negative number.";
+          return typed + "The first entry is always <b>CF0</b>, the cash flow at time 0.";
+        }
+        return typed + "This becomes <b>CF" + i + "</b>, the cash flow at the end of " + period + " " + i + "." + (i === cfs.length - 1 ? " That is the last one in the list." : "");
+      } });
+    });
+    if (solve === "NPV") {
+      steps.push({ keys: numKeys(iyr).concat(["I/YR"]), text: function () {
+        return "Type " + specText(iyr) + ", then press <b>I/YR</b>. This is the discount rate the NPV function will use for every cash flow in the list.";
+      } });
+      steps.push({ keys: ["SHIFT_O", "PRC"], text: function (evs) {
+        var r = evs[evs.length - 1].value;
+        return "Press the orange shift key, then <b>PRC</b> to run <b>NPV</b>: <span class='hp-res'>" + fmt(r) + "</span>. Every cash flow has been discounted back to time 0 at " + plain(evalSpec(iyr)) + "% and added up (including CF0)." + (d.note ? " " + d.note : "");
+      } });
+    } else {
+      steps.push({ keys: ["SHIFT_O", "CST"], text: function (evs) {
+        var r = evs[evs.length - 1].value;
+        if (!isFinite(r)) return "Press the orange shift key, then <b>CST</b> to run <b>IRR/YR</b>. No rate satisfies these cash flows.";
+        return "Press the orange shift key, then <b>CST</b> to run <b>IRR/YR</b>: <span class='hp-res'>" + fmt(r) + "%</span>. This is the discount rate at which the NPV of the whole list is exactly zero. No I/YR is needed, because the rate is what you are solving for." + (d.note ? " " + d.note : "");
+      } });
+    }
+    steps.intro = "Press <b>Play</b> to step through the keystrokes.";
+
+    var cells = {};
+    side.querySelectorAll("[data-cf]").forEach(function (e) { cells[e.getAttribute("data-cf")] = e; });
+    var refresh = function (ev) {
+      cfs.forEach(function (c, i) {
+        var cell = cells[i], has = engine.cfs.length > i;
+        cell.querySelector("b").textContent = has ? fmt(engine.cfs[i].amt, 2) : "\u2014";
+        cell.classList.toggle("hp-stored", !!(ev && ev.type === "cf" && ev.index === i));
+      });
+      if (cells.I) { cells.I.querySelector("b").textContent = engine.touched["I/YR"] ? fmt(engine.R["I/YR"]) : "\u2014"; cells.I.classList.toggle("hp-stored", !!(ev && ev.type === "store" && ev.reg === "I/YR")); }
+      var res = cells.RES, isRes = ev && (ev.type === "npv" || ev.type === "irr");
+      if (isRes) res.querySelector("b").textContent = fmt(ev.value) + (ev.type === "irr" ? "%" : "");
+      else if (!ev || ev.type === "clearall") res.querySelector("b").textContent = "\u2014";
+      res.classList.toggle("hp-solved", !!isRes);
+    };
+    new Player(root, engine, view, steps, side, refresh);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Key highlight widget (static)                                          */
+  /* ------------------------------------------------------------------ */
+  function initKeys(root) {
+    var keys = (root.dataset.keys || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    root.classList.add("hp-widget", "hp-hl-only", "hp-static");
+    var view = buildCalc(root, null, false);
+    var eng = new Engine();
+    view.lcd.textContent = root.dataset.display || "0.0000";
+    if (root.dataset.begin === "1") view.ann.begin.classList.add("on");
+    keys.forEach(function (k) { var b = view.keyEl(k); if (b) b.classList.add("hp-glow"); });
+    view.el.setAttribute("aria-label", "HP 10bII+ calculator with " + keys.map(function (k) { return LABEL[k] || k; }).join(", ") + " highlighted");
+  }
+
+  /* ------------------------------------------------------------------ */
+  function init() {
+    document.querySelectorAll(".hp10bii:not([data-hp-ready])").forEach(function (el) { el.setAttribute("data-hp-ready", "1"); try { initTVM(el); } catch (e) { console.error("hp10bii", e); } });
+    document.querySelectorAll(".hp10bii-cf:not([data-hp-ready])").forEach(function (el) { el.setAttribute("data-hp-ready", "1"); try { initCF(el); } catch (e) { console.error("hp10bii-cf", e); } });
+    document.querySelectorAll(".hp10bii-keys:not([data-hp-ready])").forEach(function (el) { el.setAttribute("data-hp-ready", "1"); try { initKeys(el); } catch (e) { console.error("hp10bii-keys", e); } });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  window.HP10bII = { init: init, Engine: Engine };
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "note": "GEB3373 Exam 3, CAGE and AAA Case Studies (Tesco, Airbnb in Japan, McDonald's in India, P&G in Mexico). The Full is the delivered page with the five infographics; the Balanced and Concise are the API's (source/API-*.html) fixed to the house rules, the Concise put back on the Full's headings (2026-12-02). Each later day goes date, heading, then lead-in (2026-12-02), in all three.",
+  "steps": [
+    [
+      "scripts/geb3373/case_studies_editions.py",
+      "{source}",
+      "{out}"
+    ]
+  ],
+  "outputs": [
+    "GEB3373-263-Exam3-CaseStudies-Full.html",
+    "GEB3373-263-Exam3-CaseStudies-Balanced.html",
+    "GEB3373-263-Exam3-CaseStudies-Concise.html"
+  ]
+}

@@ -1,0 +1,278 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO2013 Fall '26 - Exchange Rates</title>
+    <link rel="stylesheet" href="https://smokinnotes.s3.us-east-1.amazonaws.com/content/sn25-v6.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+    MathJax = {
+      tex: {
+        displayMath: [['\\[','\\]']],
+        inlineMath: [['\\(','\\)']]
+      }
+    };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <script src="https://smokinnotes.s3.us-east-1.amazonaws.com/studyguide/sn25-v2.js"></script>
+<style>
+@media (max-width: 600px) {
+mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+mjx-container:not([display="true"]) { display: inline-block; vertical-align: middle; }
+}
+table.financial.bop { width: 100%; max-width: 620px; margin: 18px auto 22px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.financial.bop td { padding: 4px 10px; text-align: right; white-space: nowrap; border: none; background: none; }
+table.financial.bop td.lbl { text-align: left; white-space: normal; }
+table.financial.bop td.indent { padding-left: 1.6em; }
+table.financial.bop tr.section td { font-weight: 700; text-transform: uppercase; padding-top: 12px; text-align: left; white-space: normal; }
+table.financial.bop tr.bal td { font-weight: 700; border-top: 1px solid #333; }
+table.financial.bop tr.bal td.blank { border-top: none; }
+table.financial.bop td.note, table.financial.bop td.blank { width: 6.5em; }
+table.financial.bop td.note { position: relative; vertical-align: middle; font-size: 0.85em; line-height: 1.3; white-space: normal; padding-right: 16px; }
+table.financial.bop td.note::after { content: ""; position: absolute; right: 2px; top: 5px; bottom: 5px; width: 8px;
+  border: 2px solid #333; border-right: none; border-radius: 10px 0 0 10px; }
+@media (max-width: 600px) {
+table.financial.bop { font-size: 0.78em; }
+table.financial.bop td { padding: 3px 3px; }
+table.financial.bop td.indent { padding-left: 0.8em; }
+table.financial.bop td.note, table.financial.bop td.blank { width: 4.6em; }
+table.financial.bop td.note { padding-right: 12px; }
+table.financial.bop td.note::after { width: 6px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Introduction to Exchange Rates</h1>
+
+<p><b>Nominal exchange rate</b> of the dollar: price of one dollar in units of foreign currency.</p>
+
+\[
+e(\$) = \frac{\text{€}}{\$}
+\]
+
+<ul>
+  <li><b>Appreciation</b>: exchange rate increases (dollar buys more foreign currency).</li>
+  <li><b>Depreciation</b>: exchange rate decreases (dollar buys less foreign currency).</li>
+  <li>Reciprocal: \( e(\text{€}) = \dfrac{1}{e(\$)} \) — if dollar appreciates, euro depreciates (always opposite).</li>
+</ul>
+
+<img
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-01-dollar-market-diagram.png"
+  alt="Supply and demand diagram for U.S. dollars showing equilibrium at €0.87 per dollar"
+  class="image-wide-40 content-image"
+  loading="lazy" width="auto" height="auto"
+/>
+
+<h2>Demand &amp; Supply: Slopes</h2>
+
+<table>
+  <thead>
+    <tr><th>Curve</th><th>Slope</th><th>Reason</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Demand for $</td><td>Negative</td><td>Strong $ → fewer U.S. exports demanded; speculators expect future depreciation → buy fewer $</td></tr>
+    <tr><td>Supply of $</td><td>Positive</td><td>Strong $ → Americans import more → supply more $; speculators expect depreciation → sell more $</td></tr>
+  </tbody>
+</table>
+
+<p><b>Key rule:</b> Every FX transaction is a trade — demanding one currency = supplying another simultaneously.</p>
+
+<h2>Why Exchange Rates Matter</h2>
+
+<ul>
+  <li>Currency <b>appreciates</b> → net exports <b>decrease</b>.</li>
+  <li>Currency <b>depreciates</b> → net exports <b>increase</b>.</li>
+</ul>
+
+<h2>Demand &amp; Supply Shifters</h2>
+
+<table>
+  <thead>
+    <tr><th>Shifter</th><th>Effect on $</th><th>Result</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>↑ Demand for U.S. exports</td><td>Demand shifts right</td><td>$ appreciates</td></tr>
+    <tr><td>↑ U.S. real interest rate (vs. foreign)</td><td>Demand shifts right</td><td>$ appreciates; NX decreases</td></tr>
+    <tr><td>↑ Real GDP in trading-partner countries</td><td>Demand shifts right</td><td>$ appreciates</td></tr>
+    <tr><td>↑ U.S. demand for foreign imports</td><td>Supply shifts right</td><td>$ depreciates</td></tr>
+    <tr><td>↑ Foreign real interest rates (vs. U.S.)</td><td>Supply shifts right</td><td>$ depreciates</td></tr>
+    <tr><td>↑ U.S. real GDP</td><td>Supply shifts right</td><td>$ depreciates</td></tr>
+  </tbody>
+</table>
+
+<p><b>Note:</b> A change in the <em>current</em> exchange rate causes movement <em>along</em> the curve, not a shift.</p>
+
+<img
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-03-reciprocal-market-diagrams.png"
+  alt="Side-by-side supply and demand diagrams showing reciprocal relationship between U.S. dollar and Mexican peso markets"
+  class="image-wide-75 content-image"
+  loading="lazy" width="auto" height="auto"
+/>
+
+<img
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-04-second-reciprocal-example.png"
+  alt="Supply and demand diagrams showing dollar appreciation and peso depreciation when Mexican demand for U.S. exports increases"
+  class="image-wide-75 content-image"
+  loading="lazy" width="auto" height="auto"
+/>
+
+<h2>Exchange Rate Policy</h2>
+
+<table>
+  <thead>
+    <tr><th>Policy</th><th>Description</th><th>Examples</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>Floating (market)</b></td><td>Fully market-determined; no intervention.</td><td>U.S., Canada, UK, Japan, eurozone</td></tr>
+    <tr><td><b>Managed float</b></td><td>Market forces operate within a band; central bank intervenes at limits.</td><td>Eastern European EU candidates vs. euro</td></tr>
+    <tr><td><b>Crawling peg</b></td><td>Fixed rate adjusted slowly/periodically to follow long-run trends.</td><td>China (yuan)</td></tr>
+    <tr><td><b>Fixed (pegged)</b></td><td>Government maintains constant rate vs. another currency using reserves.</td><td>Bahamas (B$1 = US$1); HK (7.84 HK$/$); Saudi Arabia (3.75 riyals/$)</td></tr>
+  </tbody>
+</table>
+
+<h2>How Central Banks Adjust the Exchange Rate</h2>
+
+<ul>
+  <li>Market rate <b>too low</b> → central bank <b>buys</b> own currency with foreign reserves → demand rises → rate up. (Limited by reserve supply.)</li>
+  <li>Market rate <b>too high</b> → central bank <b>sells</b> own currency → supply rises → rate down. (Unlimited; can print money, but causes inflation.)</li>
+  <li><b>Capital controls</b>: restrictions on currency flows; used to conserve reserves.</li>
+  <li><b>Official reserves</b>: foreign currencies/securities held by the central bank, used to defend the peg.</li>
+</ul>
+
+<img
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-07-defending-fixed-rate-low.png"
+  alt="Supply and demand diagram showing central bank intervention to maintain fixed rate above market rate"
+  class="image-wide-50 content-image"
+  loading="lazy" width="auto" height="auto"
+/>
+
+<img
+  src="https://smokinnotes.s3.us-east-1.amazonaws.com/public/eco2013-exchange-rates-08-defending-fixed-rate-high.png"
+  alt="Supply and demand diagram showing central bank selling currency to lower exchange rate to target"
+  class="image-wide-50 content-image"
+  loading="lazy" width="auto" height="auto"
+/>
+
+<h1>The Balance of Payments</h1>
+
+<p><b>Balance of payments (BOP)</b>: accounting of all financial flows into/out of a country in a given year. The three accounts always sum to <b>zero</b>.</p>
+
+<table class="financial bop" aria-label="U.S. balance of payments, 2020">
+<tbody>
+<tr class="section"><td class="blank"></td><td colspan="2">Current Account</td></tr>
+<tr><td class="note" rowspan="2"><b>NX</b> = -$677B</td><td class="lbl indent">Exports of Goods and Services</td><td>$2,134 billion</td></tr>
+<tr><td class="lbl indent">Imports of Goods and Services</td><td>-$2,811 billion</td></tr>
+<tr><td class="blank"></td><td class="lbl indent">Net Interest Income</td><td>+$197 billion</td></tr>
+<tr><td class="blank"></td><td class="lbl indent">Net Transfers</td><td>-$136 billion</td></tr>
+<tr class="bal"><td class="blank"></td><td class="lbl">Current Account Balance</td><td>-$616 billion</td></tr>
+<tr class="section"><td class="blank"></td><td colspan="2">Capital and Financial Account</td></tr>
+<tr><td class="note" rowspan="2"><b>Net Investment</b> = +$657B</td><td class="lbl indent">Foreign Investment in the United States</td><td>+$1,457 billion</td></tr>
+<tr><td class="lbl indent">U.S. Investment Abroad</td><td>-$800 billion</td></tr>
+<tr><td class="blank"></td><td class="lbl indent">Statistical Discrepancy</td><td>-$32 billion</td></tr>
+<tr class="bal"><td class="blank"></td><td class="lbl">Capital and Financial Account Balance</td><td>+$625 billion</td></tr>
+<tr class="section"><td class="blank"></td><td colspan="2">Official Settlements Account</td></tr>
+<tr class="bal"><td class="blank"></td><td class="lbl">Official Settlements Account Balance</td><td>-$9 billion</td></tr>
+</tbody>
+</table>
+
+<p><em>Official settlements balance is <b>negative</b> $9B to offset the <b>positive</b> $9B sum of the other two accounts → all three sum to zero.</em></p>
+
+<h2>BOP Components</h2>
+
+<table>
+  <thead>
+    <tr><th>Account</th><th>What It Records</th><th>Key Items (2020)</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Current Account</b></td>
+      <td>Short-term money flows: goods/services trade, investment income, transfers.</td>
+      <td>NX = −$677B; Net interest income = +$197B; Net transfers = −$136B; <b>Balance = −$616B</b></td>
+    </tr>
+    <tr>
+      <td><b>Capital &amp; Financial Account</b></td>
+      <td>Cross-border asset purchases (not income earned on assets).</td>
+      <td>Foreign investment in U.S. = +$1,457B; U.S. investment abroad = −$800B; Discrepancy = −$32B; <b>Balance = +$625B</b></td>
+    </tr>
+    <tr>
+      <td><b>Official Settlements Account</b></td>
+      <td>Change in official foreign reserve holdings.</td>
+      <td>Negative entry = reserves grew; Positive entry = reserves shrank. <b>Balance = −$9B</b> (reserves increased)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Current Account Sub-items</h2>
+
+<ul>
+  <li><b>Net exports (NX)</b>: exports − imports of goods/services. Tourism counts (foreign visitor spending = U.S. export).</li>
+  <li><b>Net interest income</b>: income earned on U.S. assets abroad minus income paid to foreigners on U.S. assets. Do <em>not</em> confuse with NX — BMW profit repatriated from U.S. factory → net interest income (negative); BMW imported from Mexico → NX (negative).</li>
+  <li><b>Net transfers</b>: foreign aid + remittances. No goods/services exchanged. Rich countries typically negative (give more than receive). U.S. 2020: −$136B.</li>
+</ul>
+
+<h2>Why the BOP Sums to Zero</h2>
+
+<ul>
+  <li>Every dollar in must be spent (negative current/capital entry) or saved as reserves (negative official settlements entry).</li>
+  <li>Current account + Capital &amp; Financial account = positive → Official settlements = negative (reserves grow).</li>
+  <li>Current account + Capital &amp; Financial account = negative → Official settlements = positive (reserves shrink).</li>
+</ul>
+
+<h2>Glossary</h2>
+
+<table>
+  <thead>
+    <tr><th>Term</th><th>Definition</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>Nominal exchange rate</b></td><td>Price of one unit of a currency denominated in units of another currency.</td></tr>
+    <tr><td><b>Appreciation</b></td><td>Increase in a currency's exchange rate (buys more foreign currency).</td></tr>
+    <tr><td><b>Depreciation</b></td><td>Decrease in a currency's exchange rate (buys less foreign currency).</td></tr>
+    <tr><td><b>Foreign exchange market</b></td><td>Global network of banks and traders where currencies are bought and sold.</td></tr>
+    <tr><td><b>Floating exchange rate</b></td><td>Market-determined exchange rate with no government intervention.</td></tr>
+    <tr><td><b>Managed float</b></td><td>Exchange rate mostly market-determined but kept within government-set bands.</td></tr>
+    <tr><td><b>Crawling peg</b></td><td>Fixed rate adjusted periodically to track long-run currency trends.</td></tr>
+    <tr><td><b>Fixed (pegged) exchange rate</b></td><td>Government-maintained constant exchange rate against another currency.</td></tr>
+    <tr><td><b>Official reserves</b></td><td>Foreign currencies and securities held by a central bank to defend an exchange rate.</td></tr>
+    <tr><td><b>Capital controls</b></td><td>Government restrictions on the amount of currency that can be bought or sold.</td></tr>
+    <tr><td><b>Balance of payments (BOP)</b></td><td>Accounting of all financial flows into and out of a country in a given year; sums to zero.</td></tr>
+    <tr><td><b>Current account</b></td><td>BOP component recording net exports, net interest income, and net transfers.</td></tr>
+    <tr><td><b>Capital and financial account</b></td><td>BOP component recording cross-border purchases of assets.</td></tr>
+    <tr><td><b>Official settlements account</b></td><td>BOP component recording changes in official foreign reserve holdings.</td></tr>
+    <tr><td><b>Net interest income</b></td><td>Income earned on U.S. assets abroad minus income paid to foreigners on U.S. assets.</td></tr>
+    <tr><td><b>Net transfers</b></td><td>Foreign aid and remittances received minus those sent abroad.</td></tr>
+    <tr><td><b>Remittances</b></td><td>Payments sent by immigrants/workers in one country to households in another.</td></tr>
+    <tr><td><b>Statistical discrepancy</b></td><td>Measurement-error correction that makes BOP accounts sum to zero.</td></tr>
+    <tr><td><b>Export-led growth</b></td><td>Policy of keeping currency artificially weak to boost exports and GDP growth.</td></tr>
+  </tbody>
+</table>
+
+<h2>Key Takeaways</h2>
+
+<ul>
+  <li>Exchange rate formula places the currency being described in the <b>denominator</b>: \( e(\$) = \text{€}/\$ \).</li>
+  <li>Reciprocal rule: \( e(\text{€}) = 1/e(\$) \) — if one currency appreciates, the other must depreciate.</li>
+  <li>A change in the current exchange rate causes movement <b>along</b> the curve, not a shift.</li>
+  <li>Demand shifters (shift demand for $ right → $ appreciates): ↑ U.S. exports demanded, ↑ U.S. real interest rate, ↑ trading-partner GDP.</li>
+  <li>Supply shifters (shift supply of $ right → $ depreciates): ↑ U.S. import demand, ↑ foreign real interest rates, ↑ U.S. GDP.</li>
+  <li>Appreciation → NX decreases; depreciation → NX increases — a strong currency hurts exporters.</li>
+  <li>↑ U.S. real interest rate → $ appreciates → NX decreases (important macro linkage).</li>
+  <li>Buying own currency (to prop rate up) depletes foreign reserves — unsustainable; selling own currency is unlimited but inflationary.</li>
+  <li>All three BOP accounts always sum to <b>zero</b>; know why (every inflow must be spent or saved as reserves).</li>
+  <li>Official settlements: negative = reserves grew; positive = reserves shrank (counterintuitive — memorize it).</li>
+  <li>Asset <b>purchase</b> → capital &amp; financial account; income <b>earned</b> on that asset later → current account (net interest income).</li>
+  <li>Tourism: foreign visitors spending in U.S. = U.S. export → positive current account entry.</li>
+  <li>BMW profit repatriated from U.S. factory = negative net interest income entry, NOT a negative NX entry.</li>
+  <li>Net transfers are almost always negative for rich countries; remittances are the main household transfer.</li>
+  <li>Statistical discrepancy is measurement error — not an economic event; it forces BOP to zero.</li>
+  <li>Fixed-rate peg examples: Bahamas B$1 = US$1; Hong Kong 7.84 HK$/$; Saudi Arabia 3.75 riyals/$.</li>
+  <li>Crawling peg (e.g., China's yuan) allows gradual, controlled appreciation to track long-run trends.</li>
+  <li>Export-led growth → deliberately weak currency; artificially strong currency helps pay foreign-denominated debt (e.g., Argentina).</li>
+  <li>U.S. 2020 BOP: current −$616B, capital +$625B, official settlements −$9B → sum = 0.</li>
+</ul>
+
+</body>
+</html>
