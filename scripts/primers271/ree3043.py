@@ -48,7 +48,31 @@ CALCS = {
 
 HP_WRAP_CSS = """<style>
 .p271hp { margin:18px auto 22px; clear:both; max-width:100%; }
-</style>"""
+.p271hp .hp-controls button { min-height:44px; min-width:44px; }
+.p271hp .p271hp-kb { display:none; }
+/* on a phone the keystroke strip names every key, so the keypad folds away behind a button and the display, the
+   registers, the caption and the controls fit on one screen */
+@media (max-width:640px) {
+  .p271hp .hp-keys { display:none; }
+  .p271hp.p271hp-open .hp-keys { display:grid; }
+  .p271hp .p271hp-kb { display:block; width:100%; min-height:44px; margin:0 0 8px; font:inherit; font-weight:700; font-size:.9rem;
+    border:1.5px solid #003366; border-radius:22px; background:#fff; color:#003366; cursor:pointer; }
+  .p271hp.p271hp-open .p271hp-kb { background:#003366; color:#fff; }
+  .p271hp .hp-hint { display:none; }
+  .p271hp .hp-regs, .p271hp .hp-regs.hp-regs6 { grid-template-columns:repeat(3, 1fr); }
+  .p271hp .hp-controls { gap:5px; flex-wrap:nowrap; }
+  .p271hp .hp-controls button { padding:6px 9px; }
+  .p271hp .hp-prog { white-space:nowrap; font-size:12px; }
+}
+@media (max-width:420px) { .p271hp .hp-tl { display:none; } .p271hp .hp-prog { display:none; } }
+</style>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.p271hp-kb'); if (!b) return;
+  var w = b.closest('.p271hp'), open = w.classList.toggle('p271hp-open');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.textContent = open ? 'Hide the keypad' : 'Show the keypad';
+});
+</script>"""
 
 # ---------------------------------------------------------------- the animated timeline
 TL_JS = r"""
@@ -177,7 +201,8 @@ def build(src, out):
     for key in ("02-CalculatorInputExample", "04-Calculator1Year5Percent", "05-Calculator5Years5Percent",
                 "07-Calculator5Years10Percent", "09-CalculatorSolveInterestRate"):
         tag = img(key)
-        block = '<div class="p271hp">\n%s\n</div>' % apply_widgets.hp_html(CALCS[key], tag)
+        block = ('<div class="p271hp">\n<button type="button" class="p271hp-kb" aria-expanded="false">Show the keypad</button>\n%s\n</div>'
+                 % apply_widgets.hp_html(CALCS[key], tag))
         if first:   # the engine travels with the first calculator, once
             block += "\n" + HP_WRAP_CSS + "\n" + apply_widgets.hp_block().rstrip("\n")
             first = False

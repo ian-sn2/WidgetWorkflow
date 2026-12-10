@@ -211,6 +211,7 @@ DT_PARTS = [
         "max": "The best of those is $200,000, so the large plant wins: the highest possible gain, along with the largest possible loss.",
         "min": "The best of the worst cases is $0, so doing nothing wins: it is the only choice that can never lose money."}),
 ]
+DT_CSS = "@media (max-width:600px) { .@P .@P-chips button { padding:4px 10px; font-size:.82rem; } .@P .@P-chips { gap:5px; } }"
 DT_JS = r"""
   var PAY = @PAY, VAL = @VAL, BEST = @BEST;
   function along(s, x0, y0, x1, y1, t, off, o) {   // text along a branch, centred at t, lifted off it by `off`
@@ -220,8 +221,8 @@ DT_JS = r"""
   var FIG = { draw: function (ctx, S, k, f, L) {
     var nar = L.nar, sc = L.sc || 'eq', navy = '#003366', red = '#c62828', green = '#0f6b57';
     var s0 = S(0), s1 = S(1), s2 = S(2), s3 = S(3), s4 = S(4);
-    var dX = nar ? 22 : 48, dY = nar ? 236 : L.H / 2, cX = nar ? 156 : 360, lX = nar ? 236 : 560, alts = ['large', 'small', 'none'];
-    var aY = nar ? { large: 86, small: 236, none: 440 } : { large: 78, small: 214, none: 344 };
+    var dX = nar ? 22 : 48, dY = nar ? 200 : L.H / 2, cX = nar ? 156 : 360, lX = nar ? 236 : 560, alts = ['large', 'small', 'none'];
+    var aY = nar ? { large: 74, small: 200, none: 372 } : { large: 78, small: 214, none: 344 };
     var spread = nar ? 50 : 46;
     var names = nar ? { large: 'Large plant', small: 'Small plant', none: 'Do nothing' } : { large: 'Construct large plant', small: 'Construct small plant', none: 'Do nothing' };
     function seg2(x0, y0, x1, y1, p, o) { if (p <= 0) return; ctx.save(); ctx.strokeStyle = o.col; ctx.lineWidth = o.w; ctx.lineCap = 'round';
@@ -295,9 +296,9 @@ def build(src, out):
             "Demand over four years built from its parts: an average level, a downward trend, seasonal peaks, a cyclical wave and irregular variation.",
             img("03-TimeSeriesGraph"), TS_JS, W=720, H=360, nW=340, nH=330), None),
         ("m45-dt", img("04-DecisionTree"), film(
-            "p271dt", "Building and Rolling Back the Decision Tree", DT_PARTS,
+            "p271dt", "Rolling Back a Decision Tree", DT_PARTS,
             "A decision tree: build a large plant, a small plant, or do nothing; each plant faces a favorable or unfavorable market with the table's payoffs.",
-            img("04-DecisionTree"), DT_JS, W=720, H=420, nW=340, nH=500,
+            img("04-DecisionTree"), DT_JS, extra_css=DT_CSS, W=720, H=420, nW=340, nH=400,
             chips=[("eq", "Equally likely"), ("max", "Maximax"), ("min", "Maximin")]), None),
     ]
     apply(src, out, items)

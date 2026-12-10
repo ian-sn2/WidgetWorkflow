@@ -127,8 +127,12 @@ ENV_CSS = r"""
 .@P .@P-ars span { position:relative; width:0; }
 .@P .@P-ars span::before { content:""; position:absolute; left:-1.5px; top:3px; width:3px; height:10px; background:#c62828; }
 .@P .@P-ars span::after { content:""; position:absolute; left:-6px; top:12px; border:6px solid transparent; border-top:8px solid #c62828; border-bottom:0; }
-@media (max-width:600px) { .@P .@P-c { font-size:.72rem; padding:2px 6px; border-radius:9px; } .@P .@P-chipz { gap:3px; } .@P .@P-env { padding:5px; }
-  .@P .@P-ring { padding:6px 6px 7px; border-radius:10px; } .@P .@P-h { font-size:.8rem; margin:0 1px 4px; } .@P .@P-ars { height:18px; } .@P .@P-o { margin-top:6px; } }
+@media (max-width:600px) { .@P .@P-c { display:inline; font-size:.75rem; padding:0; border:0; background:none; border-radius:0; font-weight:600; }
+  .@P .@P-c:not(:last-child)::after { content:"\00A0\00B7"; color:#9aa6b8; font-weight:800; margin-right:.3em; }
+  .@P .@P-o .@P-c { background:none; color:#fff; } .@P .@P-g > .@P-chipz .@P-c { background:none; }
+  .@P .@P-chipz { display:block; line-height:1.3; } .@P .@P-env { padding:4px; }
+  .@P .@P-ring { padding:5px 6px 6px; border-radius:10px; } .@P .@P-h { font-size:.78rem; margin:0 1px 2px; line-height:1.25; } .@P .@P-ars { height:16px; }
+  .@P .@P-ars span::before { top:2px; height:7px; } .@P .@P-ars span::after { top:8px; } .@P .@P-o { margin-top:5px; } }
 """
 
 

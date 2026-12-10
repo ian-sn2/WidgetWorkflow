@@ -135,7 +135,7 @@ def land_tree_data():
                  ["Angiosperms", "(flowering plants)", 532, 320, 5, .55]],
         "marks": [[70, 105, "Protected\nembryo", 70, 131, 0, .35, 1], [170, 171, "Vascular\ntissue", 170, 197, 2, 0, 2],
                   [270, 232, "Megaphylls\n(true leaves)", 270, 258, 3, 0, 3], [370, 285, "Seeds; woody\nsecondary growth", 352, 311, 4, 0, 4],
-                  [490, 320, "Flowers, fruits,\ndouble fertilization", 490, 346, 5, .3, 5]],
+                  [490, 320, "Flowers, fruits,\ndouble fertilization", 452, 347, 5, .3, 5]],
         "zones": [[40, 16, 714, 366, 0], [150, 92, 714, 366, 2], [250, 162, 714, 366, 3], [332, 232, 714, 366, 4], [450, 302, 714, 366, 5]],
         "labels": [["Embryophytes", 70, 87, 0, .5, 12.5, "#003366", "center", 800], ["Vascular plants", 170, 155, 2, .2, 12.5, "#003366", "center", 800],
                    ["Euphyllophytes", 270, 216, 3, .2, 12.5, "#003366", "center", 800], ["Seed plants", 370, 269, 4, .2, 12.5, "#003366", "center", 800]],
