@@ -166,10 +166,10 @@ PLANE_PARTS = [
 PLANE_JS = r"""
   var SKIN = '#f0c0a4', LINE = '#3a2a26', HAIR = '#5a3d2b';
   var FRONT = { polys: [
-      [[-.95,-6.5],[-.5,-6.74],[.5,-6.74],[.95,-6.5],[.88,-5.4],[.66,-4.6],[.8,-3.95],[.72,-3.5],[0,-3.36],[-.72,-3.5],[-.8,-3.95],[-.66,-4.6],[-.88,-5.4]],
+      [[-.98,-6.48],[-.5,-6.74],[.5,-6.74],[.98,-6.48],[.82,-5.5],[.6,-4.6],[.74,-3.95],[.68,-3.5],[0,-3.36],[-.68,-3.5],[-.74,-3.95],[-.6,-4.6],[-.82,-5.5]],
       [[-.18,-7.12],[.18,-7.12],[.21,-6.6],[-.21,-6.6]] ],
-    ells: [[0,-7.58,.4,.5],[-1.2,-3.48,.14,.27],[1.2,-3.48,.14,.27],[-.33,-.12,.2,.12],[.33,-.12,.2,.12]],
-    lines: [[[-.84,-6.35],[-1.07,-5.0],[-1.18,-3.78],.32],[[.84,-6.35],[1.07,-5.0],[1.18,-3.78],.32],
+    ells: [[0,-7.58,.4,.5],[-1.34,-3.46,.14,.27],[1.34,-3.46,.14,.27],[-.33,-.12,.2,.12],[.33,-.12,.2,.12]],
+    lines: [[[-.9,-6.38],[-1.18,-5.0],[-1.32,-3.76],.3],[[.9,-6.38],[1.18,-5.0],[1.32,-3.76],.3],
             [[-.38,-3.75],[-.35,-2.0],[-.31,-.24],.5],[[.38,-3.75],[.35,-2.0],[.31,-.24],.5]] };
   var SIDE = { polys: [
       [[-.36,-6.68],[.28,-6.68],[.46,-6.1],[.5,-5.6],[.36,-4.8],[.42,-4.1],[.38,-3.5],[-.36,-3.42],[-.55,-3.85],[-.42,-4.6],[-.36,-5.5],[-.42,-6.2]],
@@ -203,7 +203,7 @@ PLANE_JS = r"""
   }
   function planeV(ctx, X, top, bot, a) { var d = 9, e = 11; ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(X - d, top + e); ctx.lineTo(X + d, top - e); ctx.lineTo(X + d, bot - e); ctx.lineTo(X - d, bot + e); ctx.closePath();
     ctx.fillStyle = 'rgba(214,40,40,.22)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#c62828'; ctx.stroke(); ctx.restore(); }
-  function planeH(ctx, x0, x1, Y, a) { var d = 26, e = 12; ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(x0, Y + e); ctx.lineTo(x1 - d, Y + e); ctx.lineTo(x1, Y - e); ctx.lineTo(x0 + d, Y - e); ctx.closePath();
+  function planeH(ctx, x0, x1, Y, a) { var d = 22, e = 7; ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(x0, Y + e); ctx.lineTo(x1 - d, Y + e); ctx.lineTo(x1, Y - e); ctx.lineTo(x0 + d, Y - e); ctx.closePath();
     ctx.fillStyle = 'rgba(214,40,40,.22)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#c62828'; ctx.stroke(); ctx.restore(); }
   function split(ctx, L, vert, at, gap, draw) {   // draw the body twice, clipped either side of the cut and pushed apart
     ctx.save(); ctx.beginPath(); if (vert) ctx.rect(0, 0, at, L.H); else ctx.rect(0, 0, L.W, at); ctx.clip(); ctx.translate(vert ? -gap : 0, vert ? 0 : -gap); draw(); ctx.restore();
@@ -213,7 +213,7 @@ PLANE_JS = r"""
   var SIDES = [null, ['Posterior\n(back)', 'Anterior\n(front)'], ['Superior\n(upper)', 'Inferior\n(lower)'], ['Right\nhalf', 'Left\nhalf'], ['Right\n(larger)', 'Left\n(smaller)']];
   var FIG = { draw: function (ctx, S, k, f, L) {
     var n = L.nar, fy = L.H - (n ? 22 : 20), u = n ? 40 : 40.5, cx = L.W / 2, top = fy - 8.35 * u, bot = fy + .25 * u, fs = n ? 14 : 15;
-    var s = S(k), pin = k ? seg(s, .05, .45) : 0, gp = k ? seg(s, .55, 1) : 0, gap = gp * (n ? 13 : 18);
+    var s = S(k), pin = k ? seg(s, .05, .45) : 0, gp = k ? seg(s, .55, 1) : 0, gap = gp * (k === 2 ? (n ? 22 : 26) : (n ? 13 : 18));
     var side = k === 1, fade = k === 1 ? seg(s, 0, .15) : k === 2 ? seg(s, 0, .15) : 1;
     var drawFront = function () { body(ctx, FRONT, cx, fy, u, false); }, drawSide = function () { body(ctx, SIDE, cx, fy, u, true); };
     if (k === 0) { ctx.save(); ctx.globalAlpha = seg(s, 0, .7); drawFront(); ctx.restore();
@@ -231,7 +231,8 @@ PLANE_JS = r"""
     // the plane slides in from the right (vertical) or from above (horizontal)
     if (vert) { var xs = lerp(L.W + 30, at, pin); planeV(ctx, xs, top, bot, Math.min(1, pin * 3)); }
     else { var ys = lerp(-20, at, pin); planeH(ctx, cx - 2.1 * u, cx + 2.1 * u, ys, Math.min(1, pin * 3)); }
-    text(ctx, NAMES[k], vert ? Math.min(L.W - 8, Math.max(8, at)) : cx, vert ? top - 22 : at - (n ? 30 : 28), { size: fs + 1, weight: 900, color: '#c62828', align: vert ? (at > L.W - 90 ? 'right' : 'center') : 'center', a: seg(s, .3, .5) });
+    if (vert) text(ctx, NAMES[k], at, top - 22, { size: fs + 1, weight: 900, color: '#c62828', align: 'center', a: seg(s, .3, .5) });
+    else text(ctx, n ? 'Transverse\n(horizontal)\nplane' : 'Transverse\n(horizontal) plane', cx - 2.1 * u - 8, at, { size: fs + 1, weight: 900, color: '#c62828', align: 'right', a: seg(s, .3, .5) });
     var la = seg(gp, .4, 1), sd = SIDES[k];
     if (vert) { var my = fy - 5.4 * u;
       text(ctx, sd[0], at - gap - (k === 1 ? .7 : 1.45) * u - 8, my, { size: fs, weight: 800, color: '#003366', align: 'right', a: la });

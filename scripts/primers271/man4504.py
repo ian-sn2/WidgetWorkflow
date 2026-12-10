@@ -86,7 +86,7 @@ ECO_JS = r"""
              { n: 'Outputs', d: nar ? 'goods and services' : 'goods\nand services' }];
     var box = [];
     if (!nar) { var w = 178, h = 150, y = 46; [26, 271, 516].forEach(function (x) { box.push({ x: x, y: y, w: w, h: h }); }); }
-    else { var w = 236, h = 96; [18, 160, 302].forEach(function (y) { box.push({ x: 24, y: y, w: w, h: h }); }); }
+    else { var w = 232, h = 96; [18, 160, 302].forEach(function (y) { box.push({ x: 18, y: y, w: w, h: h }); }); }
     var pts = [];
     if (!nar) { var o = box[2], n0 = box[0], yb = o.y + o.h + 52;
       pts = [[o.x + o.w / 2, o.y + o.h + 6], [o.x + o.w / 2, yb], [n0.x + n0.w / 2, yb], [n0.x + n0.w / 2, n0.y + n0.h + 8]]; }
@@ -127,8 +127,9 @@ ECO_JS = r"""
       ctx.stroke(); ctx.restore();
       if (s3 >= .8) { var hA = pts[pts.length - 2], hB = pts[pts.length - 1]; arrow(ctx, lerp(hA[0], hB[0], .5), lerp(hA[1], hB[1], .5), hB[0], hB[1], { head: 12, w: 3 }); }
       var mid = !nar ? [(pts[1][0] + pts[2][0]) / 2, pts[1][1] - 16] : [pts[1][0] - 10, (pts[1][1] + pts[2][1]) / 2];
-      text(ctx, 'Feedback loop', mid[0], mid[1], nar ? { size: 14, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) } : { size: 16, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) });
-      if (nar) { /* the label runs up the loop's own side */ }
+      if (!nar) text(ctx, 'Feedback loop', mid[0], mid[1], { size: 16, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) });
+      else { ctx.save(); ctx.translate(pts[1][0] + 14, (pts[1][1] + pts[2][1]) / 2); ctx.rotate(-Math.PI / 2);
+        text(ctx, 'Feedback loop', 0, 0, { size: 14, weight: 800, align: 'center', color: red, a: seg(s3, .5, 1) }); ctx.restore(); }
     }
   } };
 """
@@ -225,7 +226,7 @@ DT_JS = r"""
     var names = nar ? { large: 'Large plant', small: 'Small plant', none: 'Do nothing' } : { large: 'Construct large plant', small: 'Construct small plant', none: 'Do nothing' };
     function seg2(x0, y0, x1, y1, p, o) { if (p <= 0) return; ctx.save(); ctx.strokeStyle = o.col; ctx.lineWidth = o.w; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(lerp(x0, x1, p), lerp(y0, y1, p)); ctx.stroke(); ctx.restore(); }
-    function cut(x0, y0, x1, y1, a) { if (a <= 0) return; var mx = lerp(x0, x1, .55), my = lerp(y0, y1, .55), ang = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2 + .5;
+    function cut(x0, y0, x1, y1, a) { if (a <= 0) return; var mx = lerp(x0, x1, .8), my = lerp(y0, y1, .8), ang = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2 + .5;
       ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.lineCap = 'round';
       [-4, 4].forEach(function (o) { var ox = Math.cos(ang - .5 - Math.PI / 2) * o, oy = Math.sin(ang - .5 - Math.PI / 2) * o;
         ctx.beginPath(); ctx.moveTo(mx + ox - Math.cos(ang) * 9, my + oy - Math.sin(ang) * 9); ctx.lineTo(mx + ox + Math.cos(ang) * 9, my + oy + Math.sin(ang) * 9); ctx.stroke(); }); ctx.restore(); }
@@ -239,7 +240,7 @@ DT_JS = r"""
       var endX = al === 'none' ? lX : cX;
       seg2(dX + 14, dY, endX - (al === 'none' ? 0 : 14), aY[al], p, { col: wide ? green : '#1c2a44', w: wide ? 4 : 2.4 });
       // the alternative's name, along its branch
-      along(names[al], dX + 14, dY, endX, aY[al], al === 'none' ? (nar ? .62 : .5) : .5, al === 'none' && !nar ? -14 : 13, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
+      along(names[al], dX + 14, dY, endX, aY[al], al === 'none' ? (nar ? .5 : .5) : (nar ? .42 : .5), al === 'none' && !nar ? -14 : 13, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
       if (lose) cut(dX + 14, dY, endX - (al === 'none' ? 0 : 14), aY[al], seg(s4, .3, .7));
       if (al === 'none') {
         text(ctx, money(0), lX + 10, aY[al], { size: nar ? 13 : 15, weight: 800, color: navy, a: seg(s2, .2, .8) });
@@ -252,14 +253,14 @@ DT_JS = r"""
         var y2 = aY[al] + b[0] * spread, bp = seg(s1, .25, .9);
         var keep = s3 > 0 && ((sc === 'max' && b[2] === 0) || (sc === 'min' && b[2] === 1));
         seg2(cX + 12, aY[al] + b[0] * 8, lX, y2, bp, { col: '#1c2a44', w: 2.2 });
-        along(nar ? (b[2] ? 'Unfavorable' : 'Favorable') : b[1], cX + 12, aY[al] + b[0] * 8, lX, y2, .52, b[0] < 0 ? 10 : -10, { size: nar ? 11 : 13, weight: 600, align: 'center', color: '#33415c', a: seg(bp, .5, 1) });
+        along(nar ? (b[2] ? 'Unfavorable' : 'Favorable') : b[1], cX + 12, aY[al] + b[0] * 8, lX, y2, nar ? .6 : .52, b[0] < 0 ? 10 : -10, { size: nar ? 11 : 13, weight: 600, align: 'center', color: '#33415c', a: seg(bp, .5, 1) });
         var v = PAY[al][b[2]];
         text(ctx, money(v), lX + 8, y2, { size: nar ? 13 : 15, weight: 800, color: v < 0 ? red : navy, a: seg(s2, .2 + b[2] * .2, .7 + b[2] * .2) });
         if (keep) { ctx.save(); ctx.globalAlpha *= seg(s3, 0, .5); ctx.strokeStyle = '#f2a900'; ctx.lineWidth = 2.5; ctx.font = '800 ' + (nar ? 13 : 15) + 'px ' + FONT;
           var w = ctx.measureText(money(v)).width; rr(ctx, lX + 2, y2 - 13, w + 12, 26, 8); ctx.stroke(); ctx.restore(); }
       });
       // rolled-back value of the circle
-      pill(cX, aY[al] - (nar ? 26 : 30), money(VAL[sc][al]), seg(s3, .3, .9), '#c45d12');
+      pill(nar ? cX + 8 : cX, aY[al] - (nar ? 26 : 30), money(VAL[sc][al]), seg(s3, .3, .9), '#c45d12', nar ? 'right' : undefined);
     });
     // the decision node
     var da = seg(s0, 0, .3);
