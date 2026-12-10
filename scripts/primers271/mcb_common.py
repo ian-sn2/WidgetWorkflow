@@ -283,8 +283,8 @@ CSS = r"""
 /* drawing: things arrive on their step */
 .P.js [data-s] { opacity:0; transition:opacity .45s ease; }
 .P.js [data-s].on { opacity:1; }
-.P.js .pop { transform:scale(.55); transform-box:fill-box; transform-origin:center; transition:opacity .4s ease, transform .6s cubic-bezier(.3,1.45,.5,1); }
-.P.js .pop.on { transform:scale(1); }
+.P.js .pop { transform:scale(.8); transform-box:fill-box; transform-origin:center; transition:opacity .35s ease, transform 0s linear .35s; }
+.P.js .pop.on { transform:scale(1); transition:opacity .4s ease, transform .55s cubic-bezier(.3,1.25,.5,1); }
 .P.js .ar { opacity:1; }
 .P.js .ar .dr { stroke-dasharray:1 1; stroke-dashoffset:1; transition:stroke-dashoffset .8s ease; }
 .P.js .ar.on .dr { stroke-dashoffset:0; }

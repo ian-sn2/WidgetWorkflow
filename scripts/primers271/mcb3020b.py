@@ -70,35 +70,38 @@ def env_svg(L):
         s0.append(f'<ellipse cx="{a+w*.72:.1f}" cy="296" rx="11" ry="6" fill="#9cc0ea" stroke="#2f5f9e" stroke-width="1.3"/>')
     o.append(f'<g data-s="0">{"".join(s0)}</g>')
     # step 1: peptidoglycan, ~25 layers against ~5
-    pw = len("~25 layers") * fs * .56 + 12
-    o.append(f'<g data-s="1" class="pop">{wall(P[0], P[1], 148, 262, 25)}'
+    cf = fs if L == "w" else 9.5
+    pw = len("~25 layers") * cf * .6 + 12
+    o.append(f'<g data-s="1">{wall(P[0], P[1], 148, 262, 25)}'
              f'<rect x="{(P[0]+P[1])/2-pw/2:.1f}" y="196" width="{pw:.1f}" height="20" rx="10" fill="#fff" fill-opacity=".9"/>'
-             + text((P[0] + P[1]) / 2, 210, "~25 layers", fs, 900, "#4d6119") + "</g>")
-    o.append(f'<g data-s="1" class="pop">{wall(Q[0], Q[1], 238, 262, 5)}'
-             + text((Q[0] + Q[1]) / 2, 254, "~5 layers", fs - .5, 900, "#4d6119") + "</g>")
+             + text((P[0] + P[1]) / 2, 210, "~25 layers", cf, 900, "#4d6119") + "</g>")
+    pw5 = len("~5 layers") * cf * .6 + 10
+    o.append(f'<g data-s="1">{wall(Q[0], Q[1], 238, 262, 5)}'
+             f'<rect x="{(Q[0]+Q[1])/2-pw5/2:.1f}" y="242" width="{pw5:.1f}" height="16" rx="8" fill="#fff" fill-opacity=".92"/>'
+             + text((Q[0] + Q[1]) / 2, 254, "~5 layers", cf, 900, "#4d6119") + "</g>")
     # step 2: teichoic acids (Gram-positive); outer membrane with LPS (Gram-negative)
     ta = []
     w = P[1] - P[0]
-    for f in ([.1, .29, .71, .9] if L == "w" else [.12, .88]):
+    for f in ([.1, .29, .71, .9] if L == "w" else [.06, .94]):
         x = P[0] + w * f
         pts = [(x + (3 if j % 2 else -3), 252 - j * 15.7) for j in range(8)]
         ta.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in pts)}" fill="none" stroke="#7d3c98" stroke-width="2.4"/>'
                   f'<circle cx="{pts[-1][0]:.1f}" cy="{pts[-1][1]:.1f}" r="3.6" fill="#7d3c98"/>')
-    o.append(f'<g data-s="2" class="pop">{"".join(ta)}</g>')
+    o.append(f'<g data-s="2">{"".join(ta)}</g>')
     lps = []
     w = Q[1] - Q[0]
     for i in range(int(w // 14)):
         x = Q[0] + 7 + i * 14
         lps.append(f'<line x1="{x}" y1="204" x2="{x}" y2="182" stroke="#3a7d44" stroke-width="2"/>'
                    f'<circle cx="{x}" cy="180" r="3" fill="#3a7d44"/><circle cx="{x}" cy="174" r="2.6" fill="#3a7d44"/>')
-    o.append(f'<g data-s="2" class="pop">{bilayer(Q[0], Q[1], 204)}{"".join(lps)}</g>')
+    o.append(f'<g data-s="2">{bilayer(Q[0], Q[1], 204)}{"".join(lps)}</g>')
     # step 3: S-layer tiles
     def tiles(a, b, y):
         g = f'<rect x="{a}" y="{y}" width="{b-a}" height="18" fill="#dfe7f2"/>'
         for x in range(int(a) + 2, int(b) - 10, 13):
             g += f'<rect x="{x}" y="{y+3}" width="10" height="12" rx="2" fill="#8fa6c8" stroke="#4a6690" stroke-width="1"/>'
         return g
-    o.append(f'<g data-s="3" class="pop">{tiles(P[0], P[1], 120)}{tiles(Q[0], Q[1], 150)}</g>')
+    o.append(f'<g data-s="3">{tiles(P[0], P[1], 120)}{tiles(Q[0], Q[1], 150)}</g>')
     # step 4: glycocalyx, a loose coat of polysaccharide strands
     def coat(a, b, y0, y1, seed):
         r = random.Random(seed)
@@ -107,7 +110,7 @@ def env_svg(L):
             x = r.uniform(a + 6, b - 6); y = r.uniform(y0 + 8, y1 - 8)
             g += (f'<path d="M{x-7:.1f} {y:.1f} q 3.5 -5 7 0 t 7 0" fill="none" stroke="#6f9e4a" stroke-width="1.5"/>')
         return g
-    o.append(f'<g data-s="4" class="pop">{coat(P[0], P[1], 54, 116, 3)}{coat(Q[0], Q[1], 88, 146, 4)}</g>')
+    o.append(f'<g data-s="4">{coat(P[0], P[1], 54, 116, 3)}{coat(Q[0], Q[1], 88, 146, 4)}</g>')
     # the label column, with leaders to each side
     lab = [  # (step, label lines (wide), label lines (tall), y, left target y, right target y)
         (0, ["Cytoplasm"], ["Cytoplasm"], 318, 313, 313),
@@ -132,7 +135,7 @@ def env_svg(L):
             x1 = P[1] + 2 if side < 0 else Q[0] - 2
             g += f'<line x1="{x0:.1f}" y1="{mid:.1f}" x2="{x1}" y2="{tgt}" stroke="{GREY}" stroke-width="1.1"/>'
             g += f'<circle cx="{x1}" cy="{tgt}" r="2.2" fill="{GREY}"/>'
-        o.append(f'<g data-s="{s}" class="pop">{g}</g>')
+        o.append(f'<g data-s="{s}">{g}</g>')
     return svg(W, Hh, "".join(o), "P-" + L,
                "Gram-positive and Gram-negative cell envelopes built layer by layer from the plasma membrane outward")
 
@@ -222,8 +225,8 @@ def virus_svg(L):
             x0 = lx - 6
         else:
             g = text(8, y, lab, fs, 800, INK, "start")
-            x0 = 8 + max(len(l) for l in lab) * fs * .56 + 4 if isinstance(lab, list) and len(lab) == 1 else 70
-        yy = y - 4 if (L == "w" or len(lab) == 1) else y + 9
+            x0 = 8 + max(len(l) for l in lab) * fs * .6 + 6
+        yy = y - 4 if (L == "w" or len(lab) == 1) else y + 3
         g += f'<line x1="{x0:.1f}" y1="{yy}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="{GREY}" stroke-width="1.1"/><circle cx="{tx:.1f}" cy="{ty:.1f}" r="2.4" fill="{GREY}"/>'
         o.append(f'<g data-s="{s}" class="pop">{g}</g>')
     # what the particle is called at each stage

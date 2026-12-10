@@ -107,6 +107,7 @@ async function collisions(browser, width, ids) {
 // ---------------------------------------------------------------- pops
 async function pops(browser, ids) {
   const ctx = await browser.newContext({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(() => { window.__raf = []; const f = () => { window.__raf.push(performance.timeOrigin + performance.now()); requestAnimationFrame(f); }; requestAnimationFrame(f); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('file://' + FILE); await sleep(1500);
   await p.addStyleTag({ content: '#sticky-header{display:none!important}' }).catch(() => {});
@@ -145,7 +146,8 @@ async function pops(browser, ids) {
       await press('show me', click('.p271rg-btns button'), 1200);
       await press('end', click('.p271rg-btns button:nth-child(2)'), 700);
     }
-    await sleep(300); await cdp.send('Page.stopScreencast'); cdp.off('Page.screencastFrame', onF);
+    await sleep(300); await cdp.send('Page.stopScreencast');
+    const rafT = await p.evaluate(() => { const r = window.__raf; window.__raf = []; return r; }); cdp.off('Page.screencastFrame', onF);
     // decode and diff inside the figure box (browser does the jpeg decoding)
     const an = await ctx.newPage();
     await an.evaluate((box) => { const W = Math.round(box.w), H = Math.round(box.h); window.__b = box; window.__g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); window.__prev = null; }, box);
@@ -153,19 +155,25 @@ async function pops(browser, ids) {
     for (let i = 0; i < frames.length; i += 12) {
       const part = await an.evaluate(async (ds) => { const out = [], box = window.__b, g = window.__g, W = g.canvas.width, H = g.canvas.height;
         for (const d64 of ds) { const im = await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + d64)).blob());
-          g.clearRect(0, 0, W, H); g.drawImage(im, -box.x, -box.y); im.close(); const d = g.getImageData(0, 0, W, H).data, prev = window.__prev; let s = 0;
-          if (prev) for (let i = 0; i < d.length; i += 4) { const e = Math.abs(d[i] - prev[i]) + Math.abs(d[i + 1] - prev[i + 1]) + Math.abs(d[i + 2] - prev[i + 2]); if (e > 30) s += e; }
-          out.push(s); window.__prev = d; }
+          g.clearRect(0, 0, W, H); g.drawImage(im, -box.x, -box.y); im.close(); const d = g.getImageData(0, 0, W, H).data, prev = window.__prev; let s = 0, c = 0;
+          if (prev) for (let i = 0; i < d.length; i += 4) { const e = Math.abs(d[i] - prev[i]) + Math.abs(d[i + 1] - prev[i + 1]) + Math.abs(d[i + 2] - prev[i + 2]); if (e > 30) { s += e; c++; } }
+          out.push([s, c]); window.__prev = d; }
         return out; }, frames.slice(i, i + 12).map((f) => f.d));
       diffs.push(...part); }
     await an.close();
     const rep = []; const T = frames.map((f) => f.t);
     // the seek bar and counter move on every frame of play; they are part of the figure and count like anything else
+    const px = Math.round(box.w) * Math.round(box.h);
     presses.forEach((pr, i) => { const t1 = pr.t - 30, t2 = pr.t + pr.wait; const idx = T.map((t, j) => j).filter((j) => T[j] >= t1 && T[j] <= t2);
-      if (!idx.length) { rep.push({ ...pr, frames: 0 }); return; }
-      const ds = idx.map((j) => diffs[j]); const tot = ds.reduce((a, b) => a + b, 0); const mx = Math.max(...ds); let gap = 0;
-      for (let q = 1; q < idx.length; q++) { const dt = T[idx[q]] - T[idx[q - 1]]; if (diffs[idx[q]] > tot * .02 && diffs[idx[q - 1]] > 0 && dt > gap) gap = dt; }
-      rep.push({ label: pr.label, frames: idx.length, share: tot ? +(mx / tot).toFixed(3) : 0, gapMs: Math.round(gap), pop: tot > 2e5 && (mx / tot > .4 || gap > 50), height: heights[i] }); });
+      if (!idx.length) { rep.push({ label: pr.label, frames: 0 }); return; }
+      const ds = idx.map((j) => diffs[j][0]), cs = idx.map((j) => diffs[j][1]); const tot = ds.reduce((a, b) => a + b, 0); const mx = Math.max(...ds);
+      let gap = 0, rgap = 0;
+      for (let q = 1; q < idx.length; q++) { const dt = T[idx[q]] - T[idx[q - 1]]; if (diffs[idx[q]][0] > tot * .02 && diffs[idx[q - 1]][0] > 0 && dt > gap) {
+        gap = dt; const rr = rafT.filter((x) => x >= T[idx[q - 1]] - 5 && x <= T[idx[q]] + 5); let m = 0; for (let z = 1; z < rr.length; z++) m = Math.max(m, rr[z] - rr[z - 1]);
+        if (rr.length < 2) m = dt; rgap = Math.max(rgap, m); } }
+      const big = Math.max(...cs) / px;
+      rep.push({ label: pr.label, frames: idx.length, share: tot ? +(mx / tot).toFixed(3) : 0, maxFramePx: +(big * 100).toFixed(2) + '%', gapMs: Math.round(gap), pageFrameGapMs: Math.round(rgap),
+        pop: tot > 2e5 && (mx / tot > .4 || big > .025 || rgap > 50), height: heights[i] }); });
     res[id] = { kind, presses: rep, heights: [...new Set(heights.map((h) => Math.round(h * 10) / 10))] };
   }
   await ctx.close(); return { res, errs };
@@ -187,7 +195,7 @@ async function pops(browser, ids) {
     console.log(`${id}: collisions 1100=${c1.length} 390=${c3.length}  pops=${np}${pp ? '/' + pp.presses.length + ' presses, heights ' + JSON.stringify(pp.heights) : ''}`);
     for (const c of c1) console.log(`   1100 "${c.label}" at ${c.at} (${c.when}, ${c.n} frames)`);
     for (const c of c3) console.log(`   390  "${c.label}" at ${c.at} (${c.when}, ${c.n} frames)`);
-    if (pp) for (const x of pp.presses) if (x.pop) console.log(`   POP ${x.label}: share ${x.share}, gap ${x.gapMs}ms, ${x.frames} frames`);
+    if (pp) for (const x of pp.presses) if (x.pop) console.log(`   POP ${x.label}: share ${x.share}, biggest frame ${x.maxFramePx} of the box, page frame gap ${x.pageFrameGapMs}ms (capture gap ${x.gapMs}ms), ${x.frames} frames`);
   }
   for (const k of Object.keys(report)) if (k.startsWith('errs')) console.log(k, report[k]);
   const outp = opt('--json'); if (outp) fs.writeFileSync(outp, JSON.stringify(report, null, 1));

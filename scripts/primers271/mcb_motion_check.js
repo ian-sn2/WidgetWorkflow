@@ -6,8 +6,7 @@
 // step and every scenario button, and:
 //  * collisions: about every 80 ms through each transition and at rest, every visible SVG text's box (inflated
 //    1px) is tested against points sampled every 1.5px along every visible stroked element. A point is excused
-//    only where an opaque filled shape painted over the line covers it (a pill under a label), found with
-//    elementsFromPoint, which reports paint order. Prints each colliding (label, line) pair once per figure.
+//    only where an opaque filled shape painted over the line (later in the document) covers it: a pill under a label. Prints each colliding (label, line) pair once per figure.
 //  * motion (a separate 1100px pass, so the sampling does not starve the recorder): records with a CDP screencast (PNG, everyNthFrame 1) and writes
 //    OUTDIR/<id>/frames + meta.json (frame timestamps, the click times and the figure box at every step), for
 //    mcb_motion_pops.py to score; also records the figure's height at every step.
@@ -28,8 +27,11 @@ const COLLIDE = (id) => {
   const shapes = 'path,line,polyline,polygon,circle,ellipse,rect';
   const strokes = [...svg.querySelectorAll(shapes)].filter(e => { const cs = getComputedStyle(e);
     return cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && +cs.strokeOpacity > .05 && eff(e) > .05; });
+  // an opaque fill covers a line when it is opaque relative to the line: opacity shared with the line (a group
+  // both sit in, fading together) is composited as one layer and does not let the line show through
+  const relEff = (c, line) => { let o = 1; for (let e = c; e && !e.contains(line); e = e.parentNode) o *= +getComputedStyle(e).opacity; return o; };
   const covers = new Set([...svg.querySelectorAll(shapes)].filter(e => { const cs = getComputedStyle(e);
-    return cs.fill !== 'none' && +cs.fillOpacity > .8 && eff(e) > .8; }));
+    return cs.fill !== 'none' && +cs.fillOpacity > .8 && eff(e) > .05; }));
   const hits = [];
   for (const e of strokes) {
     const b = e.getBoundingClientRect();
@@ -43,12 +45,11 @@ const COLLIDE = (id) => {
       const p = e.getPointAtLength(L * i / n).matrixTransform(m);
       for (const T of near) {
         if (seen.has(T) || p.x < T.x0 || p.x > T.x1 || p.y < T.y0 || p.y > T.y1) continue;
-        // covered here by an opaque shape painted above the line?
-        const stack = document.elementsFromPoint(p.x, p.y);
-        const k = stack.indexOf(e);
-        const above = (k < 0 ? stack : stack.slice(0, k)).some(x => covers.has(x) && x !== e);
-        if (k >= 0 && above) continue;
-        if (k < 0 && stack.some(x => covers.has(x))) continue;
+        // covered here by an opaque shape painted after (so above) the line?
+        const above = [...covers].some(x => x !== e && (e.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING)
+          && !(e.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_CONTAINED_BY) && relEff(x, e) > .8
+          && x.isPointInFill(new DOMPoint(p.x, p.y).matrixTransform(x.getScreenCTM().inverse())));
+        if (above) continue;
         seen.add(T);
         const d = e.tagName + (e.getAttribute('d') ? ' ' + e.getAttribute('d').slice(0, 28) : '') + (e.getAttribute('stroke') ? ' ' + e.getAttribute('stroke') : '');
         hits.push(`"${T.s.slice(0, 40)}" x ${d}`);

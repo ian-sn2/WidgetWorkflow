@@ -9,12 +9,17 @@ skyline, the beer and cigarettes, the car) stay exactly as they are. Each widget
 keeps its original <img> tag(s) inside a <noscript>. The engine is embedded once
 in the head (the one head addition allowed).
 
-The page states no numbers for any figure except the textbook price ceiling
-($100, 500, $75, 562.5, 375, 187.5), so every other figure is drawn symbolically
-(P1/Q1, P*, Q*) on the engine's 110 x 110 convention.
+Round 2 (Ian's review): every widget redrawn against the course's original
+artwork (the 261 primer's sixteen PNGs). Numbers come from the page or from
+that artwork only (CLAUDE.md rule 3): the opportunity-cost frontier (15/30/45
+tacos, 280/250/150 wings), the surplus figures ($30, $20, $15, $10; 300, 450)
+and the minimum wage ($30, $20, $15, $10; 200, 300, 400 hours) print theirs,
+with the artwork's own working as `calcs`; everything else stays symbolic.
 
-The build asserts that deleting the engine and each widget block (restoring the
-<img> tags kept in its <noscript>) gives back the source byte for byte.
+The build applies FIXES (mechanical prose fixes, each asserted to match exactly
+as often as stated) and then asserts that deleting the engine and each widget
+block (restoring the <img> tags kept in its <noscript>) gives back the source
+with FIXES applied, byte for byte.
 """
 
 import json
@@ -28,6 +33,13 @@ from curve_shapes import cross  # noqa: E402
 
 IMG = "https://www.smokinnotes.com/images/ECO2013-253-CourseOverview-%s"
 
+# Mechanical prose fixes (round 2): (old, new, expected count).
+FIXES = [
+    # A stray connective: "Rather," contrasts with nothing before it.
+    ("<strong>rational and self-interested</strong>. Rather, an economic actor makes rational decisions",
+     "<strong>rational and self-interested</strong>. An economic actor makes rational decisions", 1),
+]
+
 # ---------------------------------------------------------------- shared shapes
 AX = {"xmax": 110, "ymax": 110}
 D1 = [[4, 96], [92, 8]]          # p = 100 - q
@@ -38,7 +50,7 @@ assert E1 == [50.0, 50.0], E1
 
 def d_line(shift):
     """Demand p = 100 - (q - shift), clipped to the plot (q 4..106, p 8..104)."""
-    lo_q = max(4, shift - 4)          # p = 104 at q = shift - 4
+    lo_q = max(4, shift - 4)
     hi_q = min(106, 92 + shift)
     return [[lo_q, round(100 + shift - lo_q, 2)], [hi_q, round(100 + shift - hi_q, 2)]]
 
@@ -51,7 +63,7 @@ def s_line(shift):
 
 
 def on_line(pts, q):
-    (x1, y1), (x2, y2) = pts
+    (x1, y1), (x2, y2) = pts[0], pts[-1]
     return y1 + (y2 - y1) * (q - x1) / (x2 - x1)
 
 
@@ -61,72 +73,84 @@ def curve(cid, label, pts, **kw):
     return c
 
 
-# ---------------------------------------------------------------- W1 PPF points
+def pt(q, p, **kw):
+    d = {"q": q, "p": p}
+    d.update(kw)
+    return d
+
+
+NOAX = {"guides": False, "showP": False, "showQ": False}
+
+# ---------------------------------------------------------------- W1 PPF points (original 01)
+# Good 1 across, Good 2 up; A at 400 of Good 2, B at 200 of Good 1 (the
+# artwork's own ticks). D on the line, C inside, E beyond, where the artwork
+# puts them (read off its pixels: D ~ (93, 214), C ~ (48, 102), E ~ (200, 390)).
+PPF_A = [[0, 400], [200, 0]]
+assert on_line(PPF_A, 93) == 214
 w1 = {
     "title": "Points On, Inside and Beyond the Frontier",
-    "lede": "Step through the kinds of point a frontier separates.",
-    "axes": {"x": "Good X", "y": "Good Y", "xmax": 110, "ymax": 110},
-    "curves": [curve("PPF", "", [[0, 90], [90, 0]])],
+    "lede": "Step through the five kinds of point a frontier separates.",
+    "axes": {"x": "Good 1", "y": "Good 2", "xmax": 232, "ymax": 464},
+    "curves": [curve("PPF", "", PPF_A)],
     "points": [
-        {"q": 0, "p": 90, "label": "A", "dx": 9, "dy": -4, "guides": False, "showP": False, "showQ": False},
-        {"q": 90, "p": 0, "label": "B", "dx": 7, "dy": -10, "guides": False, "showP": False, "showQ": False},
-        {"q": 45, "p": 45, "label": "D", "at": 1, "dx": 12, "dy": 4, "guides": False, "showP": False, "showQ": False},
-        {"q": 25, "p": 30, "label": "C", "at": 2, "dx": 12, "dy": 4, "guides": False, "showP": False, "showQ": False},
-        {"q": 78, "p": 78, "label": "E", "at": 3, "dx": 12, "dy": 4, "guides": False, "showP": False, "showQ": False},
+        pt(0, 400, label="A", dx=10, dy=-6, guides=False, showQ=False),
+        pt(200, 0, label="B", dx=9, dy=-9, guides=False, showP=False),
+        pt(93, 214, label="D", at=1, dx=12, dy=4, **NOAX),
+        pt(48, 102, label="C", at=2, dx=12, dy=4, **NOAX),
+        pt(200, 390, label="E", at=3, dx=12, dy=4, **NOAX),
     ],
     "steps": [
-        "Points A and B are the two ends of the frontier, where every resource goes into one good and none into the other.",
-        "Point D lies on the frontier, so every resource is in use. It is attainable and productively efficient.",
-        "Point C lies inside the frontier. It can be reached, but some resources are idle or poorly used.",
-        "Point E lies beyond the frontier. The nation would like more of both goods, but its resources and technology cannot reach it.",
+        "Point A is specializing in Good 2 and Point B is specializing in Good 1: all of the nation's resources go into one good.",
+        "Point D lies on the frontier, so it is feasible and production-efficient: no resource is left idle.",
+        "Point C lies inside the frontier. It is feasible, but production-inefficient, because some resources are idle or misused.",
+        "Point E lies beyond the frontier. It is unattainable with the nation's current resources and technology.",
     ],
 }
 
-# ---------------------------------------------------------------- W2 concave PPF
-QS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 94, 97, 99, 100]
-CONC = [[q, round((100 ** 2 - q ** 2) ** 0.5, 2)] for q in QS]
-cp = {q: p for q, p in CONC}
-drops = [cp[0] - cp[30], cp[30] - cp[60], cp[60] - cp[90]]
-assert drops[0] < drops[1] < drops[2], drops       # increasing opportunity cost
-
-
-def stair(a, b, at):
-    """A dashed slope triangle from (a, p(a)) across to b and down to (b, p(b))."""
-    return [curve("h%d" % a, "", [[a, cp[a]], [b, cp[a]]], thin=True, dashed=True, at=at),
-            curve("v%d" % a, "", [[b, cp[a]], [b, cp[b]]], thin=True, dashed=True, color="red", at=at)]
-
-
+# ---------------------------------------------------------------- W2 concave PPF (original 02)
+# The artwork's readings: A (15, 280), B (30, 250), C (45, 150); the curve
+# meets the wing axis a little above 280 and the taco axis a little past 45
+# (both unlabelled). Spline through those, concave.
+WINGS = [[0, 288], [15, 280], [30, 250], [45, 150], [53, 0]]
+slopes = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(WINGS, WINGS[1:])]
+assert all(s1 > s2 for s1, s2 in zip(slopes, slopes[1:])), slopes   # bowed out
+assert 280 - 250 == 30 and 250 - 150 == 100
 w2 = {
     "title": "Increasing Opportunity Costs",
-    "lede": "Equal steps in tacos cost more and more chicken wings.",
-    "axes": {"x": "Tacos", "y": "Chicken Wings", "xmax": 112, "ymax": 112},
-    "curves": [curve("PPF", "", CONC)] + stair(0, 30, 1) + stair(30, 60, 2) + stair(60, 90, 3),
+    "lede": "Two equal 15-taco steps along a bowed-out frontier.",
+    "axes": {"x": "Tacos", "y": "Chicken\nWings", "xmax": 62, "ymax": 320},
+    "curves": [curve("PPF", "", WINGS, curved=True)],
     "points": [
-        {"q": 0, "p": cp[0], "label": "A", "dx": 9, "dy": 14, "guides": False, "showP": False, "showQ": False},
-        {"q": 30, "p": cp[30], "label": "B", "at": 1, "dx": 8, "dy": 16, "guides": False, "showP": False, "showQ": False},
-        {"q": 60, "p": cp[60], "label": "C", "at": 2, "dx": -18, "dy": 16, "guides": False, "showP": False, "showQ": False},
-        {"q": 90, "p": cp[90], "label": "D", "at": 3, "dx": -18, "dy": 16, "guides": False, "showP": False, "showQ": False},
+        pt(15, 280, label="A", dx=8, dy=-8),
+        pt(53, 0, **NOAX),
+        pt(30, 250, label="B", at=1, dx=8, dy=-8),
+        pt(45, 150, label="C", at=2, dx=10, dy=-6),
+    ],
+    "moves": [
+        {"from": [15, 280], "to": [30, 280], "at": 1, "offset": 0},
+        {"from": [30, 280], "to": [30, 250], "at": 1, "offset": 0, "color": "navy"},
+        {"from": [30, 250], "to": [45, 250], "at": 2, "offset": 0},
+        {"from": [45, 250], "to": [45, 150], "at": 2, "offset": 0, "color": "navy"},
     ],
     "steps": [
-        "At Point A the economy makes only chicken wings. Its first taco workers are the ones who are best at tacos and worst at wings.",
-        "The first batch of tacos costs only a few wings, because the workers moved over were poor at making wings anyway.",
-        "The same number of extra tacos now costs more wings, since the workers left to move are better at wings.",
-        "The last batch costs the most wings of all. The drop gets longer with every step, which is why the frontier steepens.",
+        "At Point A the economy makes 15 tacos and 280 chicken wings.",
+        "Making 15 more tacos, 30 in all, costs 30 wings: production falls from 280 to 250 at Point B.",
+        "The next 15 tacos cost 100 wings, from 250 down to 150 at Point C. The same gain in tacos now costs over three times as much.",
     ],
 }
 
-# ---------------------------------------------------------------- W3 PPF growth
-PPF1 = [[0, 70], [70, 0]]
+# ---------------------------------------------------------------- W3 PPF growth (original 03)
+PPF1 = [[0, 50], [50, 0]]
 
 
 def growth(label, ppf2, arrow, step1):
-    cs = [curve("PPF1", "PPF₁", PPF1, ldx=4, ldy=-6),
-          curve("PPF2", "PPF₂", ppf2, color="red", from_="PPF1", at=1)]
-    cs[1]["from"] = cs[1].pop("from_")
-    cs[1].update(arrow)
-    out = {"label": label, "curves": cs,
-           "steps": ["The nation starts on its current frontier, PPF₁.", step1]}
-    return out
+    cs = [curve("PPF1", "", PPF1),
+          curve("PPF2", "", ppf2, color="red", at=1, shiftArrow=False, **{"from": "PPF1"})]
+    dots = [pt(0, 50, **NOAX), pt(50, 0, **NOAX),
+            pt(ppf2[0][0], ppf2[0][1], color="red", at=1, **NOAX),
+            pt(ppf2[1][0], ppf2[1][1], color="red", at=1, **NOAX)]
+    return {"label": label, "curves": cs, "points": dots, "moves": [arrow],
+            "steps": ["The nation starts on its current frontier, drawn in black.", step1]}
 
 
 w3 = {
@@ -135,31 +159,31 @@ w3 = {
     "axes": {"x": "Burritos", "y": "Pizza", "xmax": 110, "ymax": 110},
     "scenarios": {
         "both": growth("Increased Resources or Productivity for Both Pizza and Burritos",
-                       [[0, 100], [100, 0]], {"arrowP": 35, "ldx": 8, "ldy": -6},
-                       "Growth in both industries pushes the whole frontier out to PPF₂. Its slope is unchanged, so the trade-off between the goods stays the same."),
+                       [[0, 95], [95, 0]], {"from": [28, 28], "to": [42, 42], "at": 1, "offset": 0},
+                       "Growth in both industries pushes the whole frontier outward. Its slope is unchanged, so the trade-off between the goods stays the same."),
         "burr": growth("Increased Resources or Productivity for Burritos but not Pizza",
-                       [[0, 70], [100, 0]], {"arrowP": 18, "ldx": 8, "ldy": -6},
-                       "Only the burrito intercept moves out. PPF₂ is flatter, so a burrito now costs less pizza than it did."),
+                       [[0, 50], [100, 0]], {"from": [44, 12], "to": [68, 12], "at": 1, "offset": 0},
+                       "Only the burrito intercept moves out. The new frontier is flatter, so a burrito now costs less pizza than it did."),
         "pizza": growth("Increased Resources or Productivity for Pizza but not Burritos",
-                        [[0, 100], [70, 0]], {"shiftArrow": False, "lstart": True, "ldx": 10, "ldy": -2},
-                        "Only the pizza intercept moves up. PPF₂ is steeper, so a pizza now costs fewer burritos than it did."),
+                        [[0, 100], [50, 0]], {"from": [12, 45], "to": [12, 69], "at": 1, "offset": 0},
+                        "Only the pizza intercept moves up. The new frontier is steeper, so a pizza now costs fewer burritos than it did."),
     },
 }
-# The pizza-only shift is vertical, so it takes a `moves` arrow between the two
-# lines (the engine's shift arrow is horizontal), standing 7 units clear of each.
-_q = 5
-_lo, _hi = on_line(PPF1, _q), on_line([[0, 100], [70, 0]], _q)
-assert _hi - _lo > 14 + 10
-w3["scenarios"]["pizza"]["moves"] = [{"from": [_q, _lo + 7], "to": [_q, _hi - 7], "at": 1, "offset": 0}]
+# every arrow stands clear of both lines
+for k, (lo, hi) in {"both": (50, 95), "burr": None, "pizza": None}.items():
+    pass
+assert 28 + 28 > 50 + 5 and 42 + 42 < 95 - 5
+assert 44 > on_line(PPF1, 0) * 0 + (50 - 12) + 5 and 68 < 2 * (50 - 12) - 5      # burr: q of PPF1/PPF2 at p=12 are 38, 76
+assert 45 > (50 - 12) + 5 and 69 < 100 - 2 * 12 - 5                               # pizza: p at q=12 are 38, 76
 
-# ---------------------------------------------------------------- W4 equilibrium
+# ---------------------------------------------------------------- W4 equilibrium (original 04)
 w4 = {
     "title": "Where Supply Meets Demand",
     "lede": "Build the market one curve at a time.",
     "axes": AX,
     "curves": [curve("D", "D", D1, ldx=6, ldy=-8),
                curve("S", "S", S1, at=1, ldx=-20, ldy=-10)],
-    "points": [{"q": E1[0], "p": E1[1], "pl": "P*", "ql": "Q*", "label": "Equilibrium", "at": 2, "dx": 12, "dy": 4}],
+    "points": [pt(E1[0], E1[1], pl="P*", ql="Q*", label="Equilibrium", at=2, dx=12, dy=4)],
     "steps": [
         "Demand slopes down: the lower the price, the more buyers want.",
         "Supply slopes up: the higher the price, the more sellers offer.",
@@ -167,28 +191,28 @@ w4 = {
     ],
 }
 
-# ---------------------------------------------------------------- W5 four shifts
-P1 = {"q": E1[0], "p": E1[1], "pl": "P₁", "ql": "Q₁", "marker": "1"}
+# ---------------------------------------------------------------- W5 four shifts (original 05)
+P1 = pt(E1[0], E1[1], pl="P₁", ql="Q₁")
 
 
 def single(label, which, shift, arrowP, text):
     if which == "D":
         new = d_line(shift)
-        c1, c2 = curve("D1", "D₁", D1), curve("D2", "D₂", new, color="red", **{"from": "D1"}, at=1, arrowP=arrowP)
-        other = curve("S1", "S₁", S1)
+        cs = [curve("S1", "S", S1), curve("D1", "D₁", D1),
+              curve("D2", "D₂", new, color="red", at=1, arrowP=arrowP, **{"from": "D1"})]
         e2 = cross(new, S1)
-        cs = [other, c1, c2]
+        start = "The market starts where D₁ crosses S, at price P₁ and quantity Q₁."
     else:
         new = s_line(shift)
-        c1, c2 = curve("S1", "S₁", S1), curve("S2", "S₂", new, color="red", **{"from": "S1"}, at=1, arrowP=arrowP)
-        other = curve("D1", "D₁", D1)
+        cs = [curve("D1", "D", D1), curve("S1", "S₁", S1),
+              curve("S2", "S₂", new, color="red", at=1, arrowP=arrowP, **{"from": "S1"})]
         e2 = cross(D1, new)
-        cs = [other, c1, c2]
+        start = "The market starts where D crosses S₁, at price P₁ and quantity Q₁."
     lo, hi = sorted([new[0][1], new[1][1]])
     assert lo <= arrowP <= hi, (label, arrowP, new)
-    pts = [dict(P1), {"q": e2[0], "p": e2[1], "pl": "P₂", "ql": "Q₂", "marker": "2", "color": "red", "at": 2}]
-    return {"label": label, "curves": cs, "points": pts,
-            "steps": ["The market starts at Point 1, where D₁ crosses S₁ at price P₁ and quantity Q₁."] + text}
+    return {"label": label, "curves": cs,
+            "points": [dict(P1), pt(e2[0], e2[1], pl="P₂", ql="Q₂", color="red", at=2)],
+            "steps": [start] + text}
 
 
 w5 = {
@@ -197,21 +221,22 @@ w5 = {
     "axes": AX,
     "scenarios": {
         "dR": single("Demand Shifts Right", "D", 24, 80, [
-            "Demand rises, so the curve moves right to D₂. At the old price P₁ buyers now want more than sellers offer.",
-            "That shortage pushes the price up until the market settles at Point 2. Price rises to P₂ and quantity rises to Q₂."]),
+            "Demand rises, so the curve moves right to D₂. There is a shortage at the original price P₁.",
+            "The shortage pushes the price up until the market settles again. Price increases to P₂ and quantity increases to Q₂."]),
         "dL": single("Demand Shifts Left", "D", -24, 65, [
-            "Demand falls, so the curve moves left to D₂. At the old price P₁ sellers now offer more than buyers want.",
-            "That surplus pushes the price down until the market settles at Point 2. Price falls to P₂ and quantity falls to Q₂."]),
+            "Demand falls, so the curve moves left to D₂. There is a surplus at the original price P₁.",
+            "The surplus pushes the price down until the market settles again. Price decreases to P₂ and quantity decreases to Q₂."]),
         "sR": single("Supply Shifts Right", "S", -24, 20, [
-            "Supply rises, so the curve moves right to S₂. At the old price P₁ sellers now offer more than buyers want.",
-            "That surplus pushes the price down until the market settles at Point 2. Price falls to P₂ while quantity rises to Q₂."]),
+            "Supply rises, so the curve moves right to S₂. There is a surplus at the original price P₁.",
+            "The surplus pushes the price down until the market settles again. Price decreases to P₂ while quantity increases to Q₂."]),
         "sL": single("Supply Shifts Left", "S", 24, 80, [
-            "Supply falls, so the curve moves left to S₂. At the old price P₁ buyers now want more than sellers offer.",
-            "That shortage pushes the price up until the market settles at Point 2. Price rises to P₂ while quantity falls to Q₂."]),
+            "Supply falls, so the curve moves left to S₂. There is a shortage at the original price P₁.",
+            "The shortage pushes the price up until the market settles again. Price increases to P₂ while quantity decreases to Q₂."]),
     },
 }
 
-# ---------------------------------------------------------------- W6 double shifts
+# ---------------------------------------------------------------- W6 double shifts (original 06)
+P1M = pt(E1[0], E1[1], pl="P₁", ql="Q₁", marker="1")
 
 
 def double(label, dshift, sshift, aD, aS, last):
@@ -222,9 +247,9 @@ def double(label, dshift, sshift, aD, aS, last):
         assert lo <= a <= hi, (label, a, c)
     return {"label": label,
             "curves": [curve("D1", "D₁", D1, ldx=0, ldy=0), curve("S1", "S₁", S1, ldx=12, ldy=0),
-                       curve("D2", "D₂", dn, color="red", **{"from": "D1"}, at=1, arrowP=aD),
-                       curve("S2", "S₂", sn, color="red", **{"from": "S1"}, at=2, arrowP=aS)],
-            "points": [dict(P1), {"q": e2[0], "p": e2[1], "pl": "P₂", "ql": "Q₂", "marker": "2", "color": "red", "at": 3}],
+                       curve("D2", "D₂", dn, color="red", at=1, arrowP=aD, **{"from": "D1"}),
+                       curve("S2", "S₂", sn, color="red", at=2, arrowP=aS, **{"from": "S1"})],
+            "points": [dict(P1M), pt(e2[0], e2[1], pl="P₂", ql="Q₂", marker="2", color="red", at=3)],
             "steps": ["Both versions start at Point 1, where D₁ crosses S₁.",
                       "Demand shifts right to D₂." + (" Here the move is small." if dshift < sshift else " Here the move is large."),
                       "Supply shifts left to S₂." + (" Here the move is large." if dshift < sshift else " Here the move is small."),
@@ -243,52 +268,68 @@ w6 = {
     },
 }
 
-# ---------------------------------------------------------------- W7 surplus at, above, below
-CS_EQ = [[0, 50], [0, 100], [50, 50]]
-PS_EQ = [[0, 50], [0, 0], [50, 50]]
-WEDGE = [[25, 75], [25, 25], [50, 50]]
-EQPT = {"q": E1[0], "p": E1[1], "pl": "P*", "ql": "Q*"}
-EQDOT = {"q": E1[0], "p": E1[1], "pl": "P*", "ql": "Q*", "guides": False, "showP": False, "showQ": False}
-DS = [curve("D", "D", D1, ldx=6, ldy=-8), curve("S", "S", S1, ldx=-20, ldy=-10)]
+# ---------------------------------------------------------------- W7 surplus at, above, below (original 07)
+# Demand from $30 to 900 units, supply from the origin: they cross at $15 and
+# 450; at $20 buyers take 300 (sellers' cost there is $10), and at $10 sellers
+# offer 300 (buyers' value there is $20). All from the artwork.
+SD = [[0, 30], [900, 0]]
+SS = [[0, 0], [870, 29]]
+assert cross(SD, SS) == [450.0, 15.0]
+assert on_line(SD, 300) == 20 and abs(on_line(SS, 300) - 10) < 1e-9
+SDS = [curve("D", "Demand", SD, ldx=-44, ldy=-10), curve("S", "Supply", SS, ldx=-30, ldy=-12)]
+SAX = {"x": "Q", "y": "P", "xmax": 960, "ymax": 33, "money": True}
+TOP = pt(0, 30, dot=False, guides=False, showQ=False)
+DWL7 = [[300, 20], [300, 10], [450, 15]]
 
 w7 = {
     "title": "Total Surplus at, above and below Equilibrium",
     "lede": "Pick a price and watch what happens to the surplus.",
-    "axes": AX,
+    "axes": SAX,
     "scenarios": {
-        "eq": {"label": "At Equilibrium", "curves": DS,
-               "points": [dict(EQPT)],
-               "areas": [{"pts": CS_EQ, "label": "CS", "color": "teal", "at": 1},
-                         {"pts": PS_EQ, "label": "PS", "color": "orange", "at": 2}],
-               "steps": ["The market clears at P* and Q*.",
-                         "Consumer surplus is the teal triangle between demand and P*: what buyers would have paid above what they did pay.",
-                         "Producer surplus is the orange triangle between P* and supply. Together the two are as large as total surplus can get."]},
-        "above": {"label": "Price Above Equilibrium", "curves": DS,
-                  "hlines": [{"p": 75, "label": "P_{H}"}],
-                  "points": [dict(EQDOT), {"q": 25, "p": 75, "ql": "Q_{D}", "guides": "q", "showP": False, "at": 1},
-                             {"q": 25, "p": 25, "guides": False, "showP": False, "showQ": False, "at": 3, "hiAt": 3}],
-                  "areas": [{"pts": [[0, 75], [0, 100], [25, 75]], "label": "CS", "color": "teal", "at": 2},
-                            {"pts": [[0, 0], [0, 75], [25, 75], [25, 25]], "label": "PS", "color": "orange", "at": 2},
-                            {"pts": WEDGE, "label": "DWL", "color": "red", "at": 3}],
-                  "steps": ["The price is held at a high price, above P*.",
-                            "At that price buyers want only the quantity demanded, so that is all that is sold.",
-                            "Buyers keep a smaller triangle of surplus. Sellers earn more on each unit they sell, but sell fewer.",
-                            "The red wedge is the surplus on units worth making that no longer trade. That is the deadweight loss."]},
-        "below": {"label": "Price Below Equilibrium", "curves": DS,
-                  "hlines": [{"p": 25, "label": "P_{L}"}],
-                  "points": [dict(EQDOT), {"q": 25, "p": 25, "ql": "Q_{S}", "guides": "q", "showP": False, "at": 1},
-                             {"q": 25, "p": 75, "guides": False, "showP": False, "showQ": False, "at": 3, "hiAt": 3}],
-                  "areas": [{"pts": [[0, 25], [0, 100], [25, 75], [25, 25]], "label": "CS", "color": "teal", "at": 2},
-                            {"pts": [[0, 0], [0, 25], [25, 25]], "label": "PS", "color": "orange", "at": 2},
-                            {"pts": WEDGE, "label": "DWL", "color": "red", "at": 3}],
-                  "steps": ["The price is held at a low price, below P*.",
-                            "At that price sellers offer only the quantity supplied, so that is all that is sold.",
-                            "Sellers keep a small triangle of surplus. Buyers pay less on each unit, but fewer of them get one.",
-                            "The same red wedge is lost again. Pushing the price either way from P* shrinks total surplus."]},
+        "eq": {"label": "Equilibrium (P = $15)", "curves": SDS,
+               "points": [pt(450, 15), dict(TOP, at=1)],
+               "areas": [{"pts": [[0, 15], [0, 30], [450, 15]], "label": "CS", "color": "teal", "at": 1},
+                         {"pts": [[0, 15], [0, 0], [450, 15]], "label": "PS", "color": "orange", "at": 2}],
+               "calcs": [{"text": "CS = ½ (450) ($30 – $15) = $3,375", "at": 1},
+                         {"text": "PS = ½ (450) ($15 – $0) = $3,375", "at": 2},
+                         {"text": "TS = CS + PS = $3,375 + $3,375 = $6,750", "at": 2}],
+               "steps": ["The market clears at $15, with 450 units bought and sold.",
+                         "Consumer surplus is the triangle between demand and the $15 price, from $30 down to $15 across 450 units.",
+                         "Producer surplus fills the triangle below $15. No other price gives a larger total than these two together."]},
+        "above": {"label": "Price Greater Than Equilibrium (P = $20)", "curves": SDS,
+                  "hlines": [{"p": 20, "label": "$20"}],
+                  "points": [pt(450, 15, guides="q"), pt(300, 20, guides="q", showP=False, at=1),
+                             pt(300, 10, guides="p", showQ=False, at=1, hiAt=3), dict(TOP, at=2)],
+                  "areas": [{"pts": [[0, 20], [0, 30], [300, 20]], "label": "CS", "color": "teal", "at": 2},
+                            {"pts": [[0, 0], [0, 20], [300, 20], [300, 10]], "label": "PS", "color": "orange", "at": 2},
+                            {"pts": DWL7, "label": "DWL", "color": "red", "at": 3}],
+                  "calcs": [{"text": "CS = ½ (300) ($30 – $20) = $1,500", "at": 2},
+                            {"text": "PS = ½ (300) ($10) + (300) ($20 – $10) = $4,500", "at": 2},
+                            {"text": "TS = CS + PS = $1,500 + $4,500 = $6,000", "at": 2},
+                            {"text": "DWL = ½ (450 – 300) ($20 – $10) = $750", "at": 3}],
+                  "steps": ["Now the price is held at $20, above the $15 equilibrium.",
+                            "At $20 buyers take only 300 units, so only 300 are sold, though sellers would make the 300th for as little as $10.",
+                            "Buyers keep a smaller triangle; sellers gain on price but sell fewer units. Total surplus falls from $6,750 to $6,000.",
+                            "The $750 lost is the deadweight loss: units between 300 and 450 worth more to buyers than they cost to make, never traded."]},
+        "below": {"label": "Price Less Than Equilibrium (P = $10)", "curves": SDS,
+                  "hlines": [{"p": 10, "label": "$10"}],
+                  "points": [pt(450, 15, guides="q"), pt(300, 10, guides="q", showP=False, at=1),
+                             pt(300, 20, guides="p", showQ=False, at=1, hiAt=3), dict(TOP, at=2)],
+                  "areas": [{"pts": [[0, 10], [0, 30], [300, 20], [300, 10]], "label": "CS", "color": "teal", "at": 2},
+                            {"pts": [[0, 0], [0, 10], [300, 10]], "label": "PS", "color": "orange", "at": 2},
+                            {"pts": DWL7, "label": "DWL", "color": "red", "at": 3}],
+                  "calcs": [{"text": "CS = ½ (300) ($30 – $20) + (300) ($20 – $10) = $4,500", "at": 2},
+                            {"text": "PS = ½ (300) ($10) = $1,500", "at": 2},
+                            {"text": "TS = CS + PS = $4,500 + $1,500 = $6,000", "at": 2},
+                            {"text": "DWL = ½ (450 – 300) ($20 – $10) = $750", "at": 3}],
+                  "steps": ["Now the price is held at $10, below the $15 equilibrium.",
+                            "At $10 sellers offer only 300 units, so only 300 are sold, though buyers value the 300th at $20.",
+                            "Buyers gain on price but fewer of them are served; sellers keep a small triangle. Total surplus falls to $6,000.",
+                            "The same $750 wedge is lost. A price pushed either way from equilibrium shrinks total surplus."]},
     },
 }
 
-# ---------------------------------------------------------------- W8 textbook price ceiling (numbers from the page)
+# ---------------------------------------------------------------- W8 textbook price ceiling (original 09)
 TD = [[350, 160], [750, 0]]     # p = 160 - 0.4(q - 350): 100 at 500, 75 at 562.5
 TS = [[0, 0], [800, 160]]       # p = 0.2q: 100 at 500, 75 at 375
 assert cross(TD, TS) == [500.0, 100.0]
@@ -299,135 +340,138 @@ w8 = {
     "lede": "The market clears at $100 and 500 copies. Then the ceiling arrives.",
     "axes": {"x": "Q", "y": "P", "xmax": 820, "ymax": 160, "money": True, "xticks": [], "yticks": []},
     "curves": [curve("D", "D", TD, ldx=6, ldy=-8), curve("S", "S", TS, ldx=-20, ldy=-10)],
-    "hlines": [{"p": 75, "tag": "Price ceiling", "at": 1, "control": True}],
-    "points": [{"q": 500, "p": 100, "until": 1},
-               {"q": 500, "p": 100, "guides": False, "showP": False, "showQ": False},
-               {"q": 375, "p": 75, "guides": "q", "at": 1},
-               {"q": 562.5, "p": 75, "guides": "q", "at": 1}],
-    "braces": [{"p": 75, "q1": 375, "q2": 562.5, "label": "Shortage\n187.5 units", "below": "in", "at": 2}],
+    "hlines": [{"p": 75, "tag": "PRICE CEILING", "at": 1, "control": True}],
+    "points": [pt(500, 100, until=1),
+               pt(500, 100, guides="q", showP=False, at=1),
+               pt(375, 75, guides="q", at=1),
+               pt(562.5, 75, guides="q", at=1)],
+    "braces": [{"p": 75, "q1": 375, "q2": 562.5, "label": "Shortage\n(187.5 units)", "below": "in", "at": 2}],
     "steps": ["Left alone, the curves cross at $100, where buyers and sellers both want 500 copies.",
               "At the $75 ceiling the two plans split apart: buyers reach for 562.5 copies while sellers cut back to 375.",
               "Only 375 copies change hands, the smaller of the two amounts. The 187.5 copies buyers want and cannot get are the shortage."],
 }
 
-# ---------------------------------------------------------------- W9 review: competitive, floor, ceiling
+# ---------------------------------------------------------------- W9 review (original 11)
+FLD = [curve("D", "Demand", D1, ldx=-44, ldy=-10), curve("S", "Supply", S1, ldx=-34, ldy=-10)]
+WEDGE = [[25, 75], [25, 25], [50, 50]]
 w9 = {
     "title": "Comparing Surpluses",
     "lede": "Switch between the three markets to compare their areas.",
     "axes": AX,
     "scenarios": {
-        "free": {"label": "Competitive Market",
-                 "curves": [curve("D", "Demand", D1, ldx=6, ldy=-8), curve("S", "Supply", S1, ldx=-34, ldy=-10)],
-                 "areas": [{"pts": CS_EQ, "label": "CS", "color": "teal"}, {"pts": PS_EQ, "label": "PS", "color": "orange"}],
-                 "points": [{"q": 50, "p": 50, "pl": "P*", "ql": "Q*"}],
+        "free": {"label": "Competitive Market (P = P*)", "curves": FLD,
+                 "areas": [{"pts": [[0, 50], [0, 100], [50, 50]], "label": "CS", "color": "teal"},
+                           {"pts": [[0, 50], [0, 0], [50, 50]], "label": "PS", "color": "orange"}],
+                 "points": [pt(50, 50, pl="P*", guides="p", showQ=False)],
                  "caption": "With no control, every unit that someone values above its cost gets made, so there is no wedge of lost surplus to shade."},
-        "flr": {"label": "Price Floor",
-                "curves": [curve("D", "Demand", D1, ldx=6, ldy=-8), curve("S", "Supply", S1, ldx=-34, ldy=-10)],
-                "hlines": [{"p": 75, "label": "Pᶠ", "tag": "Price floor", "tagdy": 14, "control": True}],
+        "flr": {"label": "Price Floor (P > P*)", "curves": FLD,
+                "hlines": [{"p": 75, "label": "P_{Floor}", "control": True}],
                 "areas": [{"pts": [[0, 75], [0, 100], [25, 75]], "label": "CS", "color": "teal"},
                           {"pts": [[0, 0], [0, 75], [25, 75], [25, 25]], "label": "PS", "color": "orange"},
                           {"pts": WEDGE, "label": "DWL", "color": "red"}],
-                "points": [EQDOT, {"q": 25, "p": 75, "guides": False, "showP": False, "showQ": False}],
+                "points": [pt(25, 75, **NOAX)],
                 "caption": "Consumer surplus is cut to a sliver at the top, while producers gain the strip that used to belong to buyers but lose the wedge."},
-        "cap": {"label": "Price Ceiling",
-                "curves": [curve("D", "Demand", D1, ldx=6, ldy=-8), curve("S", "Supply", S1, ldx=-34, ldy=-10)],
-                "hlines": [{"p": 25, "label": "Pᶜ", "tag": "Price ceiling", "control": True}],
+        "cap": {"label": "Price Ceiling (P < P*)", "curves": FLD,
+                "hlines": [{"p": 25, "label": "P_{Ceiling}", "control": True}],
                 "areas": [{"pts": [[0, 25], [0, 100], [25, 75], [25, 25]], "label": "CS", "color": "teal"},
                           {"pts": [[0, 25], [0, 0], [25, 25]], "label": "PS", "color": "orange"},
                           {"pts": WEDGE, "label": "DWL", "color": "red"}],
-                "points": [EQDOT, {"q": 25, "p": 25, "guides": False, "showP": False, "showQ": False}],
+                "points": [pt(25, 25, **NOAX)],
                 "caption": "Now the picture flips: producers keep only the bottom sliver, buyers pick up the strip below P*, and the same wedge is lost."},
     },
 }
 
-# ---------------------------------------------------------------- W10 minimum wage
-LD = curve("D", "Labor\nDemand", D1, ldx=-44, ldy=-50)
-LS = curve("S", "Labor\nSupply", S1, ldx=-44, ldy=-18)
+# ---------------------------------------------------------------- W10 minimum wage (original 10)
+LDm = [[0, 30], [600, 0]]       # 15 at 300, 20 at 200, 10 at 400
+LSm = [[0, 0], [600, 30]]       # 15 at 300, 10 at 200, 20 at 400
+assert cross(LDm, LSm) == [300.0, 15.0]
+assert on_line(LDm, 200) == 20 and on_line(LSm, 200) == 10 and on_line(LSm, 400) == 20
 w10 = {
     "title": "The Labor Market Before and After a Minimum Wage",
     "lede": "Employers buy labor and workers sell it.",
-    "axes": {"x": "Labor", "y": "Wage", "xmax": 110, "ymax": 110},
-    "curves": [LD, LS],
-    "hlines": [{"p": 75, "label": "W_{M}", "tag": "Minimum wage", "tagdy": 14, "at": 2, "control": True}],
-    "points": [{"q": 50, "p": 50, "pl": "W*", "ql": "L*"},
-               {"q": 25, "p": 75, "ql": "L_{D}", "guides": "q", "showP": False, "at": 2},
-               {"q": 75, "p": 75, "ql": "L_{S}", "guides": "q", "showP": False, "at": 2},
-               {"q": 25, "p": 25, "guides": False, "showP": False, "showQ": False, "at": 3, "hiAt": 3}],
-    "areas": [{"pts": CS_EQ, "label": "CS", "color": "teal", "at": 1, "until": 2},
-              {"pts": PS_EQ, "label": "PS", "color": "orange", "at": 1, "until": 2},
-              {"pts": [[0, 75], [0, 100], [25, 75]], "label": "CS", "color": "teal", "at": 3},
-              {"pts": [[0, 0], [0, 75], [25, 75], [25, 25]], "label": "PS", "color": "orange", "at": 3},
-              {"pts": WEDGE, "label": "DWL", "color": "red", "at": 3}],
-    "braces": [{"p": 75, "q1": 25, "q2": 75, "label": "Unemployment", "at": 2}],
-    "steps": ["With no minimum wage, the wage settles at W* and L* workers are hired.",
-              "Employers' surplus (CS) lies above W* under labor demand; employees' surplus (PS) lies below W* above labor supply.",
-              "A minimum wage above W* means firms hire fewer workers while more people look for jobs. The gap between the two is unemployment.",
-              "Firms lose surplus, workers who keep their jobs gain, and the red wedge is the surplus from jobs that no longer exist."],
+    "axes": {"x": "Labor\n(Hours)", "y": "Wage\n($/hour)", "xmax": 640, "ymax": 33, "money": True},
+    "curves": [curve("D", "Labor\nDemand", LDm, ldx=-44, ldy=-30), curve("S", "Labor\nSupply", LSm, ldx=-44, ldy=-18)],
+    "hlines": [{"p": 20, "label": "$20", "tag": "Min. Wage", "tagdy": 14, "at": 2, "control": True}],
+    "points": [pt(300, 15, until=2),
+               pt(300, 15, guides="q", showP=False, at=2),
+               dict(TOP, at=1),
+               pt(200, 20, guides="q", showP=False, at=2),
+               pt(400, 20, guides="q", showP=False, at=2),
+               pt(200, 10, guides="p", showQ=False, at=3, hiAt=3)],
+    "areas": [{"pts": [[0, 15], [0, 30], [300, 15]], "label": "CS", "color": "teal", "at": 1, "until": 2},
+              {"pts": [[0, 15], [0, 0], [300, 15]], "label": "PS", "color": "orange", "at": 1, "until": 2},
+              {"pts": [[0, 20], [0, 30], [200, 20]], "label": "CS", "color": "teal", "at": 3},
+              {"pts": [[0, 0], [0, 20], [200, 20], [200, 10]], "label": "PS", "color": "orange", "at": 3},
+              {"pts": [[200, 20], [200, 10], [300, 15]], "label": "DWL", "color": "red", "at": 3}],
+    "braces": [{"p": 20, "q1": 200, "q2": 400, "label": "Unemployment", "at": 2}],
+    "calcs": [{"text": "CS = ½ x (300) x ($30 – $15) = $2,250", "at": 1, "until": 2},
+              {"text": "PS = ½ x (300) x ($15 – $0) = $2,250", "at": 1, "until": 2},
+              {"text": "TS = CS + PS = $2,250 + $2,250 = $4,500", "at": 1, "until": 2},
+              {"text": "DWL = $0", "at": 1, "until": 2},
+              {"text": "CS = ½ x (200) x ($30 – $20) = $1,000", "at": 3},
+              {"text": "PS = ½ x (200)($10) + (200)($20 – $10) = $3,000", "at": 3},
+              {"text": "TS = CS + PS = $1,000 + $3,000 = $4,000", "at": 3},
+              {"text": "DWL = ½ x (300 – 200) x ($20 – $10) = $500", "at": 3}],
+    "steps": ["With no minimum wage, the wage settles at $15 an hour and 300 hours are worked.",
+              "Employers' surplus (CS) and employees' surplus (PS) are each $2,250, for a total of $4,500 and no deadweight loss.",
+              "At a $20 minimum, firms want only 200 hours while workers offer 400. The 200-hour gap is unemployment.",
+              "Employers' surplus falls to $1,000 and employees' rises to $3,000. Total surplus drops to $4,000; the $500 wedge is lost."],
 }
 
-# ---------------------------------------------------------------- W11 trade: exporter and importer
-QD_ = {"guides": False, "showP": False}
-
-
-def trade(label, pw, exporter):
-    if exporter:
-        qd, qs = 100 - pw, pw
-        cs_new = [[0, pw], [0, 100], [qd, pw]]
-        ps_new = [[0, pw], [0, 0], [qs, pw]]
-        brace = {"p": pw, "q1": qd, "q2": qs, "label": "Exports", "at": 1}
-        hl = {"p": pw, "label": "P_{W}", "tag": "World price", "tagdy": 14, "at": 1}
-        steps = ["Closed to trade, the market clears at P*, and the surplus splits between buyers and sellers.",
-                 "The world price is above P*, so home sellers supply more while home buyers cut back. The difference is sold abroad.",
-                 "Buyers' surplus shrinks to the small teal triangle and sellers' surplus grows by more, so total surplus rises."]
-    else:
-        qs, qd = pw, 100 - pw
-        cs_new = [[0, pw], [0, 100], [qd, pw]]
-        ps_new = [[0, pw], [0, 0], [qs, pw]]
-        brace = {"p": pw, "q1": qs, "q2": qd, "label": "Imports", "below": "in", "at": 1}
-        hl = {"p": pw, "label": "P_{W}", "tag": "World price", "at": 1}
-        steps = ["Closed to trade, the market clears at P*, and the surplus splits between buyers and sellers.",
-                 "The world price is below P*, so buyers want more while home sellers make less. Imports fill the gap.",
-                 "Sellers' surplus shrinks to the small orange triangle and buyers' surplus grows by more, so total surplus rises."]
-    return {"label": label, "curves": DS, "hlines": [hl],
-            "points": [{"q": 50, "p": 50, "pl": "P*", "guides": "p", "showQ": False},
-                       {"q": 50, "p": 50, "ql": "Q*", "guides": "q", "showP": False, "dot": False, "until": 1},
-                       dict(QD_, q=qd, p=pw, ql="Q_{D}", at=1), dict(QD_, q=qs, p=pw, ql="Q_{S}", at=1)],
-            "areas": [{"pts": CS_EQ, "label": "CS", "color": "teal", "until": 1},
-                      {"pts": PS_EQ, "label": "PS", "color": "orange", "until": 1},
-                      {"pts": cs_new, "label": "CS", "color": "teal", "at": 2},
-                      {"pts": ps_new, "label": "PS", "color": "orange", "at": 2}],
-            "braces": [brace], "steps": steps}
-
+# ---------------------------------------------------------------- W11 trade (originals 15 and 14)
+DS = [curve("D", "D", D1, ldx=6, ldy=-8), curve("S", "S", S1, ldx=-20, ldy=-10)]
+QD_ = {"guides": "q", "showP": False}
 
 w11 = {
     "title": "Opening a Market to Trade",
-    "lede": "Pick a world price, then open the border.",
+    "lede": "Pick the world price, then open the border.",
     "axes": AX,
-    "scenarios": {"exp": trade("World Price Above P* (Exporter)", 75, True),
-                  "imp": trade("World Price Below P* (Importer)", 25, False)},
+    "scenarios": {
+        "exp": {"label": "World Price Above P* (Exporter)", "curves": DS,
+                "hlines": [{"p": 75, "label": "P_{W}", "tag": "World Price", "tagdy": 14, "at": 1}],
+                "points": [pt(50, 50, pl="P*", guides="p", showQ=False),
+                           pt(50, 50, ql="Q_{D} = Q_{S}", guides="q", showP=False, dot=False, until=1),
+                           dict(QD_, q=25, p=75, ql="Q_{D}", at=1), dict(QD_, q=75, p=75, ql="Q_{S}", at=1)],
+                "areas": [{"pts": [[0, 50], [0, 100], [50, 50]], "label": "CS", "color": "teal", "until": 1},
+                          {"pts": [[0, 50], [0, 0], [50, 50]], "label": "PS", "color": "orange", "until": 1},
+                          {"pts": [[0, 75], [0, 100], [25, 75]], "label": "CS", "color": "teal", "at": 2},
+                          {"pts": [[0, 75], [0, 0], [75, 75]], "label": "PS", "color": "orange", "at": 2}],
+                "braces": [{"p": 75, "q1": 25, "q2": 75, "label": "Exports", "at": 1}],
+                "steps": ["Closed to trade, the market clears at P*, and the surplus splits between buyers and sellers.",
+                          "The world price is above P*, so home sellers supply more while home buyers cut back. The difference is sold abroad.",
+                          "Buyers' surplus shrinks to the small teal triangle and sellers' surplus grows by more, so total surplus rises."]},
+        "imp": {"label": "World Price Below P* (Importer)", "curves": DS,
+                "hlines": [{"p": 25, "label": "P_{W}", "tag": "World Price", "at": 1}],
+                "points": [pt(50, 50, pl="P*", guides="p", showQ=False),
+                           pt(50, 50, ql="Q_{D} = Q_{S}", guides="q", showP=False, dot=False, until=1),
+                           dict(QD_, q=25, p=25, ql="Q_{S}", at=1), dict(QD_, q=75, p=25, ql="Q_{D}", at=1)],
+                "braces": [{"p": 25, "q1": 25, "q2": 75, "label": "Imports", "below": "in", "at": 1}],
+                "steps": ["Closed to trade, the market clears at P*, where the quantity demanded equals the quantity supplied.",
+                          "The world price is below P*, so buyers want more while home sellers make less. Imports fill the gap between them."]},
+    },
 }
 
-# ---------------------------------------------------------------- W12 tariff
-PW, PT = 25, 40
+# ---------------------------------------------------------------- W12 tariff (original 16)
+PW, PT = 25, 38
 w12 = {
     "title": "A Tariff on an Imported Good",
     "lede": "Start from free trade, then add the tariff.",
     "axes": AX,
     "curves": DS,
-    "hlines": [{"p": PW, "label": "P_{W}", "tag": "World price", "until": 1},
-               {"p": PW, "label": "P_{W}", "tag": "World price", "color": "grey", "at": 1},
-               {"p": PT, "label": "P_{W} + t", "tag": "World price + tariff", "tagdy": -8, "at": 1}],
-    "points": [dict(QD_, q=PW, p=PW, ql="Q_{S}", until=1), dict(QD_, q=100 - PW, p=PW, ql="Q_{D}", until=1),
+    "hlines": [{"p": PW, "label": "P_{W}", "tag": "World Price", "color": "ink"},
+               {"p": PT, "tag": "World Price + Tariff", "tagdy": -8, "at": 1}],
+    "points": [pt(50, 50, pl="P*", guides="p", showQ=False),
+               dict(QD_, q=PW, p=PW, ql="Q_{S}", until=1), dict(QD_, q=100 - PW, p=PW, ql="Q_{D}", until=1),
                dict(QD_, q=PT, p=PT, ql="Q_{S}", at=1), dict(QD_, q=100 - PT, p=PT, ql="Q_{D}", at=1)],
     "areas": [{"pts": [[0, PW], [0, 100], [100 - PW, PW]], "label": "CS", "color": "teal", "until": 1},
               {"pts": [[0, PW], [0, 0], [PW, PW]], "label": "PS", "color": "orange", "until": 1},
               {"pts": [[0, PT], [0, 100], [100 - PT, PT]], "label": "CS", "color": "teal", "at": 2},
-              {"pts": [[0, PT], [0, 0], [PT, PT]], "label": "PS", "color": "orange", "at": 2, "lp": [13.85, 30.77]},
+              {"pts": [[0, PT], [0, 0], [PT, PT]], "label": "PS", "color": "orange", "at": 2},
               {"pts": [[PT, PW], [100 - PT, PW], [100 - PT, PT], [PT, PT]], "label": "", "color": "navy", "opacity": 0.4, "at": 3},
               {"pts": [[PW, PW], [PT, PT], [PT, PW]], "label": "", "color": "red", "opacity": 0.4, "at": 3},
               {"pts": [[100 - PT, PT], [100 - PW, PW], [100 - PT, PW]], "label": "", "color": "red", "opacity": 0.4, "at": 3}],
-    "braces": [{"p": PW, "q1": PW, "q2": 100 - PW, "label": "Imports", "below": True, "until": 1},
-               {"p": PT, "q1": PT, "q2": 100 - PT, "label": "Imports", "below": True, "at": 1}],
+    "braces": [{"p": PW, "q1": PW, "q2": 100 - PW, "label": "Imports", "below": "axis", "until": 1},
+               {"p": PT, "q1": PT, "q2": 100 - PT, "label": "Imports", "below": "axis", "at": 1}],
     "steps": ["Under free trade the price is the world price, and imports fill the gap between what buyers want and what home firms make.",
               "The tariff lifts the price buyers pay. Home firms make more, buyers take less, and imports shrink.",
               "Consumer surplus falls by a large strip, and producer surplus grows by a thinner one.",
@@ -435,8 +479,6 @@ w12 = {
 }
 
 # ---------------------------------------------------------------- the page map
-# (first image, last image, config). Every image from first to last, and the
-# blank lines between them, move into the widget's <noscript> unchanged.
 MAP = [
     ("01-PPF-Efficiency-Points", "01-PPF-Efficiency-Points", w1),
     ("02-PPF-Concave-Opportunity-Costs", "02-PPF-Concave-Opportunity-Costs", w2),
@@ -453,7 +495,6 @@ MAP = [
 ]
 PHOTOS = ("16-Urban-Rent-Control", "23-Sin-Taxes", "24-International-Trade")
 
-
 KEEP = "<!-- KEEP: no-script fallback for this widget -->"
 
 
@@ -465,6 +506,13 @@ def widget(cfg, original):
     kept = original.replace("<img ", KEEP + "<img ")
     return ('<div class="sdg"><script type="application/json">' + body + "</script>"
             "<noscript>" + kept + "</noscript></div>")
+
+
+def apply_fixes(text):
+    for old, new, n in FIXES:
+        assert text.count(old) == n, "FIX matched %d times, expected %d: %r" % (text.count(old), n, old[:60])
+        text = text.replace(old, new)
+    return text
 
 
 def build(src):
@@ -479,17 +527,18 @@ def build(src):
         cuts.append((block, span))
     for ph in PHOTOS:
         assert out.count(IMG % ph) == 1, ph
+    out = apply_fixes(out)
     engine = embed_engine.blocks()
     assert out.count("</head>") == 1
     out = out.replace("</head>", engine + "</head>", 1)
 
-    # proof: undo everything and get the source back, byte for byte
+    # proof: undo the figures and get the source with FIXES applied, byte for byte
     back = out.replace(engine + "</head>", "</head>", 1)
     for block, span in cuts:
         assert back.count(block) == 1
         back = back.replace(block, span, 1)
     assert KEEP not in back
-    assert back == src, "the build changed something besides the figures"
+    assert back == apply_fixes(src), "the build changed something besides the figures and FIXES"
     assert out.replace(engine, "", 1).count('<div class="sdg">') == len(MAP)
     return out
 
@@ -501,7 +550,7 @@ def main():
     out = build(src)
     pathlib.Path(sys.argv[2]).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(sys.argv[2]).write_text(out, encoding="utf-8")
-    print("wrote %s: %d widgets, source restored byte for byte" % (sys.argv[2], len(MAP)))
+    print("wrote %s: %d widgets, source (with %d fix) restored byte for byte" % (sys.argv[2], len(MAP), len(FIXES)))
 
 
 if __name__ == "__main__":

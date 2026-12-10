@@ -96,17 +96,25 @@ SAL_JS = r"""
   var T = @T;
   var FIG = { draw: function (ctx, S, k, f, L) {
     var nar = L.nar, navy = '#003366';
-    var R = nar ? 90 : 120, d = nar ? 84 : 112, cx = nar ? L.W / 2 : 240, cy = nar ? 146 : 168;
+    var R = nar ? 88 : 120, d = nar ? 86 : 112, cx = nar ? L.W / 2 : 240, cy = nar ? 150 : 168;
     var C = [{ x: cx - d / 2, y: cy - d * .29, n: 'Power', col: '#d32f2f', lx: -1 }, { x: cx + d / 2, y: cy - d * .29, n: 'Legitimacy', col: '#4f8f3a', lx: 1 }, { x: cx, y: cy + d * .58, n: 'Urgency', col: '#a88400', lx: 0 }];
     function region(m) {   // clip to the region holding exactly the attributes in m
       for (var j = 0; j < 3; j++) { var p = new Path2D(); if (!m[j]) p.rect(-10, -10, L.W + 20, L.H + 20); p.arc(C[j].x, C[j].y, R, 0, Math.PI * 2); ctx.clip(p, m[j] ? 'nonzero' : 'evenodd'); } }
     function inside(x, y, m) { for (var j = 0; j < 3; j++) { var dd = Math.hypot(x - C[j].x, y - C[j].y) < R; if (dd !== !!m[j]) return false; } return true; }
-    // each name goes at the point of its region farthest from every circle's edge (horizontal room counts double)
-    if (!FIG.cent || FIG.nar !== nar) { FIG.nar = nar; FIG.cent = T.map(function (t) { var best = null, bv = -1;
+    // each name goes where its whole box sits inside its region farthest from every circle's line
+    function lsz(i) { return nar ? (i === 6 ? 10.5 : 11.5) : (i === 6 ? 12.5 : 14); }
+    if (!FIG.cent || FIG.nar !== nar) { FIG.nar = nar; FIG.cent = T.map(function (t, i) { var best = null, bv = -1;
+      ctx.save(); ctx.font = '800 ' + lsz(i) + 'px ' + FONT; var hw = ctx.measureText(t[0]).width / 2 + 2, hh = lsz(i) * .5 + 2; ctx.restore();
       for (var x = cx - 2 * R; x <= cx + 2 * R; x += 2) for (var y = cy - 2 * R; y <= cy + 2 * R; y += 2) { if (!inside(x, y, t[1])) continue;
-        var v = 1e9; for (var j = 0; j < 3; j++) { var dx = x - C[j].x, dy = y - C[j].y, dd = Math.hypot(dx, dy), gap = Math.abs(dd - R);
-          var hor = Math.abs(dx / (dd || 1)); v = Math.min(v, gap / (.45 + .55 * hor)); }
+        var v = 1e9, ok = true;
+        for (var q = 0; q < 12 && ok; q++) { var px = x + hw * [-1, -.5, 0, .5, 1, 1, 1, .5, 0, -.5, -1, -1][q], py = y + hh * [-1, -1, -1, -1, -1, 0, 1, 1, 1, 1, 1, 0][q];
+          if (!inside(px, py, t[1])) { ok = false; break; }
+          for (var j = 0; j < 3; j++) v = Math.min(v, Math.abs(Math.hypot(px - C[j].x, py - C[j].y) - R)); }
+        if (!ok) continue;
         if (v > bv) { bv = v; best = [x, y]; } }
+      if (!best) {   // a sliver too thin for the name: its centre, on a white pill painted over the lines
+        for (var x = cx - 2 * R; x <= cx + 2 * R; x += 2) for (var y = cy - 2 * R; y <= cy + 2 * R; y += 2) { if (!inside(x, y, t[1])) continue;
+          var v = 1e9; for (var j = 0; j < 3; j++) v = Math.min(v, Math.abs(Math.hypot(x - C[j].x, y - C[j].y) - R)); if (v > bv) { bv = v; best = [x, y, 1]; } } }
       return best; }); }
     var cur = k - 1;
     // fills: every region revealed so far, the current one strongest
@@ -117,11 +125,13 @@ SAL_JS = r"""
     // the circles
     for (var j = 0; j < 3; j++) { var a = seg(S(0), j * .25, j * .25 + .45); if (a <= 0) continue;
       ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = C[j].col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(C[j].x, C[j].y, R * (.85 + .15 * a), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      var lx = nar && C[j].lx ? C[j].x + C[j].lx * R * .45 : C[j].x + (C[j].lx || -1) * R * (C[j].lx ? .74 : .86), ly = !C[j].lx ? C[j].y + R * .86 : nar ? C[j].y - R - 10 : C[j].y - R * .8;
+      var lx = nar && C[j].lx ? C[j].x + C[j].lx * R * .45 : C[j].x + (C[j].lx || -1) * R * (C[j].lx ? .74 : .86), ly = !C[j].lx ? C[j].y + R * .86 : nar ? C[j].y - R - 16 : C[j].y - R * .8;
       text(ctx, C[j].n, lx, ly, { size: nar ? 14 : 17, weight: 900, align: nar && C[j].lx ? 'center' : C[j].lx > 0 ? 'left' : 'right', color: C[j].col, a: a }); }
     // names in their regions
     for (var i = 0; i < 7; i++) { var a = S(i + 1); if (a <= 0) continue; var p = FIG.cent[i];
-      text(ctx, T[i][0], p[0], p[1], { size: nar ? (i === 6 ? 10.5 : 11.5) : (i === 6 ? 12.5 : 14), weight: 800, align: 'center', color: '#1c2a44', a: seg(a, .3, 1), halo: 'rgba(255,255,255,' + (.85 * (1 - L.E(i + 1))).toFixed(3) + ')' }); }
+      if (p[2]) { ctx.save(); ctx.font = '800 ' + lsz(i) + 'px ' + FONT; var pw = ctx.measureText(T[i][0]).width + 10; ctx.globalAlpha *= seg(a, 0, .3);
+        ctx.fillStyle = '#fff'; rr(ctx, p[0] - pw / 2, p[1] - lsz(i) * .5 - 4, pw, lsz(i) + 8, 6); ctx.fill(); ctx.restore(); }
+      text(ctx, T[i][0], p[0], p[1], { size: lsz(i), weight: 800, align: 'center', color: '#1c2a44', a: seg(a, .3, 1), halo: 'rgba(255,255,255,' + (.85 * (1 - L.E(i + 1))).toFixed(3) + ')' }); }
     // the attribute tally for the type being shown
     for (var ti = 0; ti < 7; ti++) { var al = L.E(ti + 1); if (al <= 0) continue; var t = T[ti], px = nar ? 24 : 520, py = nar ? 334 : 120;   // each type's tally crossfades into the next
       text(ctx, t[0], px, py, { size: nar ? 18 : 24, weight: 900, color: navy, a: al });
