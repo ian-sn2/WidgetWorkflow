@@ -94,7 +94,7 @@ w1 = {
     "curves": [curve("PPF", "", PPF_A)],
     "points": [
         pt(0, 400, label="A", dx=10, dy=-6, guides=False, showQ=False),
-        pt(200, 0, label="B", dx=9, dy=-9, guides=False, showP=False),
+        pt(200, 0, label="B", dx=9, dy=-9, guides=False, showP=False, dot=False),   # a dot here would sit on its own "200"
         pt(93, 214, label="D", at=1, dx=12, dy=4, **NOAX),
         pt(48, 102, label="C", at=2, dx=12, dy=4, **NOAX),
         pt(200, 390, label="E", at=3, dx=12, dy=4, **NOAX),
@@ -158,7 +158,7 @@ def growth(label, ppf2, arrow, step1):
 w3 = {
     "title": "Economic Growth Shifts the Frontier",
     "lede": "Pick where the growth happens, then step through it.",
-    "axes": {"x": "Burritos", "y": "Pizza", "xmax": 110, "ymax": 110},
+    "axes": {"x": "Burritos", "y": "Pizza", "xmax": 120, "ymax": 110},
     "scenarios": {
         "both": growth("Increased Resources or Productivity for Both Pizza and Burritos",
                        [[0, 95], [95, 0]], {"from": [28, 28], "to": [42, 42], "at": 1, "offset": 0},
@@ -343,7 +343,7 @@ w8 = {
                pt(500, 100, at=1, **NOAX),     # 500 hands the axis to 375 and 562.5
                pt(375, 75, guides="q", at=1),
                pt(562.5, 75, guides="q", at=1)],
-    "braces": [{"p": 75, "q1": 375, "q2": 562.5, "label": "Shortage\n(187.5 units)", "below": "in", "at": 2}],
+    "braces": [{"p": 75, "q1": 375, "q2": 562.5, "label": "Shortage\n(187.5\nunits)", "below": "in", "at": 2}],
     "steps": ["Left alone, the curves cross at $100, where buyers and sellers both want 500 copies.",
               "At the $75 ceiling the two plans split apart: buyers reach for 562.5 copies while sellers cut back to 375.",
               "Only 375 copies change hands, the smaller of the two amounts. The 187.5 copies buyers want and cannot get are the shortage."],
@@ -465,7 +465,7 @@ w12 = {
 }
 
 # ---------------------------------------------------------------- W13 tariff (original 16)
-PW, PT = 25, 38
+PW, PT = 25, 36
 w13 = {
     "title": "A Tariff on an Imported Good",
     "lede": "Start from free trade, then add the tariff.",

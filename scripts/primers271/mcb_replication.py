@@ -164,7 +164,7 @@ G2 = {
                     text(80, 212, ["Positive-Sense (+)", "Single-Stranded DNA"], 12)]},
         {"id": "d", "kind": "dsDNA", "s": 1, "w": (272, 150), "t": (150, 178), "lab": ["Double-Stranded DNA"]},
         {"id": "m", "kind": "mRNA", "s": 2, "w": (444, 70), "t": (76, 290)},
-        {"id": "p", "kind": "proteins", "s": 3, "w": (606, 62), "t": (76, 410), "lab": ["Viral Proteins"]},
+        {"id": "p", "kind": "proteins", "s": 3, "w": (606, 62), "t": (76, 410), "lab": ["Viral Proteins"], "ldw": (0, -80)},
         {"id": "g1", "kind": "ssDNA-", "s": 4, "w": (452, 258), "t": (224, 312), "lab": ["Negative-Sense (–)", "Single-Stranded DNA"],
          "extraw": [text(533, 262, "-or-", 12, 700, INK, italic=True), glyph("ssDNA+", 612, 258),
                     text(612, 287, ["Positive-Sense (+)", "Single-Stranded DNA"], 12)]},
@@ -175,10 +175,10 @@ G2 = {
          "oaw": (0, 32), "t0w": 70},
         {"a": "d", "b": "m", "s": 2, "lab": ["Host's RNA", "Polymerase II"], "wl": (318, 84), "tl": (36, 232)},
         {"a": "m", "b": "p", "s": 3},
-        {"a": "d", "b": "g1", "s": 4, "lab": ["Viral DNA", "Replication", "Enzymes"], "wl": (404, 186), "tl": (166, 262),
+        {"a": "d", "b": "g1", "s": 4, "lab": ["Viral DNA", "Replication", "Enzymes"], "wl": (300, 218), "tl": (166, 262),
          "t0w": 44, "t1w": 30},
         {"a": "p", "b": {"w": (440, 196), "t": (166, 300)}, "s": 4, "dot": True},
-        {"a": "p", "b": "v", "s": 5}, {"a": "g1", "b": "v", "s": 5, "oaw": (160, 0), "t0w": 40},
+        {"a": "p", "b": "v", "s": 5}, {"a": "g1", "b": "v", "s": 5},
     ],
     "steps": [
         ("Genome", "The genome is one strand of DNA, negative-sense or positive-sense. A single strand cannot be transcribed until it has a partner."),
@@ -409,7 +409,7 @@ tall(G4, 466, {
     "p": ((60, 172), ["Viral proteins"], None), "n": ((236, 172), ["(–) ssRNA"], None),
     "g1": ((236, 296), ["(+) ssRNA"], None), "v": ((100, 392), ["New virus", "(e.g., norovirus)"], None)}, {
     0: {"oat": (-40, 40), "t0t": 2},
-    1: {"oat": (40, 40), "t0t": 2, "labt": ["RNA-dependent", "RNA polymerase"], "tl": (258, 120)},
+    1: {"oat": (40, 40), "t0t": 2, "labt": ["RNA-", "dependent", "RNA", "polymerase"], "tl": (266, 104)},
     2: {"b": {"w": G4["edges"][2]["b"]["w"], "t": (214, 130)}, "t0t": 36},
     3: {"oat": (0, 30), "t0t": 4, "labt": ["RNA-dependent", "RNA polymerase"], "tl": (172, 236)},
     4: {"b": {"w": G4["edges"][4]["b"]["w"], "t": (128, 240)}, "t0t": 50},
@@ -449,7 +449,8 @@ def provirus(L):
     if L == "t":
         host = (f'<line x1="{x-110}" y1="{y}" x2="{x-44}" y2="{y}" stroke="#9aa2ae" stroke-width="7" stroke-linecap="round"/>'
                 f'<line x1="{x+44}" y1="{y}" x2="{x+110}" y2="{y}" stroke="#9aa2ae" stroke-width="7" stroke-linecap="round"/>')
-    lab = text(x + 59 if L == "w" else 62, y - 12, "Host DNA", 10.5, 700, "#6b7383")
+    lab = (text(x + 80, y + 4, "Host DNA", 10.5, 700, "#6b7383", "start") if L == "w"
+           else text(62, y - 12, "Host DNA", 10.5, 700, "#6b7383"))
     box = (f'<rect x="{tag[0]-36}" y="{tag[1]-14}" width="72" height="22" fill="#fdfccc" stroke="#111" stroke-width="1.4"/>'
            + text(tag[0], tag[1] + 2, "Provirus", 12.5))
     return f'<g data-s="3" class="pop">{host}{lab}{box}</g>'

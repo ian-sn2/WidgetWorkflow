@@ -249,7 +249,7 @@ DT_JS = r"""
       var endX = cX;
       seg2(dX + 14, dY, endX - 14, aY[al], p, { col: mixc('#1c2a44', green, wv), w: 2.4 + 1.6 * wv });
       // the alternative's name, along its branch
-      along(names[al], dX + 14, dY, endX, aY[al], nar ? (al === 'none' ? .5 : .42) : .5, al === 'none' ? -16 : 16, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
+      along(names[al], dX + 14, dY, endX, aY[al], nar ? (al === 'small' ? .66 : .5) : .5, al === 'none' ? -16 : 16, { size: nar ? 12.5 : 14, weight: 700, align: 'center', a: seg(p, .5, 1) });
       if (lose) cut(dX + 14, dY, endX - 14, aY[al], seg(s4, .3, .7));
       // chance node and its two branches
       var ca = seg(s1, 0, .4);

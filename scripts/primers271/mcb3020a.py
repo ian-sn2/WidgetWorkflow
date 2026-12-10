@@ -46,16 +46,16 @@ def mol(kind, x, y, sc=1.0):
         return (f'<path d="M{x:.1f} {y-r:.1f} L{x+r:.1f} {y:.1f} L{x:.1f} {y+r:.1f} L{x-r:.1f} {y:.1f} Z" fill="#3aa6b9" '
                 f'stroke="#1d6e7c" stroke-width="1.2"/>')
     if kind == "h":
-        return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{7*sc:.1f}" fill="#fde3e3" stroke="{RED}" stroke-width="1.2"/>'
-                + text(x, y + 2.6 * sc, "H⁺", 7 * sc, 900, RED))
+        return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{8.5*sc:.1f}" fill="#fde3e3" stroke="{RED}" stroke-width="1.2"/>'
+                + text(x, y + 2.4 * sc, "H⁺", 6.5 * sc, 900, RED))
     if kind in ("glc", "glcp"):
         r = 6 * sc
         import math
         pts = " ".join(f"{x + r*math.cos(math.radians(60*i+30)):.1f},{y + r*math.sin(math.radians(60*i+30)):.1f}" for i in range(6))
         g = f'<polygon points="{pts}" fill="#f7e27a" stroke="#9a7d0a" stroke-width="1.2"/>'
         if kind == "glcp":
-            g += (f'<circle cx="{x+r+3:.1f}" cy="{y-r+1:.1f}" r="{5.2*sc:.1f}" fill="{BROWN}" stroke="#7a4f17" stroke-width="1"/>'
-                  + text(x + r + 3, y - r + 3.2 * sc, "P", 6 * sc, 900, "#fff"))
+            g += (f'<circle cx="{x+r+3:.1f}" cy="{y-r+1:.1f}" r="{6.5*sc:.1f}" fill="{BROWN}" stroke="#7a4f17" stroke-width="1"/>'
+                  + text(x + r + 3, y - r + 3.1 * sc, "P", 6 * sc, 900, "#fff"))
         return g
     raise ValueError(kind)
 
@@ -117,8 +117,8 @@ def lane(k, cx, my, lw, small):
         o.append(arrow(a0, a1, k, "#1d6e7c", 5, flow=True))
         # the protons that pay for it, coming in down their own gradient
         hx = cx + 15.5
-        o.append(mol("h", hx + 14, my - 50, sm) + mol("h", hx + 28, my - 36, sm) + mol("h", hx + 12, my - 30, sm)
-                 + mol("h", hx + 30, my - 54, sm))
+        o.append(mol("h", hx + 12, my - 50, sm) + mol("h", hx + 30, my - 36, sm) + mol("h", hx + 10, my - 28, sm)
+                 + mol("h", hx + 32, my - 57, sm))
         o.append(arrow((hx, my - 26), (hx, my + h + 26), k, RED, dotted=True, flow=False))
     else:
         o.append(both("glc", 7, 0, 40 + k))

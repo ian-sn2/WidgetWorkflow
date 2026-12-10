@@ -23,12 +23,12 @@ Back to the start), this does two things, as round 2 of the primer brief asks:
    (a point's white disc).
 
 2. **Pops.** In a pass of its own (sampling blocks the page's main thread and
-   would show up as frame gaps), at the first width, it records a CDP screencast (everyNthFrame 1)
-   through each change and measures, inside the plot (<figure>) and the caption
-   separately, how much of the change one frame carries, and the longest gap
-   between frames while something is moving. A pop is one frame carrying more
-   than POP_SHARE of a change of at least MIN_CHANGE, or a gap over 50 ms while
-   moving. It also records the widget's height at every rest state.
+   would show up as frame gaps), at the first width, it records a CDP screencast
+   (everyNthFrame 1) through each change and measures, inside the plot
+   (<figure>) and the caption separately, whether any frame shows an in-between
+   state. A pop is a change of at least MIN_CHANGE pixels with no in-between
+   frame (see analyse()). The collision pass records the widget's height at
+   every rest state.
 
 Writes a summary per widget and exits 1 when there is any hard collision.
 """
@@ -44,7 +44,6 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 CHROME = "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"
-POP_SHARE = 0.6        # one frame carrying more than this share of a step's change
 MIN_CHANGE = 400       # changed pixels below this are not a visible change
 SAMPLE_MS = 80
 WINDOW_MS = 1040       # longest engine transition is .6s; sample past it
@@ -95,6 +94,11 @@ COLLIDE = r"""
           if (b.t.classList.contains('axlbl') && e.classList.contains('ax')) continue;
           // a marker's digit inside its own ring
           if (b.t.classList.contains('mktxt') && b.t.parentNode === e.parentNode) continue;
+          // ... and a line under the marker's own disc, which fades in with the digit
+          if (b.t.classList.contains('mktxt') && [...b.t.parentNode.querySelectorAll('circle')].some(c => {
+                const m = c.getScreenCTM(); if (!m || order.get(c) < order.get(e)) return false;
+                const q = new DOMPoint(p.x, p.y).matrixTransform(m.inverse());
+                return getComputedStyle(c).fill !== 'none' && c.isPointInFill(q); })) continue;
           if (covered(p, e, b.t)) continue;
           if (masked && cuts.some(c => p.x >= c[0] && p.x <= c[2] && p.y >= c[1] && p.y <= c[3])) continue;
           hit.set(b, (hit.get(b) || 0) + 1);
@@ -141,7 +145,14 @@ class Recorder:
 
 
 def analyse(frames, boxes, t_click):
-    """Per region: total change, biggest single-frame share, longest gap while moving."""
+    """Per region: total change, biggest single-frame share, longest gap while moving,
+    and whether any frame shows an in-between state.
+
+    A pop is a change of at least MIN_CHANGE pixels with no in-between frame: every
+    frame is (within 10% of the change) either the start or the end. The share and
+    the gap are reported, not judged: headless Chromium's screencast delivers a
+    frame only every ~200 ms however smooth the page is, so a .6 s tween shows as
+    three or four frames and a large share, and the gap measures the screencast."""
     import base64
     imgs = [(t, Image.open(io.BytesIO(base64.b64decode(d))).convert("RGB")) for t, d in frames]
     res = {}
@@ -159,8 +170,15 @@ def analyse(frames, boxes, t_click):
             ts = [t for t, _ in crops[first:last + 2]]
             gap = max((b - a) for a, b in zip(ts, ts[1:])) * 1000 if len(ts) > 1 else 0
         s = sum(steps) or 1
+        between = 0
+        if total:
+            for _, im in crops[1:-1]:
+                a0, a1 = diff_count(crops[0][1], im), diff_count(im, crops[-1][1])
+                if a0 > 0.1 * total and a1 > 0.1 * total:
+                    between += 1
         res[name] = {"total": total, "share": round(max(steps) / s, 2), "gap": round(gap),
-                     "frames": len(crops), "pop": total >= MIN_CHANGE and (max(steps) / s > POP_SHARE or gap > 50)}
+                     "frames": len(crops), "between": between,
+                     "pop": total >= MIN_CHANGE and between == 0}
     return res
 
 

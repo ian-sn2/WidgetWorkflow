@@ -100,7 +100,12 @@ const COLLIDE = (id) => {
           await sleep(Math.max(0, 80 - 25));
         }
       };
-      const press = async (h, label) => { clicks.push([Date.now() / 1000, label]); await h.click(); await sample(label); };
+      // the click's time as the page saw it (same clock as the screencast's timestamps), not when the driver began
+      await p.evaluate(() => { if (!window.__mcbclk) { window.__mcbclk = []; document.addEventListener('click', () => window.__mcbclk.push(Date.now() / 1000), true); } });
+      const press = async (h, label) => {
+        const before = Date.now() / 1000; await h.click();
+        const t = await p.evaluate(() => window.__mcbclk[window.__mcbclk.length - 1]);
+        clicks.push([t && t >= before - .5 ? t : before, label]); await sample(label); };
       for (let s = 0; s < Math.max(1, scen.length); s++) {
         if (scen.length) { if (s) await press(scen[s], `scene ${s}`); else { await scen[0].click(); await sleep(900); } }
         await sample(`scene ${s} step 0`);

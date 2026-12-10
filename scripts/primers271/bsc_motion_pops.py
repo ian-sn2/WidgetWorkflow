@@ -18,8 +18,9 @@ from PIL import Image
 def score(d):
     m = json.load(open(os.path.join(d, "meta.json")))
     ts, clicks, box = m["frames"], m["clicks"], m["box"]
-    x0, y0 = int(box["x"]), int(max(0, box["y"]))
-    x1, y1 = int(box["x"] + box["width"]), int(box["y"] + box["height"])
+    k = m.get("scale", 1)                      # frames recorded at a fraction of the viewport's size
+    x0, y0 = int(box["x"] * k), int(max(0, box["y"]) * k)
+    x1, y1 = int((box["x"] + box["width"]) * k), int((box["y"] + box["height"]) * k)
     cache = {}
 
     def img(i):

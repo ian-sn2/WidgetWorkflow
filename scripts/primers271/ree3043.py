@@ -36,13 +36,13 @@ assert round(1000 * 1.10 ** 5, 4) == 1610.5100
 
 CALCS = {
     "02-CalculatorInputExample": dict(hp="tvm", n="5", iyr="8", fv="7500", pyr="1", solve="PV", order="N,I/YR,PV,FV",
-                                      disp="2", regs="typed", expect="-5,104.37"),
-    "04-Calculator1Year5Percent": dict(hp="tvm", n="1", iyr="5", pv="-1000", pmt="0", solve="FV", regs="typed", expect="1,050.0000"),
-    "05-Calculator5Years5Percent": dict(hp="tvm", n="5", iyr="5", pv="-1000", pmt="0", solve="FV", regs="typed", timeline="0",
+                                      disp="2", regs="typed", brief="1", expect="-5,104.37"),
+    "04-Calculator1Year5Percent": dict(hp="tvm", n="1", iyr="5", pv="-1000", pmt="0", solve="FV", regs="typed", brief="1", expect="1,050.0000"),
+    "05-Calculator5Years5Percent": dict(hp="tvm", n="5", iyr="5", pv="-1000", pmt="0", solve="FV", regs="typed", brief="1", timeline="0",
                                         expect="1,276.2816"),
-    "07-Calculator5Years10Percent": dict(hp="tvm", n="5", iyr="10", pv="-1000", pmt="0", solve="FV", regs="typed", timeline="0",
+    "07-Calculator5Years10Percent": dict(hp="tvm", n="5", iyr="10", pv="-1000", pmt="0", solve="FV", regs="typed", brief="1", timeline="0",
                                          expect="1,610.5100"),
-    "09-CalculatorSolveInterestRate": dict(hp="tvm", n="5", iyr="0", pv="-1000", pmt="0", fv="1610.51", regs="typed", solve="I/YR",
+    "09-CalculatorSolveInterestRate": dict(hp="tvm", n="5", iyr="0", pv="-1000", pmt="0", fv="1610.51", regs="typed", brief="1", solve="I/YR",
                                            expect="10.0000"),
 }
 

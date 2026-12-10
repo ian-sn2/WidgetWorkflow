@@ -17,14 +17,17 @@ from PIL import Image
 
 def score(d):
     m = json.load(open(os.path.join(d, "meta.json")))
-    ts, clicks, box = m["frames"], m["clicks"], m["box"]
+    clicks, box = m["clicks"], m["box"]
+    # frames can arrive out of order: number them by their own timestamps
+    order = sorted(range(len(m["frames"])), key=lambda i: m["frames"][i])
+    ts = [m["frames"][i] for i in order]
     x0, y0 = int(box["x"]), int(max(0, box["y"]))
     x1, y1 = int(box["x"] + box["width"]), int(box["y"] + box["height"])
     cache = {}
 
     def img(i):
         if i not in cache:
-            a = np.asarray(Image.open(os.path.join(d, "frames", "%05d.png" % (i + 1))).convert("L"), dtype=np.int16)
+            a = np.asarray(Image.open(os.path.join(d, "frames", "%05d.png" % (order[i] + 1))).convert("L"), dtype=np.int16)
             cache[i] = a[y0:y1, x0:x1]
         return cache[i]
 
@@ -39,7 +42,7 @@ def score(d):
         diffs = []
         for a, b_ in zip(idx, idx[1:]):
             # the first frame after a click is timed from the click, not from the idle frame before it
-            dt = ts[b_] - (max(ts[a], t) if a in before else ts[a])
+            dt = ts[b_] - (max(ts[a], t) if a == idx[0] and before else ts[a])
             diffs.append((float(np.abs(img(b_) - img(a)).mean()), dt))
         tot = sum(v for v, _ in diffs)
         if tot < .05:

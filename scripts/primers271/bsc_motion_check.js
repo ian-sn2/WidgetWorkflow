@@ -15,7 +15,7 @@
 //        against every visible stroked SVG shape (sampled with getPointAtLength through getScreenCTM) and every
 //        thin HTML bar (an arrow shaft), sampled for 1.6 s after every click. A point is excused where
 //        elementsFromPoint shows an opaque box painted over the line there, or the label carries a halo.
-//  * motion (1100px): a CDP screencast (JPEG, every frame) of all the clicks, written to OUTDIR/<id>/ with
+//  * motion (1100px): a CDP screencast (JPEG at half size, every frame) of all the clicks, written to OUTDIR/<id>/ with
 //    meta.json (frame times, click times, figure box), for bsc_motion_pops.py to score; the figure's height
 //    after every click; and, for films, a playback scan: the canvas is rendered every 1/60 s of its timeline and
 //    any single frame carrying more than half the change of the second around it is reported as a jump.
@@ -245,7 +245,9 @@ const PLANS = {
         cdp.on('Page.screencastFrame', f => { frames.push(f.metadata.timestamp);
           fs.writeFileSync(`${dir}/frames/${String(frames.length).padStart(5, '0')}.jpg`, Buffer.from(f.data, 'base64'));
           cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
-        await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85, everyNthFrame: 1 });
+        // at half size: full-size JPEG frames cannot be encoded fast enough here and the screencast drops to ~25 fps
+        // with 100+ ms holes even on a plain requestAnimationFrame fade; at half size it keeps 60 fps with none
+        await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85, everyNthFrame: 1, maxWidth: W / 2, maxHeight: 450 });
         await sleep(400);
       }
       const sample = async (label, ms) => {
@@ -290,7 +292,7 @@ const PLANS = {
       }
       if (cdp) {
         await cdp.send('Page.stopScreencast'); await sleep(200);
-        fs.writeFileSync(`${dir}/meta.json`, JSON.stringify({ frames, clicks, box: await el.boundingBox() }));
+        fs.writeFileSync(`${dir}/meta.json`, JSON.stringify({ frames, clicks, box: await el.boundingBox(), scale: .5 }));
       }
     }
     await ctx.close();

@@ -62,7 +62,8 @@ RG_CSS = r"""<style>
 .p271rg button.b.pri { background:var(--navy); border-color:var(--navy); color:#fff; }
 .p271rg button:focus { outline:none; }
 .p271rg button:focus-visible, .p271rg .p271rg-chip:focus-visible { outline:2px solid #2a78d6; outline-offset:2px; }
-.p271rg.js .p271rg-views { display:grid; }
+.p271rg.js .p271rg-views { display:grid; grid-template-columns:minmax(0, 1fr); }
+.p271rg .p271rg-view { min-width:0; }
 .p271rg.js .p271rg-view { grid-area:1 / 1; opacity:0; visibility:hidden; transition:opacity .35s ease, visibility 0s linear .35s; }
 .p271rg.js .p271rg-view.on { opacity:1; visibility:visible; transition:opacity .35s ease, visibility 0s; }
 .p271rg .p271rg-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:6px; }
@@ -236,7 +237,7 @@ PLANE_JS = r"""
     function atOf(j) { return j === 1 ? cx + .02 * u : j === 2 ? fy - 4.25 * u : j === 3 ? cx : cx + .55 * u; }
     function gapOf(j) { return j === 2 ? (n ? 22 : 26) : (n ? 13 : 18); }
     function posture(a) {   // the anatomical-position notes on the opening figure
-      text(ctx, 'palms\nforward', cx + 1.45 * u, fy - 3.4 * u, { size: fs - 1, color: '#5b6474', a: a });
+      text(ctx, 'palms\nforward', cx + 1.95 * u, fy - 3.4 * u, { size: fs - 1, color: '#5b6474', a: a });
       text(ctx, 'feet\ntogether', cx + .75 * u, fy - .55 * u, { size: fs - 1, color: '#5b6474', a: a }); }
     function bodyAt(j, gap, a) { if (a <= 0) return; var d = j > 0 && sideOf(j) ? drawSide : drawFront; ctx.save(); ctx.globalAlpha = a;
       if (j > 0 && gap > .2) split(ctx, L, vertOf(j), atOf(j), gap, d); else d(); ctx.restore(); }
@@ -247,7 +248,7 @@ PLANE_JS = r"""
       else text(ctx, n ? 'Transverse\n(horizontal)\nplane' : 'Transverse\n(horizontal) plane', cx - 2.1 * u - 8, at, { size: fs + 1, weight: 900, color: '#c62828', align: 'right', a: nameA });
       if (labA <= 0) return;
       if (vert) { var my = fy - 5.4 * u;
-        text(ctx, sd[0], at - gap - (j === 1 ? .7 : 1.45) * u - 8, my, { size: fs, weight: 800, color: '#003366', align: 'right', a: labA });
+        text(ctx, sd[0], at - gap - (j === 1 ? .7 : j === 4 ? 2.1 : 1.45) * u - 8, my, { size: fs, weight: 800, color: '#003366', align: 'right', a: labA });
         text(ctx, sd[1], at + gap + (j === 1 ? .7 : j === 4 ? .9 : 1.45) * u + 8, my, { size: fs, weight: 800, color: '#003366', align: 'left', a: labA }); }
       else { text(ctx, sd[0], cx + 1.35 * u + 12, at - gap - 1.1 * u, { size: fs, weight: 800, color: '#003366', a: labA });
         text(ctx, sd[1], cx + .7 * u + 14, at + 1.6 * u, { size: fs, weight: 800, color: '#003366', a: labA }); }
@@ -514,7 +515,7 @@ SKIN_JS = r"""
       var mx = bx1, my = (lo(bx1) + hi(bx1)) / 2; lab.push([EP[e][0], my, e === 3 ? 1 : EP[e][2] === 8 ? 1 : seg(p, .5, 1), e]);
     }
     // accessory structures (part 7), fading from the hair and oil gland in thick skin (part 8)
-    var acc = s[7], hairA = acc * (1 - thick), fx = lerp(bx0, bx1, n ? .38 : .36);
+    var acc = s[7], hairA = acc * (1 - seg(thick, 0, .5)), fx = lerp(bx0, bx1, n ? .38 : .36);
     if (acc > 0) {
       var sweatX = lerp(bx0, bx1, n ? .78 : .74), sy = yH - (n ? 22 : 26);
       ctx.save(); ctx.globalAlpha = seg(acc, 0, .6); ctx.strokeStyle = '#e8c13c'; ctx.lineWidth = n ? 4 : 5; ctx.lineCap = 'round';
@@ -539,8 +540,9 @@ SKIN_JS = r"""
     lbrace(yH + 2, yB - 2, n ? 'Hypo-\ndermis' : 'Hypodermis', la(0));
     lbrace(yPbase + 2, yH - 2, 'Dermis', Math.max(la(1), 0) * (s[2] > 0 ? 1 : 1));
     if (s[3] > 0) lbrace(surf + 2, yPbase - 2, n ? 'Epi-\ndermis' : 'Epidermis', la(3));
-    if (s[2] > 0 && !n) { text(ctx, 'papillary', bx0 + 6, yPbase + amp + 10, { size: 12, weight: 700, color: '#7a2b2b', a: la(2) * (1 - acc) }); }
-    if (s[1] > 0 && !n) text(ctx, 'reticular', bx0 + 6, yH - 26, { size: 12, weight: 700, color: '#7a2b2b', a: la(1) * (1 - acc) });
+    // the dermis's two parts, named under its brace (inside the block the fibres and capillary loops run under the words)
+    if (s[2] > 0 && !n) text(ctx, 'papillary', LX - 14, yR - tP / 2, { size: 12, weight: 700, color: '#7a2b2b', align: 'right', a: la(2) * (1 - acc) });
+    if (s[1] > 0 && !n) text(ctx, 'reticular', LX - 14, yH - 20, { size: 12, weight: 700, color: '#7a2b2b', align: 'right', a: la(1) * (1 - acc) });
     if (s[6] > 0) { var skA = seg(s[6], .6, 1); text(ctx, 'Skin = epidermis + dermis', n ? 8 : bx0 - 8, n ? 16 : 22, { size: fs, weight: 900, color: '#003366', align: n ? 'left' : 'right', a: skA * (1 - acc * .0) }); }
     var RX = bx1 + 10, strA = 1 - seg(acc, 0, .5) + seg(thick, 0, .5) * (1 - 0);
     strA = (1 - seg(s[7], 0, .4)) + seg(s[8], .35, .75);   // strata names give way to the hair and glands, and return for thick skin
@@ -563,7 +565,7 @@ SKIN_JS = r"""
         ctx.save(); ctx.globalAlpha = a3; ctx.strokeStyle = '#003366'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(it[1], it[2]); ctx.lineTo(RX + 4, ty); ctx.stroke(); ctx.restore();
         text(ctx, it[0], RX + 8, ty, { size: n ? 13 : 14, weight: 900, color: '#003366', a: a3 }); });
     }
-    if (k === 8) text(ctx, 'Thick skin', bx0, surf - (n ? 24 : 30), { size: fs + 2, weight: 900, color: '#c62828', a: seg(thick, .4, 1) });
+    if (k === 8) text(ctx, 'Thick skin', bx0, surf - (n ? 24 : 30), { size: fs + 2, weight: 900, color: '#c62828', a: seg(thick, .5, 1) });
   } };
 """
 

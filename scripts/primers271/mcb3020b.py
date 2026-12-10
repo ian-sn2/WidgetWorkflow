@@ -73,12 +73,12 @@ def env_svg(L):
     cf = fs if L == "w" else 9.5
     pw = len("~25 layers") * cf * .6 + 12
     o.append(f'<g data-s="1">{wall(P[0], P[1], 148, 262, 25)}'
-             f'<rect x="{(P[0]+P[1])/2-pw/2:.1f}" y="196" width="{pw:.1f}" height="20" rx="10" fill="#fff" fill-opacity=".9"/>'
+             f'<rect x="{(P[0]+P[1])/2-pw/2:.1f}" y="194" width="{pw:.1f}" height="24" rx="12" fill="#fff" fill-opacity=".9"/>'
              + text((P[0] + P[1]) / 2, 210, "~25 layers", cf, 900, "#4d6119") + "</g>")
     pw5 = len("~5 layers") * cf * .6 + 10
     o.append(f'<g data-s="1">{wall(Q[0], Q[1], 238, 262, 5)}'
-             f'<rect x="{(Q[0]+Q[1])/2-pw5/2:.1f}" y="242" width="{pw5:.1f}" height="16" rx="8" fill="#fff" fill-opacity=".92"/>'
-             + text((Q[0] + Q[1]) / 2, 254, "~5 layers", cf, 900, "#4d6119") + "</g>")
+             f'<rect x="{(Q[0]+Q[1])/2-pw5/2:.1f}" y="240" width="{pw5:.1f}" height="20" rx="10" fill="#fff" fill-opacity=".92"/>'
+             + text((Q[0] + Q[1]) / 2, 254.5, "~5 layers", cf, 900, "#4d6119") + "</g>")
     # step 2: teichoic acids (Gram-positive); outer membrane with LPS (Gram-negative)
     ta = []
     w = P[1] - P[0]
