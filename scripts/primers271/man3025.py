@@ -59,14 +59,14 @@ CSR_JS = r"""
 """.replace("@LV", json.dumps(CSR))
 
 # ---------------------------------------------------------------- 2. expansion modes
-MODES = ["Global\noutsourcing", "Importing, exporting\n& countertrading", "Licensing &\nfranchising", "Joint\nventures", "Wholly-owned\nsubsidiaries"]
+MODES = ["Global\nOutsourcing", "Importing, Exporting,\nand Countertrading", "Licensing and\nFranchising", "Joint\nVentures", "Wholly-Owned\nSubsidiaries"]
 RISK_PARTS = [
     ("The scale", 1.2, 2.4, "The five ways into a foreign market line up on one scale: the more a firm commits abroad, the more it puts at risk."),
-    ("1 Global outsourcing", 1.0, 2.4, "Buying labor, goods or services from foreign suppliers asks the least: the firm owns nothing abroad."),
-    ("2 Import, export, countertrade", 1.0, 2.4, "Trading goods across the border is a step up: the firm now depends on foreign buyers and sellers."),
-    ("3 Licensing and franchising", 1.0, 2.4, "A foreign company uses the firm's product or brand for a fee, so its reputation now rides on someone else."),
-    ("4 Joint ventures", 1.0, 2.4, "Starting a new enterprise abroad with a partner means sharing the investment, the control and the risk."),
-    ("5 Wholly-owned subsidiaries", 1.2, 3.6, "Owning the foreign operation outright, by buying it or building a greenfield venture, is the biggest commitment of all."),
+    ("1 Global Outsourcing", 1.0, 2.4, "Buying labor, goods or services from foreign suppliers asks the least: the firm owns nothing abroad."),
+    ("2 Importing, Exporting, Countertrading", 1.0, 2.4, "Trading goods across the border is a step up: the firm now depends on foreign buyers and sellers."),
+    ("3 Licensing and Franchising", 1.0, 2.4, "A foreign company uses the firm's product or brand for a fee, so its reputation now rides on someone else."),
+    ("4 Joint Ventures", 1.0, 2.4, "Starting a new enterprise abroad with a partner means sharing the investment, the control and the risk."),
+    ("5 Wholly-Owned Subsidiaries", 1.2, 3.6, "Owning the foreign operation outright, by buying it or building a greenfield venture, is the biggest commitment of all."),
 ]
 RISK_JS = r"""
   var M = @M;
@@ -77,8 +77,8 @@ RISK_JS = r"""
     if (!nar) {
       var x0 = 40, x1 = L.W - 40, ay = L.H - 46, bw = (x1 - x0) / 5, base = ay - 16;
       arrow(ctx, x0, ay, lerp(x0, x1, seg(s0, 0, .8)), ay, { head: 14, w: 5 });
-      text(ctx, 'Lower risk, lower investment', x0, ay + 22, { size: 13.5, weight: 800, color: '#5b6474', a: seg(s0, .5, 1) });
-      text(ctx, 'Higher risk, higher investment', x1, ay + 22, { size: 13.5, weight: 800, align: 'right', color: red, a: seg(s0, .5, 1) });
+      text(ctx, 'Lower risk & investment', x0, ay + 22, { size: 13.5, weight: 800, color: '#5b6474', a: seg(s0, .5, 1) });
+      text(ctx, 'Higher risk & investment', x1, ay + 22, { size: 13.5, weight: 800, align: 'right', color: red, a: seg(s0, .5, 1) });
       for (var i = 0; i < 5; i++) { var a = S(i + 1); if (a <= 0) continue;
         var hgt = 34 + i * 40, hh = hgt * seg(a, 0, .7), x = x0 + i * bw + 3;
         ctx.save(); ctx.fillStyle = cols[i]; rr(ctx, x, base - hh, bw - 6, hh, 6); ctx.fill(); ctx.restore();

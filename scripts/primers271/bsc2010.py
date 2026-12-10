@@ -8,8 +8,8 @@
    catabolic/anabolic are the page's own words for the two directions.
 2. Chapter 4, the plant/animal cell Venn diagram becomes a sort: the student places each structure the page names in
    Animal only, Both or Plant only, and is told why when a placement is wrong; "Show all" builds the finished Venn.
-   Only structures the page itself assigns are used (it never places lysosomes, vacuoles or centrioles, so neither do
-   we).
+   The structures, their regions, the order within each region and the red/green colouring are the original figure's
+   own (16 structures); the ring colours of figure 1 (magenta glucose hexagon, green fructose pentagon) are too.
 3. Chapter 5 (added from the prose): aerobic respiration as a film through the cell's two compartments, with the
    page's own yields (glycolysis 2 ATP and 2 NADH; citric acid cycle 2 ATP, 2 FADH2 and 6 NADH; 3 ATP per NADH and
    2 per FADH2), ending on fermentation when oxygen is missing. No total is shown, since the page gives none.
@@ -60,27 +60,31 @@ def hydrolysis(img):
 # 2. Plant vs animal cell: a sort that builds the Venn diagram
 # ---------------------------------------------------------------------------------------------------------------
 # (name, region, why) -- region a = animal only, b = both, p = plant only. Every placement is one the page makes.
-VENN = [
-    ("Cell membrane", "b", "Every cell, plant or animal, is bounded by a cell membrane."),
-    ("Nucleus", "b", "Both are eukaryotic cells, and both keep their chromosomes in a nucleus."),
-    ("Ribosomes", "b", "Both build proteins on ribosomes, free in the cytosol or bound to the ER."),
+VENN = [  # the figure's own structures, in its own order within each region
+    ("Centrioles", "a", "Animal cells organize the spindle for cell division around a pair of centrioles; plant cells divide without them."),
+    ("Lysosomes", "a", "Sacs of hydrolytic enzymes for digestion inside the cell. In a plant cell the central vacuole covers much of that work."),
+    ("3 types of cell junctions", "a", "Tight junctions, desmosomes and gap junctions all join animal cells. Plant cells connect only by plasmodesmata."),
+    ("Plasma membrane", "b", "Every cell, plant or animal, is bounded by a plasma membrane."),
+    ("Cytoskeleton", "b", "Both need this scaffolding of microtubules and filaments to hold their shape and move things around."),
     ("Endoplasmic reticulum", "b", "The ER belongs to the endomembrane system, which both kinds of cell have."),
     ("Golgi apparatus", "b", "The Golgi is part of the shared endomembrane system: it modifies and ships ER products."),
     ("Mitochondria", "b", "Plant cells respire too, so they carry mitochondria as well as chloroplasts."),
-    ("Cytoskeleton", "b", "Both need this scaffolding to hold their shape and move organelles around."),
-    ("Extracellular matrix", "a", "Animal cells sit in an extracellular matrix; plant cells have a wall instead."),
-    ("Tight junctions", "a", "One of the three junctions found between animal cells. Plant cells connect only by plasmodesmata."),
-    ("Desmosomes", "a", "Anchoring junctions between animal cells. Plant cells connect only by plasmodesmata."),
-    ("Gap junctions", "a", "One of the three junctions found between animal cells. Plant cells connect only by plasmodesmata."),
-    ("Cell wall", "p", "Of these two, only plant cells build a cell wall outside the membrane."),
-    ("Chloroplasts", "p", "Chloroplasts carry out photosynthesis, which animal cells do not do."),
+    ("Nucleolus", "b", "Both are eukaryotic, and both make their ribosomal subunits in the nucleolus inside the nucleus."),
+    ("Peroxisomes", "b", "Both use these small organelles to break down fatty acids and get rid of hydrogen peroxide."),
+    ("Ribosomes", "b", "Both build proteins on ribosomes, free in the cytosol or bound to the ER."),
+    ("Cell wall", "p", "Only plant cells build a wall outside the membrane; animal cells sit in an extracellular matrix instead."),
+    ("Chloroplasts/plastids", "p", "Chloroplasts, one kind of plastid, carry out photosynthesis, which animal cells do not do."),
+    ("Glyoxysomes", "p", "Specialized peroxisomes, common in seeds, that turn stored fat into sugar for the growing seedling."),
+    ("Central vacuole", "p", "One large water-filled vacuole that stores materials and keeps a plant cell firm."),
     ("Plasmodesmata", "p", "The only junctions plant cells have: channels that let cytoplasm flow between neighbours."),
 ]
-VENN_ORDER = [10, 3, 12, 0, 7, 5, 13, 1, 9, 4, 11, 6, 8, 2]   # the order the cards are dealt: mixed, not grouped
+VENN_WRAP = {"3 types of cell junctions": "3 types of|cell junctions", "Chloroplasts/plastids": "Chloroplasts/|plastids",
+             "Endoplasmic reticulum": "Endoplasmic|reticulum"}
+VENN_ORDER = [12, 3, 0, 15, 5, 11, 8, 2, 13, 6, 1, 14, 9, 4, 10, 7]   # the order the cards are dealt: mixed, not grouped
 assert sorted(VENN_ORDER) == list(range(len(VENN)))
 
 VENN_CSS = r"""
-.bh-venn { --ink:#1c2a44; --muted:#5b6474; --rule:#d6e2f0; --navy:#003366; --sky:#e6f2ff; --an:#c2571a; --pl:#2e7d32;
+.bh-venn { --ink:#1c2a44; --muted:#5b6474; --rule:#d6e2f0; --navy:#003366; --sky:#e6f2ff; --an:#c62828; --pl:#2e7d32;
   max-width:860px; margin:20px auto; padding:14px 14px 12px; background:#fff; border:1px solid var(--rule); border-radius:12px;
   box-sizing:border-box; font-family:"Red Hat Display", system-ui, sans-serif; color:var(--ink); clear:both; box-shadow:0 4px 18px rgba(0,51,102,.08); }
 .bh-venn * { box-sizing:border-box; }
@@ -95,7 +99,7 @@ VENN_CSS = r"""
 .bh-venn .bh-venn-go { display:flex; gap:6px; flex:2 1 300px; }
 .bh-venn button { font:inherit; font-size:.92rem; font-weight:800; min-height:44px; padding:6px 12px; border-radius:9px; cursor:pointer; flex:1;
   border:1.5px solid #c5d2e4; background:#fff; color:var(--navy); -webkit-tap-highlight-color:transparent; line-height:1.15; }
-.bh-venn button[data-r=a] { color:var(--an); border-color:#efc3a6; }
+.bh-venn button[data-r=a] { color:var(--an); border-color:#efb3b3; }
 .bh-venn button[data-r=p] { color:var(--pl); border-color:#b4d7b6; }
 .bh-venn button[data-r=b] { color:#5a3d8a; border-color:#cdbfe3; }
 .bh-venn button:hover:not(:disabled) { background:#f4f8fd; }
@@ -129,12 +133,12 @@ VENN_CSS = r"""
 
 
 VENN_LAYOUT = {
-    "wide": dict(vb=(720, 380), A=(255, 200, 215, 165), P=(465, 200, 215, 165), size=15,
-                 tA=(146, 108), tP=(574, 108), tB=(360, 102),
-                 a=lambda i: (136, 148 + i * 28), b=lambda i: (360, 200 + (i - 3) * 25), p=lambda i: (584, 148 + i * 28)),
-    "tall": dict(vb=(360, 500), A=(180, 170, 165, 160), P=(180, 330, 165, 160), size=15,
-                 tA=(180, 40), tP=(180, 464), tB=(180, 182),
-                 a=lambda i: (180, 70 + i * 23), b=lambda i: (180, 199 + i * 19.2), p=lambda i: (180, 366 + i * 23)),
+    "wide": dict(vb=(720, 380), A=(255, 200, 215, 165), P=(465, 200, 215, 165), size=15, wrap=("a",),
+                 tA=(150, 100), tP=(570, 100), tB=(360, 92),
+                 a=lambda i: (148, 160 + i * 44), b=lambda i: (360, 118 + i * 24), p=lambda i: (574, 144 + i * 31)),
+    "tall": dict(vb=(360, 500), A=(180, 170, 165, 160), P=(180, 330, 165, 160), size=14, wrap=(),
+                 tA=(180, 40), tP=(180, 470), tB=(180, 181),
+                 a=lambda i: (180, 82 + i * 30), b=lambda i: (180, 198 + i * 17), p=lambda i: (180, 352 + i * 21)),
 }
 
 
@@ -148,21 +152,24 @@ def venn_svg(kind):
            f'<defs><clipPath id="bhv-cA{s}"><ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}"/></clipPath>'
            f'<mask id="bhv-nP{s}"><rect width="{W}" height="{Hh}" fill="#fff"/><ellipse cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#000"/></mask>'
            f'<mask id="bhv-nA{s}"><rect width="{W}" height="{Hh}" fill="#fff"/><ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="#000"/></mask></defs>',
-           f'<ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="#fbe2d0" fill-opacity=".65"/>',
-           f'<ellipse cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#d5ecd6" fill-opacity=".65"/>',
-           f'<ellipse class="rg" data-r="a" cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="#c2571a" fill-opacity="0" mask="url(#bhv-nP{s})"/>',
+           f'<ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="#f4c7c7" fill-opacity=".75"/>',
+           f'<ellipse cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#c3ecd9" fill-opacity=".75"/>',
+           f'<ellipse class="rg" data-r="a" cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="#d64545" fill-opacity="0" mask="url(#bhv-nP{s})"/>',
            f'<ellipse class="rg" data-r="p" cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#2e7d32" fill-opacity="0" mask="url(#bhv-nA{s})"/>',
            f'<ellipse class="rg" data-r="b" cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="#6a4c9c" fill-opacity="0" clip-path="url(#bhv-cA{s})"/>',
-           f'<ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="none" stroke="#c2571a" stroke-width="2.5" pointer-events="none"/>',
-           f'<ellipse cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="none" stroke="#2e7d32" stroke-width="2.5" pointer-events="none"/>',
-           f'<text x="{L["tA"][0]}" y="{L["tA"][1]}" text-anchor="middle" font-size="{L["size"] + 3}" font-weight="900" fill="#c2571a" pointer-events="none">Animal cells</text>',
-           f'<text x="{L["tP"][0]}" y="{L["tP"][1]}" text-anchor="middle" font-size="{L["size"] + 3}" font-weight="900" fill="#2e7d32" pointer-events="none">Plant cells</text>',
+           f'<ellipse cx="{ax}" cy="{ay}" rx="{arx}" ry="{ary}" fill="none" stroke="#d64545" stroke-width="2.5" pointer-events="none"/>',
+           f'<ellipse cx="{px}" cy="{py}" rx="{prx}" ry="{pry}" fill="none" stroke="#1a9a55" stroke-width="2.5" pointer-events="none"/>',
+           f'<text x="{L["tA"][0]}" y="{L["tA"][1]}" text-anchor="middle" font-size="{L["size"] + 3}" font-weight="900" fill="#c62828" pointer-events="none">Animals</text>',
+           f'<text x="{L["tP"][0]}" y="{L["tP"][1]}" text-anchor="middle" font-size="{L["size"] + 3}" font-weight="900" fill="#1b7a45" pointer-events="none">Plants</text>',
            f'<text x="{L["tB"][0]}" y="{L["tB"][1]}" text-anchor="middle" font-size="{L["size"] - 2}" font-weight="900" fill="#6a4c9c" pointer-events="none" letter-spacing=".06em">BOTH</text>']
     n = {"a": 0, "b": 0, "p": 0}
     for i, (name, r, _) in enumerate(VENN):
         x, y = L[r](n[r]); n[r] += 1
+        parts = VENN_WRAP.get(name, name).split("|") if r in L["wrap"] else [name]
+        lh = L["size"] * 1.15
+        spans = "".join(f'<tspan x="{x}" y="{y + (k - (len(parts) - 1) / 2) * lh:.1f}">{H.escape(s_)}</tspan>' for k, s_ in enumerate(parts))
         out.append(f'<text class="it" data-i="{i}" x="{x}" y="{y}" text-anchor="middle" dominant-baseline="middle" '
-                   f'font-size="{L["size"]}" pointer-events="none">{H.escape(name)}</text>')
+                   f'font-size="{L["size"]}" pointer-events="none">{spans}</text>')
     out.append("</svg>")
     return "".join(out)
 
@@ -203,7 +210,7 @@ VENN_JS = r"""
     } else {
       tries++; flash(r, false); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       say.className = 'bh-venn-say no';
-      say.innerHTML = tries > 1 ? '<b>It goes in ' + NAME[IT[i][1]] + '.</b> ' + IT[i][2] : '<b>Not ' + NAME[r] + '.</b> Think about which kind of cell the chapter gives it to, then try again.';
+      say.innerHTML = tries > 1 ? '<b>It goes in ' + NAME[IT[i][1]] + '.</b> ' + IT[i][2] : '<b>Not ' + NAME[r] + '.</b> Think about what it does, and whether both kinds of cell need that, then try again.';
     }
     ui();
   }
@@ -235,7 +242,7 @@ def venn(img):
             "hello": "Sort each structure into the diagram. Use the three buttons, or tap the part of the diagram where it belongs."}
     return (f'<div class="bh-venn" id="bh-venn">\n<style>{VENN_CSS}</style>\n'
             f'<p class="bh-venn-title">Animal Cell, Plant Cell, or Both?</p>\n'
-            f'<p class="bh-venn-lede">Each structure below is one the chapter names. Place it, and the diagram fills in.</p>\n'
+            f'<p class="bh-venn-lede">Place each structure, and the diagram fills in.</p>\n'
             f'<div class="bh-venn-deal"><div class="bh-venn-card" aria-live="polite"></div>'
             f'<div class="bh-venn-go" role="group" aria-label="Where does it belong?">'
             f'<button type="button" data-r="a">Animal only</button><button type="button" data-r="b">Both</button>'

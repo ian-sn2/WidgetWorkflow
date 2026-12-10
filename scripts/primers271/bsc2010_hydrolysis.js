@@ -21,7 +21,7 @@
     atom('O', p, WC, 17, alpha);
   }
   function scene(g) {
-    var nar = g.nar, s = nar ? .84 : 1.22, ox = g.W / 2 + (nar ? 4 : 0), oy = nar ? g.H * .46 : g.H * .47;
+    var nar = g.nar, s = nar ? .84 : 1.22, ox = g.W / 2 + (nar ? -2 : 0), oy = nar ? g.H * .46 : g.H * .47;
     var k = g.k, f = g.f, F = g.F;
     // the water around it: faint molecules drifting in the background
     BG.forEach(function (b, i) { var x = (b.x * g.W + g.clock * 6 * b.s) % g.W, y = b.y * g.H + 6 * Math.sin(g.clock * .6 + b.a);
@@ -31,7 +31,7 @@
     var cut = cond ? 1 - ss(.55, .85, f) : ss(.05, .3, F(2));                    // 1 = the O-fructose bond is broken
     var move = cond ? 1 - ss(.3, .65, f) : ss(.3, .95, F(2));                    // 1 = the water's parts are on the sugars
     var leave = cond ? ss(.65, 1, f) : 0;                                         // the new water floating off
-    var gx = -drift, fx = drift;
+    var gx = -drift * (nar ? 1.3 : 1), fx = drift * (nar ? .45 : 1);
     var gc = [GC[0] + gx, GC[1]], fc = [FC[0] + fx, FC[1]];
     ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
     var gv = [0, 60, 120, 180, 240, 300].map(function (a) { return v(gc, RG, a); });

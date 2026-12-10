@@ -161,27 +161,27 @@ def timeline(pfx, title, cfg, parts, aria, img):
     return film(pfx, title, parts, aria, img, js, W=720, H=330, nW=330, nH=330)
 
 
-T03 = dict(n=1, r=0.05, unit="Years", pv="PV = $1,000", ask="FV = ?", fv="FV = $1,050", hop="+5%", keyP="the $1,000 invested")
+T03 = dict(n=1, r=0.05, unit="Years", pv="PV = $1,000\n−1000", ask="FV = ???", fv="FV = $1,050", hop="+5%", keyP="the $1,000 invested")
 T03_PARTS = [
     ("The timeline", 1.4, 2.4, "Periods are counted along the bottom: 0 is today, and 1 is the end of the first year."),
     ("$1,000 today", 1.0, 2.6, "The cash flow is written above the period it happens in, so the $1,000 sits over 0."),
     ("One year at 5%", 1.8, 3.0, "Leaving the money invested for a year carries it to period 1, and the interest is added on the way."),
     ("The future value", 1.0, 4.0, "The green slice on top is the interest, so the bar at period 1 is the $1,000 plus one year of 5%."),
 ]
-T06 = dict(n=5, r=0.05, unit="Years", pv="−1,000", ask="FV = ?", fv="1,276.28", hop="+5%", keyP="the $1,000 invested")
+T06 = dict(n=5, r=0.05, unit="Years", pv="−1000", ask="FV = ???", fv="1,276.28", hop="+5%", keyP="the $1,000 invested")
 T06_PARTS = [
     ("The timeline", 1.4, 2.2, "Five years of investing need six marks: today (0) and the end of each year from 1 to 5."),
-    ("−1,000 at time 0", 1.0, 2.6, "The minus sign shows money leaving your pocket today, the same sign used for PV on the calculator."),
+    ("−1000 at time 0", 1.0, 2.6, "The minus sign shows money leaving your pocket today, the same sign used for PV on the calculator."),
     ("Compounding", 5.0, 2.4, "Each hop adds 5% of the balance at that point, so the interest is earned on past interest as well as on the $1,000."),
     ("1,276.28 at year 5", 1.0, 4.2, "The green slice grows faster each year, which is compounding: five years at 5% earn more than five times one year's interest."),
 ]
-T08 = dict(n=5, r=0.10, unit="Years", pv="−1,000", ask="FV = ?", fv="1,610.51", hop="+10%", keyP="the $1,000 invested",
+T08 = dict(n=5, r=0.10, unit="Years", pv="−1000", ask="FV = ???", fv="1610.51", hop="+10%", keyP="the $1,000 invested",
            cmp=dict(r=0.05, label="1,276.28", key="the same $1,000 at 5%"))
 T08_PARTS = [
-    ("The timeline", 1.4, 2.0, "The same five years and the same −1,000 at time 0; only the rate changes."),
-    ("−1,000 at time 0", 1.0, 2.2, "Money paid out today carries a minus sign, as it does when it is entered as PV."),
+    ("The timeline", 1.4, 2.0, "The same five years and the same −1000 at time 0; only the rate changes."),
+    ("−1000 at time 0", 1.0, 2.2, "Money paid out today carries a minus sign, as it does when it is entered as PV."),
     ("Compounding at 10%", 5.0, 2.4, "Each hop now adds 10% of a balance that is itself growing faster, so the bars climb more steeply."),
-    ("1,610.51 at year 5", 1.0, 3.2, "The green slice is now far more than the 5% case's: interest earned on interest grows with the rate."),
+    ("1610.51 at year 5", 1.0, 3.2, "The green slice is now far more than the 5% case's: interest earned on interest grows with the rate."),
     ("Beside the 5% path", 2.0, 4.4, "The dashed marks show where 5% had reached by each year. Doubling the rate more than doubles the interest, because extra interest earns interest too."),
 ]
 
@@ -213,11 +213,11 @@ def build(src, out):
         img("03-TimelineOneYear")), None))
     items.append(("ree-06", img("06-Timeline5Years1276"), timeline(
         "p271tl5", "$1,000 Growing for Five Years at 5%", T06, T06_PARTS,
-        "A timeline from 0 to 5: -1,000 at 0 grows by 5% each year to 1,276.28 at year 5.",
+        "A timeline from 0 to 5: -1000 at 0 grows by 5% each year to 1,276.28 at year 5.",
         img("06-Timeline5Years1276")), None))
     items.append(("ree-08", img("08-Timeline5Years1610"), timeline(
         "p271tl10", "$1,000 Growing for Five Years at 10%", T08, T08_PARTS,
-        "A timeline from 0 to 5: -1,000 at 0 grows by 10% each year to 1,610.51, beside the 5% path ending at 1,276.28.",
+        "A timeline from 0 to 5: -1000 at 0 grows by 10% each year to 1610.51, beside the 5% path ending at 1,276.28.",
         img("08-Timeline5Years1610")), None))
     # 01 stays the picture it is (see the docstring); nothing is inserted for it
     assert img("01-HP10bIICalculatorDisplay")
