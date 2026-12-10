@@ -141,7 +141,7 @@ w3 = {
                        [[0, 70], [100, 0]], {"arrowP": 18, "ldx": 8, "ldy": -6},
                        "Only the burrito intercept moves out. PPF₂ is flatter, so a burrito now costs less pizza than it did."),
         "pizza": growth("Increased Resources or Productivity for Pizza but not Burritos",
-                        [[0, 100], [70, 0]], {"shiftArrow": False, "lstart": True, "ldx": 4, "ldy": 0},
+                        [[0, 100], [70, 0]], {"shiftArrow": False, "lstart": True, "ldx": 10, "ldy": -2},
                         "Only the pizza intercept moves up. PPF₂ is steeper, so a pizza now costs fewer burritos than it did."),
     },
 }
@@ -377,7 +377,7 @@ def trade(label, pw, exporter):
         brace = {"p": pw, "q1": qd, "q2": qs, "label": "Exports", "at": 1}
         hl = {"p": pw, "label": "P_{W}", "tag": "World price", "tagdy": 14, "at": 1}
         steps = ["Closed to trade, the market clears at P*, and the surplus splits between buyers and sellers.",
-                 "The world price is above P*, so sellers sell more at home and abroad while buyers cut back. The gap is exported.",
+                 "The world price is above P*, so home sellers supply more while home buyers cut back. The difference is sold abroad.",
                  "Buyers' surplus shrinks to the small teal triangle and sellers' surplus grows by more, so total surplus rises."]
     else:
         qs, qd = pw, 100 - pw

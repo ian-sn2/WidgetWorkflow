@@ -119,7 +119,7 @@ REG_JS = r"""
     // the line
     var s1 = S(1); if (s1 > 0) { var xe = lerp(262, 750, s1);
       ctx.save(); ctx.strokeStyle = navy; ctx.lineWidth = n ? 5 : 6; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(X(262), Y(lineY(262))); ctx.lineTo(X(xe), Y(lineY(xe))); ctx.stroke(); ctx.restore();
-      text(ctx, 'ŷ = a + bx', X(700), Y(lineY(700)) + (n ? 30 : 34), { size: n ? 16 : 18, weight: 900, color: navy, a: seg(s1, .7, 1), italic: true }); }
+      text(ctx, 'ŷ = a + bx', X(n ? 300 : 290), n ? y1 + 62 : Y(110), { size: n ? 17 : 20, weight: 900, color: navy, a: seg(s1, .7, 1), italic: true }); }
     // a
     var s2 = S(2); if (s2 > 0) { var ay = Y(LA);
       ctx.save(); ctx.globalAlpha = seg(s2, 0, .4); ctx.beginPath(); ctx.arc(ox, ay, 7 + 5 * (1 - seg(s2, 0, .6)), 0, 6.283); ctx.fillStyle = red; ctx.fill(); ctx.restore();
@@ -127,26 +127,27 @@ REG_JS = r"""
       if (!n) { text(ctx, 'vertical\nintercept', ox - 40, ay + 40, { size: 14, color: '#4a4a4a', align: 'right', a: seg(s2, .4, 1) }); }
       else text(ctx, 'vertical intercept', ox + 14, ay + 26, { size: 13, color: '#4a4a4a', a: seg(s2, .4, 1) }); }
     // b: run of one unit, rise of b
-    var s3 = S(3); if (s3 > 0) { var bx0 = 600, run = 90, bx1 = bx0 + run;
+    var fade = k === 5 ? .22 : 1;
+    var s3 = S(3); if (s3 > 0) { ctx.save(); ctx.globalAlpha = fade; var bx0 = 600, run = 90, bx1 = bx0 + run;
       var px0 = X(bx0), py0 = Y(lineY(bx0)), px1 = X(bx1), py1 = Y(lineY(bx1));
       var r = seg(s3, 0, .5), u = seg(s3, .45, .95);
       ctx.save(); ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(lerp(px0, px1, r), py0);
       if (u > 0) { ctx.lineTo(px1, lerp(py0, py1, u)); } ctx.stroke(); ctx.restore();
       text(ctx, '1 unit', (px0 + px1) / 2, py0 + 15, { size: n ? 13 : 14, color: red, align: 'center', a: seg(s3, .3, .6) });
       text(ctx, 'b', px1 + 8, (py0 + py1) / 2, { size: n ? 20 : 22, weight: 900, italic: true, color: red, a: seg(s3, .7, 1) });
-      if (!n) text(ctx, '= slope', px1 + 24, (py0 + py1) / 2 + 1, { size: 15, color: '#4a4a4a', a: seg(s3, .8, 1) }); }
+      if (!n) text(ctx, '= slope', px1 + 24, (py0 + py1) / 2 + 1, { size: 15, color: '#4a4a4a', a: seg(s3, .8, 1) }); ctx.restore(); }
     // prediction at x1
-    var s4 = S(4); if (s4 > 0) { var qx = X(XP), qy = Y(lineY(XP)), up = seg(s4, .1, .5), ac = seg(s4, .5, .9);
+    var s4 = S(4); if (s4 > 0) { ctx.save(); ctx.globalAlpha = fade; var qx = X(XP), qy = Y(lineY(XP)), up = seg(s4, .1, .5), ac = seg(s4, .5, .9);
       text(ctx, 'x₁', qx, oy + 18, { size: n ? 17 : 19, weight: 900, italic: true, color: red, align: 'center', a: seg(s4, 0, .2) });
       ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = red; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(qx, oy); ctx.lineTo(qx, lerp(oy, qy, up));
       if (ac > 0) { ctx.moveTo(qx, qy); ctx.lineTo(lerp(qx, ox, ac), qy); } ctx.stroke(); ctx.restore();
       if (up >= 1) { ctx.beginPath(); ctx.arc(qx, qy, 7.5, 0, 6.283); ctx.fillStyle = '#123f8a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
       text(ctx, 'ŷ', ox - 14, qy, { size: n ? 20 : 22, weight: 900, italic: true, color: red, align: 'right', a: seg(s4, .85, 1) });
-      if (!n) text(ctx, 'predicted\nvalue', ox - 40, qy - 44, { size: 14, color: '#4a4a4a', align: 'right', a: seg(s4, .9, 1) }); }
+      if (!n) text(ctx, 'predicted\nvalue', ox - 40, qy - 44, { size: 14, color: '#4a4a4a', align: 'right', a: seg(s4, .9, 1) }); ctx.restore(); }
     // residual
     var s5 = S(5); if (s5 > 0) { var p = PTS[RES], rx = X(p[0]), ry = Y(p[1]), ly = Y(lineY(p[0])), g = seg(s5, .1, .7);
       ctx.save(); ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(rx, ly); ctx.lineTo(rx, lerp(ly, ry + 7, g)); ctx.stroke(); ctx.restore();
-      text(ctx, 'residual\n= y − ŷ', rx - 12, (ry + ly) / 2 - (n ? 4 : 0), { size: n ? 13 : 14, weight: 800, color: red, align: 'right', a: seg(s5, .6, 1) }); }
+      text(ctx, 'residual = y − ŷ', rx, ry - 22, { size: n ? 14 : 15, weight: 800, color: red, align: 'center', a: seg(s5, .6, 1) }); }
   } };
 """
 
@@ -154,7 +155,7 @@ REG_JS = r"""
 ZCURVE = NORMAL + r"""
   var MU = 105, SD = 15, XV = 125, Z = 1.33, MINT = '#9ff0cc';
   function iqGeo(L) { L.BASE = L.nar ? 210 : 214; L.TOP = 36; var g = curveGeo(L, 3.3); g.zb = (XV - MU) / SD; return g; }
-  function frame(ctx, g, L, showMean, showBound, a) {
+  function iqFrame(ctx, g, L, showMean, showBound, a) {
     axis(ctx, g, a); curve(ctx, g, 1);
     var fs = L.nar ? 15 : 16;
     if (showMean > 0) { ctx.save(); ctx.globalAlpha = showMean; ctx.setLineDash([3, 4]); ctx.strokeStyle = '#0f2a5c'; ctx.lineWidth = 2;
@@ -183,7 +184,7 @@ Z1_JS = ZCURVE + r"""
     var g = iqGeo(L), s0 = S(0), s1 = S(1), s2 = S(2), fs = L.nar ? 15 : 16;
     if (s2 > 0) area(ctx, g, -g.zmax, lerp(-g.zmax, g.zb, s2), MINT);
     axis(ctx, g, 1); curve(ctx, g, seg(s0, 0, .8));
-    frame(ctx, g, L, seg(s0, .6, 1), s1 >= 1 ? 1 : 0, 1);
+    iqFrame(ctx, g, L, seg(s0, .6, 1), s1 >= 1 ? 1 : 0, 1);
     if (s0 > 0) text(ctx, 'μ = 105   σ = 15', L.W - (L.nar ? 12 : 40), 40, { size: fs, weight: 800, align: 'right', color: '#0f2a5c', a: seg(s0, .7, 1) });
     if (s1 > 0 && s1 < 1) {   // a marker walks from the mean to 125, with the gap bracketed
       var zx = lerp(0, g.zb, seg(s1, 0, .6)), mx = g.X(zx), y = g.base + 62;
@@ -194,7 +195,7 @@ Z1_JS = ZCURVE + r"""
       if (s1 >= 1) arrow(ctx, g.X(0), y2, g.X(g.zb), y2, { color: '#c62828', w: 2.4, head: 8 });
       text(ctx, '125 − 105 = 20', mid, y2 + 18, { size: fs - 1, weight: 800, align: 'center', color: '#c62828', a: seg(s1, .5, .75) });
       text(ctx, 'z = 20 ÷ 15 = 1.33', L.W - (L.nar ? 12 : 40), 66, { size: fs, weight: 800, align: 'right', color: '#2a5fc0', italic: true, a: seg(s1, .75, 1) });
-      if (s1 > .6 && s1 < 1) frame(ctx, g, L, 0, seg(s1, .6, 1), 0);
+      if (s1 > .6 && s1 < 1) iqFrame(ctx, g, L, 0, seg(s1, .6, 1), 0);
     }
     if (s2 > 0) tag(ctx, g, L, '???', seg(s2, .6, 1), '#0f2a5c');
   } };
@@ -212,11 +213,11 @@ Z3_JS = ZCURVE + r"""
     var fillTo = k >= 1 ? lerp(-g.zmax, g.zb, seg(s1, 0, .8)) : g.zb;
     area(ctx, g, -g.zmax, k >= 1 ? fillTo : g.zb, k >= 1 ? '#7fe6bb' : MINT);
     if (k >= 1 && fillTo < g.zb) area(ctx, g, fillTo, g.zb, 'rgba(159,240,204,.45)');
-    frame(ctx, g, L, 1, 1, 1);
+    iqFrame(ctx, g, L, 1, 1, 1);
     if (k === 0) tag(ctx, g, L, '???', 1, '#0f2a5c');
     if (k >= 1) { var v = 0.9082 * seg(s1, 0, .8), s = k === 2 && s2 > .4 ? '90.82%' : v.toFixed(4);
       tag(ctx, g, L, s, 1, PUR); }
-    if (k === 2) text(ctx, 'of IQs are\nbelow 125', g.X(-1.95), (L.nar ? 40 : 44) + (L.nar ? 40 : 46), { size: L.nar ? 14 : 15, weight: 800, align: 'center', color: PUR, a: seg(s2, .5, 1) });
+    if (k === 2) text(ctx, '90.82% of IQs\nfall below 125', L.W - (L.nar ? 12 : 40), 82, { size: L.nar ? 14 : 15, weight: 800, align: 'right', color: PUR, a: seg(s2, .5, 1) });
     text(ctx, 'P(IQ < 125)', L.W - (L.nar ? 12 : 40), 44, { size: L.nar ? 15 : 16, weight: 800, align: 'right', color: '#0f2a5c', italic: true, a: 1 });
   } };
 """
@@ -253,10 +254,11 @@ ZT_CSS = r"""
 .@P .@P-grid .r.lit { background:#c62828 !important; color:#fff; }
 .@P .@P-ar { position:absolute; z-index:2; background:#c62828; pointer-events:none; border-radius:2px; }
 .@P .@P-ar::after { content:""; position:absolute; border:7px solid transparent; }
-.@P .@P-ar.h::after { right:-12px; top:50%; margin-top:-7px; border-left:9px solid #c62828; border-right:0; }
-.@P .@P-ar.v::after { bottom:-12px; left:50%; margin-left:-7px; border-top:9px solid #c62828; border-bottom:0; }
+.@P .@P-ar.arh::after { right:-12px; top:50%; margin-top:-7px; border-left:9px solid #c62828; border-right:0; }
+.@P .@P-ar.arv::after { bottom:-12px; left:50%; margin-left:-7px; border-top:9px solid #c62828; border-bottom:0; }
 .@P .@P-ring { position:absolute; z-index:3; border:3px solid #c62828; border-radius:50%; pointer-events:none; }
 @media (max-width:600px) { .@P .@P-zt { padding:10px 2px; } .@P .@P-grid div { font-size:.84rem; padding:7px 1px; } .@P .@P-chip { font-size:.95rem; padding:5px 9px; } }
+@media (max-width:360px) { .@P .@P-grid div { font-size:.74rem; padding:7px 0; letter-spacing:-.01em; } }
 """
 
 
@@ -269,7 +271,7 @@ def zt_stage(pfx):
     return ('<div class="%s-zt"><div class="%s-split"><span class="%s-chip z">z = 1.33</span><span class="%s-plus" style="opacity:0">=</span>'
             '<span class="%s-chip a" style="opacity:0">1.3</span><span class="%s-plus p2" style="opacity:0">+</span><span class="%s-chip b" style="opacity:0">0.03</span></div>'
             '<div class="%s-grid" role="table" aria-label="Standard normal table, rows 1.1 to 1.5, columns .00 to .04">%s'
-            '<span class="%s-ar h"></span><span class="%s-ar v"></span><span class="%s-ring"></span></div></div>'
+            '<span class="%s-ar arh"></span><span class="%s-ar arv"></span><span class="%s-ring"></span></div></div>'
             % (pfx, pfx, pfx, pfx, pfx, pfx, pfx, pfx, "".join(cells), pfx, pfx, pfx))
 
 
@@ -284,16 +286,16 @@ ZT_JS = r"""
     b.style.background = s2 > 0 ? '#c62828' : ''; b.style.color = s2 > 0 ? '#fff' : ''; b.style.borderColor = s2 > 0 ? '#c62828' : '';
     var g = q('.@P-grid'), rh = q('.r.rw' + ROW), ch = q('.h.c' + COL), hit = q('.v.rw' + ROW + '.c' + COL);
     rh.classList.toggle('lit', s1 > 0); ch.classList.toggle('lit', s2 > 0);
-    qa('.v').forEach(function (c) {
+    qa('.@P-grid div.v').forEach(function (c) {
       var i = +c.className.match(/rw(\d)/)[1], j = +c.className.match(/c(\d)/)[1];
       var inRow = i === ROW && s1 > 0 && j <= COL && (j + .5) / (COL + 1) <= s1 + .01, inCol = j === COL && s2 > 0 && i <= ROW && (i + .5) / (ROW + 1) <= s2 + .01;
       c.classList.toggle('lit', (inRow || inCol) && s3 <= 0); c.classList.toggle('hit', i === ROW && j === COL && s3 > 0);
       c.classList.toggle('dim', s3 > .3 && !(i === ROW && j === COL));
     });
-    var ar = q('.@P-ar.h'), av = q('.@P-ar.v'), ring = q('.@P-ring');
-    var x0 = rh.offsetLeft + rh.offsetWidth - 6, x1 = hit.offsetLeft - 4, yr = rh.offsetTop + rh.offsetHeight / 2;
+    var ar = q('.@P-ar.arh'), av = q('.@P-ar.arv'), ring = q('.@P-ring');
+    var x0 = rh.offsetLeft + rh.offsetWidth - 6, x1 = hit.offsetLeft - 4, yr = rh.offsetTop + rh.offsetHeight - 7;
     ar.style.display = s1 > 0 && s3 < .3 ? 'block' : 'none'; ar.style.left = x0 + 'px'; ar.style.top = (yr - 2) + 'px'; ar.style.height = '4px'; ar.style.width = Math.max(0, (x1 - x0 - 10) * seg(s1, 0, 1)) + 'px';
-    var yv0 = ch.offsetTop + ch.offsetHeight - 2, yv1 = hit.offsetTop - 2, xv = ch.offsetLeft + ch.offsetWidth / 2;
+    var yv0 = ch.offsetTop + ch.offsetHeight - 2, yv1 = hit.offsetTop - 2, xv = ch.offsetLeft + 9;
     av.style.display = s2 > 0 && s3 < .3 ? 'block' : 'none'; av.style.left = (xv - 2) + 'px'; av.style.top = yv0 + 'px'; av.style.width = '4px'; av.style.height = Math.max(0, (yv1 - yv0 - 10) * seg(s2, 0, 1)) + 'px';
     var sc = .6 + .4 * seg(s3, 0, .8);
     ring.style.display = s3 > 0 ? 'block' : 'none'; ring.style.opacity = seg(s3, 0, .5);
@@ -314,18 +316,18 @@ def build(src, out):
     items = [
         ("sta-emp", flex, film("p271emp", "The Empirical Rule (68–95–99.7)", EMP_PARTS,
             "A bell curve shaded outward from the mean: 68% within one standard deviation, 95% within two, 99.7% within three.",
-            flex, EMP_JS, W=720, H=300, nW=420, nH=300), None),
+            flex, EMP_JS, W=720, H=300, nW=360, nH=290), None),
         ("sta-reg", img("04-regressionline"), film("p271reg", "The Regression Line", REG_PARTS,
             "A scatterplot with its regression line, marking the vertical intercept a, the slope b, a predicted value at x1 and one residual.",
             img("04-regressionline"), REG_JS, W=720, H=440, nW=420, nH=400), None),
         ("sta-z1", img("05-normalcurve.png"), film("p271z1", "Step 2: Draw, Label and Shade", Z1_PARTS,
             "A normal curve centred at 105 with a boundary at 125, z = 1.33, and the area to its left shaded.",
-            img("05-normalcurve.png"), Z1_JS, W=720, H=300, nW=420, nH=300), None),
+            img("05-normalcurve.png"), Z1_JS, W=720, H=320, nW=360, nH=320), None),
         ("sta-zt", img("06-ztable"), film("p271zt", "Step 3: Look Up z = 1.33", ZT_PARTS, "", img("06-ztable"), ZT_JS,
             canvas=False, stage_html=zt_stage("p271zt"), extra_css=ZT_CSS), None),
         ("sta-z3", img("07-normalcurve9082"), film("p271z3", "The Answer: 0.9082", Z3_PARTS,
             "The normal curve with the area left of 125 shaded and labelled 0.9082, or 90.82%.",
-            img("07-normalcurve9082"), Z3_JS, W=720, H=300, nW=420, nH=300), None),
+            img("07-normalcurve9082"), Z3_JS, W=720, H=300, nW=360, nH=290), None),
     ]
     apply(src, out, items)
 

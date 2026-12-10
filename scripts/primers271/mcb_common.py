@@ -309,6 +309,7 @@ CSS = r"""
   .P .P-say p { font-size:.93rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .P.js .ar.now .fl, .P.js .now .halo { opacity:0; }
   .P *, .P.js .pop, .P.js .ar .dr, .P.js [data-s] { transition:none !important; animation:none !important; }
 }
 """
@@ -333,6 +334,7 @@ JS = r"""
       var s = +el.getAttribute('data-s'), u = el.hasAttribute('data-u') ? +el.getAttribute('data-u') : 1e9;
       var on = s <= k && k < u; el.classList.toggle('on', on); el.classList.toggle('now', on && s === k);
     });
+    scenes[sc].querySelectorAll('[data-cur]').forEach(function (el) { el.classList.toggle('now', +el.getAttribute('data-cur') === k); });
     scenes[sc].querySelectorAll('[data-hi]').forEach(function (el) {
       var l = el.getAttribute('data-hi').split(' ').map(Number); el.classList.toggle('faded', l.indexOf(k) < 0);
     });
@@ -394,7 +396,8 @@ def block(prefix, title, scenes, img=None, maxw=900, chips_on_phone=False, hold=
     if len(scenes) > 1:
         scen = (f'<div class="{P}-scen" role="group" aria-label="Choose a case">'
                 + "".join(f'<button type="button">{esc(s["name"])}</button>' for s in scenes) + "</div>")
-    stage = "".join(f'<div class="{P}-sc">{s["wide"]}{s["tall"]}</div>' for s in scenes)
+    fix = lambda v: v.replace('class="P-w"', f'class="{P}-w"').replace('class="P-t"', f'class="{P}-t"')
+    stage = "".join(f'<div class="{P}-sc">{fix(s["wide"])}{fix(s["tall"])}</div>' for s in scenes)
     says = "".join(f'<p data-sc="{i}" data-k="{j}"><b>{esc(c)}.</b> {t}</p>'
                    for i, s in enumerate(scenes) for j, (c, t) in enumerate(s["steps"]))
     cls = f'{P} {"hasimg" if img else "noimg"}{" chipsm" if chips_on_phone else ""}'

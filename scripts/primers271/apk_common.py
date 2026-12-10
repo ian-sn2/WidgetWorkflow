@@ -15,7 +15,7 @@ Three things live here, used by apk2100.py, apk2105.py, psy2012.py and sta2023.p
   the source byte for byte. Each replaced <img> must also appear verbatim inside its block (in a <noscript>, or as
   the live picture of an overlay).
 """
-import json, re, html as H
+import json, re, html as HT
 
 BANNED = ("the slides", "the transcript", "the lecture", "the recording", "on the board", "his slide")
 
@@ -70,7 +70,9 @@ CSS = r"""<style>
 @media (max-width:600px) {
   .@P { width:100%; padding:10px 8px 6px; }
   .@P .@P-cap { font-size:.93rem; }
+  .@P .@P-seek { min-width:40px; margin:0 4px; }
 }
+@media (max-width:380px) { .@P .@P-n { display:none; } }
 </style>"""
 
 # canvas helpers, inlined into each canvas figure's script
@@ -191,9 +193,9 @@ def film(pfx, title, parts, aria, fallback, fig_js, W=720, H=400, nW=420, nH=440
         check_caption(p[3])
     css = CSS.replace("@P", pfx) + ("\n<style>" + extra_css.replace("@P", pfx) + "</style>" if extra_css else "")
     data = json.dumps([[p[0], p[1], p[2]] for p in parts])
-    caps = "".join('<div class="%s-cap%s"><b>%s</b>%s</div>' % (pfx, " on" if i == 0 else "", H.escape(p[0]), H.escape(p[3]))
+    caps = "".join('<div class="%s-cap%s"><b>%s</b>%s</div>' % (pfx, " on" if i == 0 else "", HT.escape(p[0]), HT.escape(p[3]))
                    for i, p in enumerate(parts))
-    stage = ('<canvas width="%d" height="%d" role="img" aria-label="%s" style="aspect-ratio:%d / %d"></canvas>' % (W, H, H.escape(aria), W, H)
+    stage = ('<canvas width="%d" height="%d" role="img" aria-label="%s" style="aspect-ratio:%d / %d"></canvas>' % (W, H, HT.escape(aria), W, H)
              if canvas else stage_html)
     geo = json.dumps({"W": W, "H": H, "nW": nW, "nH": nH, "bp": bp})
     js = ("<script>\n(function () {\n" + DRAW + "\n  var GEO = " + geo + ";\n" + fig_js.replace("@P", pfx) + "\n" +
@@ -206,7 +208,7 @@ def film(pfx, title, parts, aria, fallback, fig_js, W=720, H=400, nW=420, nH=440
             '<div class="%s-seek"><input type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the animation"></div>'
             '<span class="%s-n" aria-hidden="true"></span></div>\n'
             '<script type="application/json" class="%s-data">%s</script>\n%s\n%s\n</div>'
-            % (pfx, (" " + wrap_class) if wrap_class else "", pfx, pfx, H.escape(title), pfx, stage, fallback.strip(),
+            % (pfx, (" " + wrap_class) if wrap_class else "", pfx, pfx, HT.escape(title), pfx, stage, fallback.strip(),
                pfx, caps, pfx, pfx, ICON["play"], pfx, ICON["prev"], pfx, ICON["next"], pfx, pfx, pfx, data, css, js))
 
 
