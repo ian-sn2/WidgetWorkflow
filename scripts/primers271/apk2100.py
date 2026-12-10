@@ -556,7 +556,16 @@ def build(src, out):
             "of the epidermis, then hair, oil and sweat glands, then thick skin.", img("05-skin-layers-cross-section"), SKIN_JS,
             W=720, H=420, nW=380, nH=420), None),
     ]
-    apply(src, out, items)
+    apply(src, out, items, FIXES)
+
+
+# mechanical prose fixes only (Ian, 2026-12-10): spelling, a wrong word, a misplaced comma. Meaning unchanged.
+FIXES = [
+    ("which are the spaces the separate the internal organs", "which are the spaces that separate the internal organs", 1),
+    ("Finally, you will llearn about the two major types", "Finally, you will learn about the two major types", 1),
+    ("<strong>Ribosomes</strong>, which are involves in protein synthesis.", "<strong>Ribosomes</strong>, which are involved in protein synthesis.", 1),
+    ("junctions are gap junction,s tight junctions, and desmosomes.", "junctions are gap junctions, tight junctions, and desmosomes.", 1),
+]
 
 
 if __name__ == "__main__":

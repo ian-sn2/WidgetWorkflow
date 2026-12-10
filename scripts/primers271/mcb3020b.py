@@ -255,6 +255,12 @@ def virus_block():
                  [{"name": "", "wide": virus_svg("w"), "tall": virus_svg("t"), "steps": VIRUS_STEPS}], maxw=880)
 
 
+FIXES = [
+    ("<li>Unique cytosketal elements, which", "<li>Unique cytoskeletal elements, which", 1),
+    ("The Golgi apparatus is a membraneous organelle", "The Golgi apparatus is a membranous organelle", 1),
+]
+
+
 def build(src, out):
     t = open(src, encoding="utf-8").read()
     edits = [
@@ -263,7 +269,7 @@ def build(src, out):
         ("after", "Examples of glycocalyx structures include capsules and slime layers.</li>\n    </ul>", env_block()),
         ("after", "viroid RNA is much smaller than the DNA or RNA molecules found in viruses.</p>", virus_block()),
     ]
-    res = apply(t, edits)
+    res = apply(t, edits, FIXES)
     open(out, "w", encoding="utf-8").write(res)
     print("wrote", out, len(edits), "figures")
 

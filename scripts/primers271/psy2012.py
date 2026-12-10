@@ -147,7 +147,14 @@ def build(src, out):
                "The experimenter and the teacher share one room with a shock generator; the learner sits strapped in the next "
                "room. Shocks seem to rise to 450 volts, but the learner is an actor and no current flows.",
                imgs[0], JS, W=720, H=400, nW=380, nH=300)
-    apply(src, out, [("psy2012-milgram", imgs[0], blk, None)])
+    apply(src, out, [("psy2012-milgram", imgs[0], blk, None)], FIXES)
+
+
+# mechanical prose fixes only (Ian, 2026-12-10)
+FIXES = [
+    ("acetylcholine, monamines, and neuropeptides.", "acetylcholine, monoamines, and neuropeptides.", 1),
+    ("to assess the effectiveness of the manipulation Experimenters have to give", "to assess the effectiveness of the manipulation. Experimenters have to give", 1),
+]
 
 
 if __name__ == "__main__":

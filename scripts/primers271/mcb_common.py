@@ -260,6 +260,10 @@ CSS = r"""
 .P .P-chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; padding:0; list-style:none; }
 .P .P-chips li { margin:0; padding:0; font-size:inherit; line-height:inherit; }
 .P .P-chips button { font-size:.8rem; min-height:32px; padding:3px 11px; border-radius:999px; color:var(--muted); border-color:var(--rule); background:#f6f8fb; }
+.P .P-chips button, .P .P-bar i, .P .P-scen button { transition:background-color .35s ease, color .35s ease, border-color .35s ease, opacity .3s ease; }
+.P button:disabled { transition:opacity .3s ease; }
+.P.js .P-sc:not([hidden]) { animation:P-in .45s ease; }
+@keyframes P-in { from { opacity:0; } }
 .P .P-chips button.done { color:var(--ink); background:#eef4fb; border-color:#cfdcee; }
 .P .P-chips button.cur { color:#fff; background:var(--navy); border-color:var(--navy); }
 .P .P-ctl { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 0; }
@@ -269,8 +273,9 @@ CSS = r"""
 .P .P-bar i { flex:1; height:5px; border-radius:3px; background:#dde4ee; }
 .P .P-bar i.done { background:#9db6d6; } .P .P-bar i.cur { background:var(--navy); }
 .P .P-say { display:grid; margin:10px 0 0; padding:9px 13px; border-left:4px solid var(--navy); background:var(--sky); border-radius:0 9px 9px 0; }
-.P .P-say p { grid-area:1 / 1; margin:0; font-size:.97rem; line-height:1.45; color:var(--ink); visibility:hidden; }
-.P .P-say p.cur { visibility:visible; }
+.P .P-say p { grid-area:1 / 1; margin:0; font-size:.97rem; line-height:1.45; color:var(--ink); visibility:hidden; opacity:0;
+  transition:opacity .3s ease, visibility 0s linear .3s; }
+.P .P-say p.cur { visibility:visible; opacity:1; transition:opacity .35s ease .12s, visibility 0s; }
 .P .P-say b { font-weight:800; color:var(--navy); }
 .P:not(.js) .P-ctl, .P:not(.js) .P-chips, .P:not(.js) .P-say, .P:not(.js) .P-scen, .P:not(.js) .P-bar { display:none; }
 .P.noimg:not(.js) .P-sc:not(:first-child) { display:none; }
@@ -287,14 +292,14 @@ CSS = r"""
 .P.js .ar.on .dr.dot { opacity:1; }
 .P.js .ar .hd { opacity:0; transition:opacity .25s ease; }
 .P.js .ar.on .hd { opacity:1; transition-delay:.62s; }
-.P .ar .fl { stroke-dasharray:0 .07; opacity:0; }
+.P .ar .fl { stroke-dasharray:0 .07; opacity:0; transition:opacity .35s ease; }
 .P.js .ar.now .fl { opacity:.9; animation:P-flow 1.1s linear infinite; }
 @keyframes P-flow { to { stroke-dashoffset:-.07; } }
-.P.js .halo { opacity:0; }
+.P.js .halo { opacity:0; transition:opacity .4s ease; }
 .P.js .now .halo { opacity:1; animation:P-pulse 1.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
 @keyframes P-pulse { 50% { transform:scale(1.12); opacity:.45; } }
-.P.js .dim { transition:opacity .45s ease; }
-.P.js .dim.faded { opacity:.28; }
+.P.js .dim, .P.js [data-hi] { transition:opacity .45s ease; }
+.P.js .dim.faded, .P.js [data-hi].faded { opacity:.28; }
 .P [data-go] { cursor:pointer; }
 @media (max-width:640px) {
   .P { padding:10px 10px 12px; }
@@ -324,7 +329,7 @@ JS = r"""
   var playB = root.querySelector('.P-play'), backB = root.querySelector('.P-back'), nextB = root.querySelector('.P-next');
   var scenBtns = root.querySelectorAll('.P-scen button');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var sc = 0, k = 0, playing = false, timer = 0, seen = false, started = false;
+  var sc = 0, k = 0, playing = false, timer = 0, seen = false, started = false, built = -1;
   function n() { return D.steps[sc].length; }
   function hold() { var t = D.steps[sc][k][1].replace(/<[^>]*>/g, ''); return (D.hold || 2600) + 34 * t.length; }
   function render() {
@@ -340,14 +345,19 @@ JS = r"""
     });
     says.forEach(function (p) { p.classList.toggle('cur', +p.getAttribute('data-sc') === sc && +p.getAttribute('data-k') === k); });
     var names = D.steps[sc];
-    chipsEl.innerHTML = ''; barEl.innerHTML = '';
-    names.forEach(function (st, i) {
-      var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = st[0];
-      b.className = i === k ? 'cur' : i < k ? 'done' : ''; if (i === k) b.setAttribute('aria-current', 'step');
-      b.addEventListener('click', function () { stop(); k = i; render(); });
-      li.appendChild(b); chipsEl.appendChild(li);
-      var dot = document.createElement('i'); dot.className = i === k ? 'cur' : i < k ? 'done' : ''; barEl.appendChild(dot);
+    if (built !== sc) {   // chips are built once per scene, then only their classes change, so they can fade
+      built = sc; chipsEl.innerHTML = ''; barEl.innerHTML = '';
+      names.forEach(function (st, i) {
+        var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = st[0];
+        b.addEventListener('click', function () { stop(); started = true; k = i; render(); });
+        li.appendChild(b); chipsEl.appendChild(li); barEl.appendChild(document.createElement('i'));
+      });
+    }
+    chipsEl.querySelectorAll('button').forEach(function (b, i) {
+      b.className = i === k ? 'cur' : i < k ? 'done' : '';
+      if (i === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
+    barEl.querySelectorAll('i').forEach(function (d, i) { d.className = i === k ? 'cur' : i < k ? 'done' : ''; });
     nEl.textContent = 'Step ' + (k + 1) + ' of ' + n();
     backB.disabled = k === 0; nextB.disabled = k >= n() - 1;
     playB.textContent = playing ? 'Pause' : k >= n() - 1 ? 'Replay' : 'Play';
@@ -415,7 +425,15 @@ def block(prefix, title, scenes, img=None, maxw=900, chips_on_phone=False, hold=
 
 
 # ----------------------------------------------------------------------------------------------------- page edits
-def apply(src, edits):
+def fix(text, fixes):
+    """Round 2 prose fixes: [(old, new, count)], each old string asserted to occur exactly `count` times."""
+    for old, new, n in fixes:
+        assert text.count(old) == n, f"prose fix matched {text.count(old)} times, not {n}: {old!r}"
+        text = text.replace(old, new)
+    return text
+
+
+def apply(src, edits, fixes=()):
     """edits: ("img", key, block) replaces the one <img> whose tag contains `key`, keeping it inside the block's
     <noscript>; ("after", anchor, block) inserts the block after the first occurrence of `anchor`. Asserts the
     reverse operation gives `src` back byte for byte."""
@@ -438,11 +456,12 @@ def apply(src, edits):
             b = "\n\n" + blk
             out = out[:i] + b + out[i:]
             undo.append((b, ""))
+    out = fix(out, fixes)
     back = out
     for b, orig in undo:
         assert back.count(b) == 1
         back = back.replace(b, orig)
-    assert back == src, "removing the figures does not give the source back"
+    assert back == fix(src, fixes), "removing the figures does not give the source (with FIXES) back"
     return out
 
 

@@ -44,8 +44,10 @@ CSS = r"""<style>
 .@P .@P-stage { position:relative; border-radius:8px; background:#fbfdff; border:1px solid #e3eaf3; overflow:hidden; }
 .@P canvas { display:block; width:100%; height:auto; cursor:pointer; }
 .@P .@P-caps { display:grid; margin:0; padding:10px 4px 8px; }
-.@P .@P-cap { grid-area:1 / 1; visibility:hidden; font-size:.98rem; line-height:1.45; color:var(--ink); text-align:left; }
-.@P .@P-cap.on { visibility:visible; }
+.@P .@P-cap { grid-area:1 / 1; visibility:hidden; opacity:0; font-size:.98rem; line-height:1.45; color:var(--ink); text-align:left;
+  transition:opacity .35s ease, visibility 0s linear .35s; }
+.@P .@P-cap.on { visibility:visible; opacity:1; transition:opacity .35s ease, visibility 0s; }
+.@P button { transition:background-color .25s, color .25s, opacity .25s; }
 .@P .@P-cap b { color:var(--navy); font-weight:800; margin-right:.35em; }
 .@P .@P-bar { display:flex; align-items:center; gap:4px; padding:4px 0 0; border-top:1px solid #e3eaf3; }
 .@P button { font:inherit; width:44px; height:44px; min-width:44px; padding:0; border:0; border-radius:50%; cursor:pointer;
@@ -73,6 +75,7 @@ CSS = r"""<style>
   .@P .@P-seek { min-width:40px; margin:0 4px; }
 }
 @media (max-width:380px) { .@P .@P-n { display:none; } }
+@media (prefers-reduced-motion: reduce) { .@P .@P-cap, .@P .@P-cap.on, .@P button { transition:none; } }
 </style>"""
 
 # canvas helpers, inlined into each canvas figure's script
@@ -157,8 +160,23 @@ PLAYER = r"""
     if (ic !== icon) { icon = ic; playB.innerHTML = SVG[ic]; playB.setAttribute('aria-label', ic === 'pause' ? 'Pause' : ic === 'replay' ? 'Play again' : 'Play'); }
     prevB.disabled = tt <= 0 && k === 0; nextB.disabled = k >= ST.length - 1;
   }
-  function jump(t) { tt = cl(t, 0, TOT); locate(); ui(); draw(); }
+  function jump(t) { gl = 0; tt = cl(t, 0, TOT); locate(); ui(); draw(); }
   function endOf(j) { return START[j] + ST[j][1]; }
+  // a glide moves the timeline to a target smoothly, forward or in reverse, skipping the holds (they change nothing)
+  var ACUM = [], AT = 0, gl = 0; ST.forEach(function (s) { ACUM.push(AT); AT += s[1]; });
+  function A(t) { var a = 0; for (var j = 0; j < ST.length; j++) if (t >= START[j]) a = ACUM[j] + Math.min(t - START[j], ST[j][1]); return a; }
+  function Ainv(a) { for (var j = ST.length - 1; j >= 0; j--) if (a >= ACUM[j] - 1e-9) return START[j] + Math.min(a - ACUM[j], ST[j][1]); return 0; }
+  function glide(target, after) {
+    target = cl(target, 0, TOT); playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    var a0 = A(tt), a1 = A(target), d = Math.abs(a1 - a0);
+    if (reduce || d < 1e-3) { jump(target); if (after) after(); return; }
+    var dur = cl(d * 450, 280, 800), g0 = performance.now(), id = ++gl; started = true;
+    (function step(now) {
+      if (id !== gl) return; var u = cl((now - g0) / dur, 0, 1), e = u * u * (3 - 2 * u);
+      tt = u >= 1 ? target : Ainv(lerp(a0, a1, e)); locate(); ui(); draw();
+      if (u < 1) requestAnimationFrame(step); else { gl = 0; if (after) after(); }
+    })(g0);
+  }
   function frame(now) {
     raf = 0; var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (playing && seen) { tt += dt; if (tt >= TOT) { tt = TOT; playing = false; } locate(); ui(); draw(); }
@@ -166,22 +184,26 @@ PLAYER = r"""
   }
   function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function setPlay(v) { playing = v; started = true; ui(); if (v) kick(); }
-  function toggle() { if (playing) { setPlay(false); return; } if (tt >= TOT - 1e-6) jump(0); setPlay(true); }
+  function toggle() { if (gl) return; if (playing) { setPlay(false); return; } if (tt >= TOT - 1e-6) { glide(0, function () { setPlay(true); }); return; } setPlay(true); }
   playB.addEventListener('click', toggle);
   if (cv) cv.addEventListener('click', toggle);
-  prevB.addEventListener('click', function () {
-    var j = (tt - START[k] > ST[k][1] * .5 + .3) ? k : Math.max(0, k - 1);
-    if (reduce) { setPlay(false); jump(endOf(j)); } else { jump(START[j]); setPlay(true); }
+  prevB.addEventListener('click', function () {   // back to the previous rest state, playing the current part in reverse
+    var was = playing, into = A(tt) - ACUM[k], kk = k;
+    if (into < .15 && kk > 0) kk--;
+    var target = kk > 0 ? endOf(kk - 1) : 0;
+    if (reduce) { setPlay(false); jump(kk > 0 ? endOf(kk - 1) : endOf(0)); return; }
+    glide(target, function () { if (was) setPlay(true); });
   });
-  nextB.addEventListener('click', function () { if (k >= ST.length - 1) return; if (reduce) { setPlay(false); jump(endOf(k + 1)); } else { jump(START[k + 1]); setPlay(true); } });
-  seek.addEventListener('input', function () { playing = false; started = true; jump(seek.value / 1000 * TOT); });
+  nextB.addEventListener('click', function () { if (k >= ST.length - 1) return; if (reduce) { setPlay(false); jump(endOf(k + 1)); return; }
+    glide(START[k + 1], function () { setPlay(true); }); });
+  seek.addEventListener('input', function () { gl = 0; playing = false; started = true; jump(seek.value / 1000 * TOT); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
     seen = es[0].isIntersecting; if (seen && !started && !reduce) setPlay(true); if (seen && playing) kick();
   }, { threshold: .35 }).observe(root);
   else { seen = true; if (!reduce) setPlay(true); }
   window.addEventListener('resize', draw);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-  root.p271 = { jump: jump, draw: draw, setPlay: setPlay, parts: ST.length, endOf: endOf, start: function (j) { return START[j]; } };
+  root.p271 = { jump: jump, draw: draw, setPlay: setPlay, parts: ST.length, endOf: endOf, start: function (j) { return START[j]; }, tot: TOT };
   if (reduce) { started = true; jump(endOf(ST.length - 1)); } else jump(0);
 """
 
@@ -216,11 +238,21 @@ def _wrap(i, block):
     return "<!--p271:%s-->\n%s\n<!--/p271:%s-->" % (i, block, i)
 
 
-def apply(src_path, out_path, items):
+def _fix(t, fixes, where):
+    for old, new, n in fixes:
+        assert t.count(old) == n, ("FIX matched %d times, expected %d (%s)" % (t.count(old), n, where), old)
+        t = t.replace(old, new)
+    return t
+
+
+def apply(src_path, out_path, items, fixes=()):
     """items: [(id, original source text it replaces or None, block, anchor)].
     With an original: that text (an <img>, or a run of them) is replaced by the block, and must reappear inside it.
-    Without one: the block is inserted right after `anchor` (a paragraph or list end that occurs once)."""
+    Without one: the block is inserted right after `anchor` (a paragraph or list end that occurs once).
+    fixes: [(old, new, count)] mechanical prose fixes (Ian, 2026-12-10), applied after the figures go in; each must match
+    exactly `count` times. The proof then reads: removing the figures gives back the source with the fixes applied."""
     src = open(src_path, encoding="utf-8").read()
+    fixed_src = _fix(src, fixes, "source")
     t = src
     for i, orig, block, anchor in items:
         if orig is not None:
@@ -231,12 +263,13 @@ def apply(src_path, out_path, items):
         else:
             assert t.count(anchor) == 1, (i, "anchor", t.count(anchor))
             t = t.replace(anchor, anchor + "\n\n" + _wrap(i, block))
-    # proof: take every block back out and the source returns byte for byte
+    t = _fix(t, fixes, "page")
+    # proof: take every block back out and the source (with the fixes) returns byte for byte
     back = t
     for i, orig, block, anchor in items:
         w = _wrap(i, block)
         assert back.count(w) == 1, i
         back = back.replace(w, orig) if orig is not None else back.replace("\n\n" + w, "")
-    assert back == src, "page changed outside the inserted figures"
+    assert back == fixed_src, "page changed outside the inserted figures and the listed fixes"
     open(out_path, "w", encoding="utf-8").write(t)
-    print("wrote", out_path, "-", len(items), "figures; source restored byte for byte with them removed")
+    print("wrote", out_path, "-", len(items), "figures,", len(fixes), "prose fixes; source (with the fixes) restored byte for byte with the figures removed")

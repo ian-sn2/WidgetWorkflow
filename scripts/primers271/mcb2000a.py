@@ -19,14 +19,12 @@ from mcb_common import apply, block, growth_block, gram_block, svg, text, INK   
 GOLD, GOLD_D = "#f2b62e", "#8a5a12"
 
 
-def coin(x, y, s, delay=0.0, spent=False, r=9):
+def coin(x, y, s, delay=0.0, spent=False, r=10):
     st = f' style="transition-delay:{delay:.2f}s"' if delay else ""
     fill = "#e3e6eb" if spent else GOLD
     stroke = "#9aa2ae" if spent else GOLD_D
     g = (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="1.4"/>'
-         + text(x, y + 2.6, "ATP", 7, 900, "#6b7383" if spent else "#5a3a06"))
-    if spent:
-        g += f'<line x1="{x-r:.1f}" y1="{y+r:.1f}" x2="{x+r:.1f}" y2="{y-r:.1f}" stroke="#c0262d" stroke-width="2"/>'
+         + text(x, y + 2.3, "ATP", 6.3, 900, "#6b7383" if spent else "#5a3a06"))
     return f'<g data-s="{s}" class="pop"{st}>{g}</g>'
 
 
@@ -95,6 +93,12 @@ def atp_block():
                  [{"name": "", "wide": atp_svg("w"), "tall": atp_svg("t"), "steps": ATP_STEPS}], maxw=880)
 
 
+FIXES = [
+    ("<strong>Bacterial growth</strong> is as an increase in the number", "<strong>Bacterial growth</strong> is an increase in the number", 1),
+    ("to double in size—is best calculated</li>", "to double in size—is best calculated.</li>", 1),
+]
+
+
 def build(src, out):
     t = open(src, encoding="utf-8").read()
     edits = [
@@ -105,7 +109,7 @@ def build(src, out):
         ("after", "Therefore, the majority of ATP production during aerobic metabolism occurs in oxidative phosphorylation.</p>",
          atp_block()),
     ]
-    res = apply(t, edits)
+    res = apply(t, edits, FIXES)
     open(out, "w", encoding="utf-8").write(res)
     print("wrote", out, len(edits), "figures")
 

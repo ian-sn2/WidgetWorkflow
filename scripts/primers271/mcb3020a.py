@@ -46,16 +46,16 @@ def mol(kind, x, y, sc=1.0):
         return (f'<path d="M{x:.1f} {y-r:.1f} L{x+r:.1f} {y:.1f} L{x:.1f} {y+r:.1f} L{x-r:.1f} {y:.1f} Z" fill="#3aa6b9" '
                 f'stroke="#1d6e7c" stroke-width="1.2"/>')
     if kind == "h":
-        return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{5.4*sc:.1f}" fill="#fde3e3" stroke="{RED}" stroke-width="1.2"/>'
-                + text(x, y + 3.2 * sc, "H⁺", 7.5 * sc, 900, RED))
+        return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{7*sc:.1f}" fill="#fde3e3" stroke="{RED}" stroke-width="1.2"/>'
+                + text(x, y + 2.6 * sc, "H⁺", 7 * sc, 900, RED))
     if kind in ("glc", "glcp"):
         r = 6 * sc
         import math
         pts = " ".join(f"{x + r*math.cos(math.radians(60*i+30)):.1f},{y + r*math.sin(math.radians(60*i+30)):.1f}" for i in range(6))
         g = f'<polygon points="{pts}" fill="#f7e27a" stroke="#9a7d0a" stroke-width="1.2"/>'
         if kind == "glcp":
-            g += (f'<circle cx="{x+r+2.5:.1f}" cy="{y-r+1:.1f}" r="{4.2*sc:.1f}" fill="{BROWN}" stroke="#7a4f17" stroke-width="1"/>'
-                  + text(x + r + 2.5, y - r + 3.8, "P", 6.6 * sc, 900, "#fff"))
+            g += (f'<circle cx="{x+r+3:.1f}" cy="{y-r+1:.1f}" r="{5.2*sc:.1f}" fill="{BROWN}" stroke="#7a4f17" stroke-width="1"/>'
+                  + text(x + r + 3, y - r + 3.2 * sc, "P", 6 * sc, 900, "#fff"))
         return g
     raise ValueError(kind)
 
@@ -87,8 +87,8 @@ def lane(k, cx, my, lw, small):
     half = lw / 2 - 12
     o = []
     o.append(bilayer(cx - lw / 2 + 4, cx + lw / 2 - 4, my, h))
-    top0, top1 = my - 62, my - 14        # outside band
-    in0, in1 = my + h + 14, my + h + 62  # cytoplasm band
+    top0, top1 = my - 54, my - 14        # outside band
+    in0, in1 = my + h + 14, my + h + 54  # cytoplasm band
     name, kind = LANES[k]
     fs = 11.5 if small else 13
     o.append(text(cx, my - (88 if small else 84), name if not small else name.split(" ", 1), fs, 900, INK, lh=fs * 1.1))
@@ -130,7 +130,7 @@ def lane(k, cx, my, lw, small):
     lab = {"lipo": ("high", "low"), "polar": ("high", "low"), "nut": ("low", "high"), "glc": ("high", "glucose low")}[kind]
     fs2 = 10.5 if small else 11.5
     o.append(text(cx + lw / 2 - 6, my - (66 if small else 68), lab[0], fs2, 800, "#5a6b80", "end"))
-    o.append(text(cx + lw / 2 - 6, in1 + 13, lab[1], fs2, 800, "#5a6b80", "end"))
+    o.append(text(cx + lw / 2 - 6, in1 + 21, lab[1], fs2, 800, "#5a6b80", "end"))
     return f'<g data-s="{k}" data-hi="{k} 4" class="dim">{"".join(o)}</g>'
 
 

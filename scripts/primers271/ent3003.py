@@ -53,7 +53,7 @@ METH_JS = r"""
     var s7 = S(8), dl = (nr + 8) / R;
     if (s7 > 0) {
       if (k === 8 && f < 1) for (var d = 0; d < 2; d++) { var aa = -Math.PI / 2 + (d ? -1 : 1) * f * Math.PI * 2;
-        ctx.save(); ctx.fillStyle = d ? '#c45d12' : red; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * R, cy + Math.sin(aa) * R, nar ? 7 : 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+        ctx.save(); ctx.globalAlpha *= seg(f, 0, .06) * (1 - seg(f, .94, 1)); ctx.fillStyle = d ? '#c45d12' : red; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * R, cy + Math.sin(aa) * R, nar ? 7 : 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
       var ga = seg(s7, .75, 1);
       if (ga > 0) for (var i = 0; i < 6; i++) { var a0 = ang(i) + dl, a1 = ang(i + 1) - dl;
         ctx.save(); ctx.globalAlpha *= ga; ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R, a0 + .05, a1 - .05); ctx.stroke(); ctx.restore();
@@ -61,19 +61,19 @@ METH_JS = r"""
           arrow(ctx, x - Math.cos(tg) * 10, y - Math.sin(tg) * 10, x, y, { head: 10, w: 3, a: ga }); }); }
     }
     for (var i = 0; i < 6; i++) { var a = S(i); if (a <= 0) continue;
-      var x = cx + Math.cos(ang(i)) * R, y = cy + Math.sin(ang(i)) * R, sc = .7 + .3 * seg(a, 0, .6), cur = k === i, col = M[i][2] ? BL : PK;
+      var x = cx + Math.cos(ang(i)) * R, y = cy + Math.sin(ang(i)) * R, sc = .7 + .3 * seg(a, 0, .6), em = L.E(i), col = M[i][2] ? BL : PK;
       ctx.save(); ctx.globalAlpha *= seg(a, 0, .4); ctx.translate(x, y); ctx.scale(sc, sc);
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, nr, 0, Math.PI * 2); ctx.fill();
-      if (cur) { ctx.strokeStyle = navy; ctx.lineWidth = 4; ctx.stroke(); } ctx.restore();
+      if (em > 0) { ctx.globalAlpha *= em; ctx.strokeStyle = navy; ctx.lineWidth = 4; ctx.stroke(); } ctx.restore();
       text(ctx, M[i][0], x, y, { size: nar ? (M[i][0].length > 8 ? 11.5 : 13) : (M[i][0].length > 8 ? 14 : 16), weight: 900, align: 'center', color: '#fff', halo: false, a: seg(a, .3, 1) });
       if (!nar) { var ox = Math.cos(ang(i)), oy = Math.sin(ang(i)), vert = Math.abs(ox) < .2;
-        var lx = vert ? x + nr + 16 : x + ox * (nr + 14), ly = vert ? y : y + oy * (nr + 14);
+        var lx = vert ? x + nr + 16 : x + ox * (nr + 14), ly = vert ? y + (oy < 0 ? -12 : 12) : y + oy * (nr + 14);   // clear of the ring either side
         text(ctx, M[i][1], lx, ly, { size: 13, weight: 600, color: '#33415c', align: vert || ox > 0 ? 'left' : 'right', a: seg(a, .4, 1) }); }
     }
     var c = S(6);
     if (c > 0) { var sc2 = .6 + .4 * seg(c, 0, .6), ex = (nar ? 50 : 62) * sc2, ey = (nar ? 40 : 50) * sc2;
       ctx.save(); ctx.globalAlpha *= seg(c, 0, .5); ctx.fillStyle = PU; ctx.beginPath(); ctx.ellipse(cx, cy, ex, ey, 0, 0, Math.PI * 2); ctx.fill();
-      if (k === 6) { ctx.strokeStyle = navy; ctx.lineWidth = 4; ctx.stroke(); } ctx.restore();
+      var e6 = L.E(6); if (e6 > 0) { ctx.globalAlpha *= e6; ctx.strokeStyle = navy; ctx.lineWidth = 4; ctx.stroke(); } ctx.restore();
       text(ctx, 'Act,\nLearn,\nBuild', cx, cy, { size: nar ? 14 : 17, weight: 800, align: 'center', color: '#fff', halo: false, a: seg(c, .3, 1) }); }
   } };
 """.replace("@M", json.dumps(METHOD))
@@ -111,17 +111,19 @@ SAL_JS = r"""
     var cur = k - 1;
     // fills: every region revealed so far, the current one strongest
     for (var i = 0; i < 7; i++) { var a = S(i + 1); if (a <= 0) continue;
-      ctx.save(); region(T[i][1]); ctx.globalAlpha = (i === cur ? .9 : .38) * seg(a, 0, .6); ctx.fillStyle = i === cur ? '#f2a900' : '#9cc3ea'; ctx.fillRect(0, 0, L.W, L.H); ctx.restore(); }
+      var em = L.E(i + 1);
+      ctx.save(); region(T[i][1]); ctx.globalAlpha = .38 * seg(a, 0, .6); ctx.fillStyle = '#9cc3ea'; ctx.fillRect(0, 0, L.W, L.H);
+      if (em > 0) { ctx.globalAlpha = .9 * em; ctx.fillStyle = '#f2a900'; ctx.fillRect(0, 0, L.W, L.H); } ctx.restore(); }
     // the circles
     for (var j = 0; j < 3; j++) { var a = seg(S(0), j * .25, j * .25 + .45); if (a <= 0) continue;
       ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = C[j].col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(C[j].x, C[j].y, R * (.85 + .15 * a), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      var lx = nar && C[j].lx ? C[j].x + C[j].lx * R * .45 : C[j].x + (C[j].lx || -1) * R * .74, ly = !C[j].lx ? C[j].y + R * .78 : nar ? C[j].y - R - 10 : C[j].y - R * .8;
+      var lx = nar && C[j].lx ? C[j].x + C[j].lx * R * .45 : C[j].x + (C[j].lx || -1) * R * (C[j].lx ? .74 : .86), ly = !C[j].lx ? C[j].y + R * .86 : nar ? C[j].y - R - 10 : C[j].y - R * .8;
       text(ctx, C[j].n, lx, ly, { size: nar ? 14 : 17, weight: 900, align: nar && C[j].lx ? 'center' : C[j].lx > 0 ? 'left' : 'right', color: C[j].col, a: a }); }
     // names in their regions
     for (var i = 0; i < 7; i++) { var a = S(i + 1); if (a <= 0) continue; var p = FIG.cent[i];
-      text(ctx, T[i][0], p[0], p[1], { size: nar ? (i === 6 ? 10.5 : 11.5) : (i === 6 ? 12.5 : 14), weight: 800, align: 'center', color: i === cur ? '#1c2a44' : '#1c2a44', a: seg(a, .3, 1), halo: i === cur ? 'rgba(255,255,255,.0)' : 'rgba(255,255,255,.85)' }); }
+      text(ctx, T[i][0], p[0], p[1], { size: nar ? (i === 6 ? 10.5 : 11.5) : (i === 6 ? 12.5 : 14), weight: 800, align: 'center', color: '#1c2a44', a: seg(a, .3, 1), halo: 'rgba(255,255,255,' + (.85 * (1 - L.E(i + 1))).toFixed(3) + ')' }); }
     // the attribute tally for the type being shown
-    if (cur >= 0) { var t = T[cur], px = nar ? 24 : 520, py = nar ? 334 : 120, al = seg(S(k), 0, .6);
+    for (var ti = 0; ti < 7; ti++) { var al = L.E(ti + 1); if (al <= 0) continue; var t = T[ti], px = nar ? 24 : 520, py = nar ? 334 : 120;   // each type's tally crossfades into the next
       text(ctx, t[0], px, py, { size: nar ? 18 : 24, weight: 900, color: navy, a: al });
       for (var j = 0; j < 3; j++) { var on = t[1][j], by = py + (nar ? 26 : 40) + j * (nar ? 26 : 34), bx = nar ? px + (j * 96) : px;
         if (nar) { by = py + 28; }
@@ -167,9 +169,9 @@ OPP_JS = r"""
     var fills = ['#e3e7ed', '#cfe2f6', '#cfe2f6', '#003366'];
     for (var i = 0; i < 4; i++) { var a = S(i + 1); if (a <= 0) continue; var q = Q[i];
       var hx = NX ? q[1] : q[2], hy = NX ? q[2] : q[1];   // high on x?, high on y?
-      var qx = hx ? mx : x0, qy = hy ? y0 : my, w = (x1 - x0) / 2, h = (y1 - y0) / 2, cur = k === i + 1;
+      var qx = hx ? mx : x0, qy = hy ? y0 : my, w = (x1 - x0) / 2, h = (y1 - y0) / 2, em = L.E(i + 1);
       ctx.save(); ctx.globalAlpha *= seg(a, 0, .6); ctx.fillStyle = fills[i]; rr(ctx, qx + 3, qy + 3, w - 6, h - 6, 8); ctx.fill();
-      if (cur) { ctx.strokeStyle = i === 3 ? '#f2a900' : red; ctx.lineWidth = 3; ctx.stroke(); } ctx.restore();
+      if (em > 0) { ctx.globalAlpha *= em; ctx.strokeStyle = i === 3 ? '#f2a900' : red; ctx.lineWidth = 3; ctx.stroke(); } ctx.restore();
       var tc = i === 3 ? '#fff' : navy;
       text(ctx, q[0], qx + w / 2, qy + h / 2 - (nar ? 8 : 10), { size: nar ? 15 : 20, weight: 900, align: 'center', color: tc, halo: false, a: seg(a, .3, 1) });
       text(ctx, q[3], qx + w / 2, qy + h / 2 + (nar ? 12 : 16), { size: nar ? 11 : 13.5, weight: 600, align: 'center', color: i === 3 ? '#cfe2f6' : '#33415c', halo: false, a: seg(a, .4, 1) });
@@ -205,12 +207,16 @@ VAL_JS = r"""
     ctx.save(); ctx.globalAlpha *= seg(s0, .2, .8); ctx.strokeStyle = '#c9d6e6'; ctx.lineWidth = 1.5; rr(ctx, x0, y0, x1 - x0, y1 - y0, 10); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(mx, y0); ctx.lineTo(mx, y1); ctx.moveTo(x0, my); ctx.lineTo(x1, my); ctx.stroke(); ctx.restore();
     var w = (x1 - x0) / 2, h = (y1 - y0) / 2;
-    for (var i = 0; i < 4; i++) { var a = S(i + 1); if (a <= 0) continue; var v = V[i], qx = v[1] ? mx : x0, qy = v[2] ? my : y0, cur = k === i + 1;
+    for (var i = 0; i < 4; i++) { var a = S(i + 1); if (a <= 0) continue; var v = V[i], qx = v[1] ? mx : x0, qy = v[2] ? my : y0, em = L.E(i + 1);
       ctx.save(); ctx.globalAlpha *= seg(a, 0, .6); ctx.fillStyle = fills[i]; rr(ctx, qx + 3, qy + 3, w - 6, h - 6, 8); ctx.fill();
-      if (cur) { ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.stroke(); } ctx.restore();
+      if (em > 0) { ctx.globalAlpha *= em; ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.stroke(); } ctx.restore();
       text(ctx, v[0], qx + w / 2, qy + h / 2, { size: nar ? (i === 3 ? 12 : 13) : 18, weight: 700, align: 'center', color: '#1c2a44', halo: false, a: seg(a, .3, 1) }); }
   } };
 """.replace("@V", json.dumps(VALUE))
+
+
+# mechanical prose fixes (BRIEF2.md 1): a doubled phrase only
+FIXES = [("</strong> is the ability to ability to use knowledge in new ways.", "</strong> is the ability to use knowledge in new ways.", 1)]
 
 
 def build(src, out):
@@ -241,7 +247,7 @@ def build(src, out):
             "A two-by-two matrix with degree of novelty up the side and degree of value and usefulness across: invention top left, innovation top right, irrelevant bottom left, improvement bottom right.",
             img("04-Opportunity-Evaluation"), OPP_JS, W=720, H=380, nW=340, nH=340), None),
     ]
-    apply(src, out, items)
+    apply(src, out, items, FIXES)
 
 
 if __name__ == "__main__":

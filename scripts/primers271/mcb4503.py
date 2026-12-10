@@ -389,6 +389,11 @@ def rep_block(spec):
     return mk
 
 
+FIXES = [
+    ("Two kinds of viral evolution are as antigenic drift and antigenic shift.", "Two kinds of viral evolution are antigenic drift and antigenic shift.", 1),
+]
+
+
 def build(src, out):
     t = open(src, encoding="utf-8").read()
     edits = [("img", "mcb4503-271-primer-01-history-of-virology.png", timeline_block),
@@ -396,7 +401,7 @@ def build(src, out):
              ("img", "mcb4503-271-primer-03-baltimore-scheme.png", baltimore_block)]
     for i, spec in enumerate(R.GROUPS):
         edits.append(("img", f"-{spec['key']}.png", rep_block(spec)))
-    res = apply(t, edits)
+    res = apply(t, edits, FIXES)
     open(out, "w", encoding="utf-8").write(res)
     print("wrote", out, len(edits), "figures")
 

@@ -377,11 +377,20 @@ BIZ_ANCHOR = ("<p>A <strong>limited liability company (LLC)</strong> is a hybrid
 SOX_ANCHOR = "SOX forces him to make a <strong>noisy withdrawal</strong>.</p>"
 
 
+# Ian, round 2 (2026-12-10): spelling only, never content. Each must match exactly once.
+FIXES = [
+    ("law comes from values of mortality and right and wrong", "law comes from values of morality and right and wrong", 1),
+    ("<strong>avocet</strong>, and <strong>juriste</strong>", "<strong>avocat</strong>, and <strong>juriste</strong>", 1),
+    ("<strong>Codes</strong> are systemic collections of the law", "<strong>Codes</strong> are systematic collections of the law", 1),
+]
+
+
 def build(src):
     p = Page(src)
     p.insert_after(AGT_ANCHOR, agency())
     p.insert_after(BIZ_ANCHOR, business())
     p.insert_after(SOX_ANCHOR, sox())
+    p.fix(FIXES)
     return p
 
 

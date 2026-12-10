@@ -318,12 +318,21 @@ def seed(img):
                 SEED_STEPS, js("bsc2011_seed.js"), img, wide=(720, 382), narrow=(360, 420))
 
 
+# Ian, round 2 (2026-12-10): grammar and spelling only, never content. Each must match exactly once.
+FIXES = [
+    ("These include a curticle, stomata", "These include a cuticle, stomata", 1),
+    ("An <strong>meristem</strong> is the growing area", "A <strong>meristem</strong> is the growing area", 1),
+    ("the production of secondary metabolutes.", "the production of secondary metabolites.", 1),
+]
+
+
 def build(src):
     p = Page(src)
     p.replace_img("bsc2011-271-primer-01-plantcharacteristicstree.png", plant_tree)
     p.replace_img("BSC2011-252b-Overview-02-LandPlantsPhylogeneticTree.PNG", land_tree)
     p.replace_img("BSC2011-252b-Overview-03-AlternationGenerationsLifeCycle.PNG", cycle)
     p.replace_img("BSC2011-252b-Overview-04-AngiospermSeedFormation.PNG", seed)
+    p.fix(FIXES)
     return p
 
 

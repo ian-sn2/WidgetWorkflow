@@ -59,12 +59,23 @@ class Page:
         self.t = t[:i] + text + t[i:]
         self.ops.append((text, ""))
 
+    def fix(self, fixes):
+        """Prose fixes [(old, new, count)], applied after the figures go in. Each must match exactly `count`
+        times, in the source as in the page, and never inside a figure block."""
+        self.fixed = getattr(self, "fixed", self.src)
+        self.fixes = getattr(self, "fixes", []) + list(fixes)
+        for old, new, n in fixes:
+            assert self.t.count(old) == n and self.fixed.count(old) == n, ("prose fix does not match %d time(s)" % n, old)
+            assert not any(old in now for now, was in self.ops), ("prose fix would touch a figure", old)
+            self.t = self.t.replace(old, new)
+            self.fixed = self.fixed.replace(old, new)
+
     def verify(self):
         r = self.t
         for now, was in reversed(self.ops):
             assert r.count(now) == 1, "an inserted block is not unique in the page"
             r = r.replace(now, was)
-        assert r == self.src, "removing the figures does not give back the source"
+        assert r == getattr(self, "fixed", self.src), "removing the figures does not give back the (fixed) source"
         return True
 
 
@@ -275,5 +286,8 @@ def build_main(build):
     page = build(src)
     page.verify()
     open(sys.argv[2], "w", encoding="utf-8").write(page.t)
-    print("wrote", sys.argv[2], "(%d figure blocks; removing them gives back the source byte for byte)" %
-          sum(1 for now, was in page.ops if "<div" in now))
+    nf = len(getattr(page, "fixes", []))
+    print("wrote", sys.argv[2], "(%d figure blocks; removing them gives back the source%s byte for byte)" %
+          (sum(1 for now, was in page.ops if "<div" in now), " with its %d prose fix(es)" % nf if nf else ""))
+    for old, new, n in getattr(page, "fixes", []):
+        print("   fix x%d: %r -> %r" % (n, old, new))

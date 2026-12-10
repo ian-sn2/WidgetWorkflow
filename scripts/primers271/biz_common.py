@@ -52,8 +52,10 @@ CSS = r"""<style>
 .@P .@P-stage { position:relative; border-radius:8px; background:#fbfdff; border:1px solid #e3eaf3; overflow:hidden; }
 .@P canvas { display:block; width:100%; height:auto; cursor:pointer; }
 .@P .@P-caps { display:grid; margin:0; padding:10px 4px 8px; }
-.@P .@P-cap { grid-area:1 / 1; visibility:hidden; font-size:.98rem; line-height:1.45; color:var(--ink); text-align:left; }
-.@P .@P-cap.on { visibility:visible; }
+.@P .@P-cap { grid-area:1 / 1; visibility:hidden; opacity:0; font-size:.98rem; line-height:1.45; color:var(--ink); text-align:left;
+  transition:opacity .32s ease, visibility 0s linear .32s; }
+.@P .@P-cap.on { visibility:visible; opacity:1; transition:opacity .32s ease .06s, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .@P .@P-cap, .@P .@P-cap.on { transition:none; } }
 .@P .@P-cap b { color:var(--navy); font-weight:800; margin-right:.35em; }
 .@P .@P-bar { display:flex; align-items:center; gap:4px; padding:4px 0 0; border-top:1px solid #e3eaf3; }
 .@P button { font:inherit; width:44px; height:44px; min-width:44px; padding:0; border:0; border-radius:50%; cursor:pointer;
@@ -138,9 +140,13 @@ PLAYER = r"""
   var START = [], TOT = 0; ST.forEach(function (s) { START.push(TOT); TOT += s[1] + s[2]; });
   var chipB = root.querySelectorAll('.@P-chips button'), SC = chipB.length ? chipB[0].getAttribute('data-sc') : '';
   var tt = 0, k = 0, playing = false, started = false, seen = false, last = 0, raf = 0, LW = GEO.W, LH = GEO.H, nar = false;
+  var tw = null, snap = null, snapT = 0;   // a tween of the timeline (Back, Next, replay) and a crossfade (a chip)
   function locate() { k = 0; for (var j = 0; j < ST.length; j++) if (tt >= START[j] - 1e-6) k = j; }
   function fk() { return reduce ? 1 : cl((tt - START[k]) / ST[k][1], 0, 1); }
   function S(j) { return j < k ? 1 : j > k ? 0 : ease(fk()); }
+  // emphasis of part j: rises as the part draws, and hands over smoothly when the next part begins
+  function E(j) { if (j < 0 || j >= ST.length) return 0; if (reduce) return j === k ? 1 : 0; if (tt < START[j]) return 0;
+    var up = ease((tt - START[j]) / Math.min(.6, ST[j][1])), down = j + 1 < ST.length ? ease((tt - START[j + 1]) / .45) : 0; return up * (1 - down); }
   function size() {
     if (!cv) return;
     var w = cv.clientWidth || root.clientWidth || 600; nar = w < (GEO.bp || 540);
@@ -151,8 +157,11 @@ PLAYER = r"""
   }
   function draw() {
     if (ctx) { size(); ctx.clearRect(0, 0, LW, LH); }
-    FIG.draw(ctx, S, k, reduce ? 1 : fk(), { W: LW, H: LH, nar: nar, root: root, sc: SC });
+    FIG.draw(ctx, S, k, reduce ? 1 : fk(), { W: LW, H: LH, nar: nar, root: root, sc: SC, E: E, tt: tt });
+    if (snap && ctx) { var u = (performance.now() - snapT) / 380;
+      if (u >= 1) snap = null; else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - ease(u); ctx.drawImage(snap, 0, 0, cv.width, cv.height); ctx.restore(); } }
   }
+  function takeSnap() { if (!cv || reduce) return; snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); snapT = performance.now(); kick(); }
   var marks = root.querySelector('.@P-seek'); START.forEach(function (s, j) { if (!j) return; var m = document.createElement('i'); m.style.left = 'calc(8px + (100% - 16px) * ' + (s / TOT).toFixed(4) + ')'; marks.appendChild(m); });
   var SVG = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>',
@@ -169,32 +178,43 @@ PLAYER = r"""
   function jump(t) { tt = cl(t, 0, TOT); locate(); ui(); draw(); }
   function endOf(j) { return START[j] + ST[j][1]; }
   function frame(now) {
-    raf = 0; var dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (playing && seen) { tt += dt; if (tt >= TOT) { tt = TOT; playing = false; } locate(); ui(); draw(); }
-    if (playing && seen) raf = requestAnimationFrame(frame);
+    raf = 0; var dt = Math.min(.05, (now - last) / 1000); last = now; var after = null;
+    if (tw) { var u = (now - tw.t0) / tw.d; tt = u >= 1 ? tw.to : lerp(tw.from, tw.to, ease(u)); if (u >= 1) { after = tw.after; tw = null; } locate(); ui(); draw(); }
+    else if (playing && seen) { tt += dt; if (tt >= TOT) { tt = TOT; playing = false; } locate(); ui(); draw(); }
+    else if (snap) draw();
+    if (after) after();
+    if (tw || (playing && seen) || snap) { if (!raf) raf = requestAnimationFrame(frame); }
+  }
+  // move the timeline to `to` as a quick eased run (backwards plays the parts in reverse), then call `after`
+  function goTo(to, after) {
+    to = cl(to, 0, TOT); if (reduce) { playing = false; jump(to); if (after) after(); return; }
+    playing = false; started = true;
+    tw = { from: tt, to: to, t0: performance.now(), d: 1000 * cl(Math.abs(to - tt) * .12, .35, .9), after: after }; ui(); kick();
   }
   function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function setPlay(v) { playing = v; started = true; ui(); if (v) kick(); }
-  function toggle() { if (playing) { setPlay(false); return; } if (tt >= TOT - 1e-6) jump(0); setPlay(true); }
+  function setPlay(v) { if (v) tw = null; playing = v; started = true; ui(); if (v) kick(); }
+  function toggle() { if (tw) return; if (playing) { setPlay(false); return; } if (tt >= TOT - 1e-6) { goTo(0, function () { setPlay(true); }); return; } setPlay(true); }
   playB.addEventListener('click', toggle);
   if (cv) cv.addEventListener('click', toggle);
   prevB.addEventListener('click', function () {
     var j = (tt - START[k] > ST[k][1] * .5 + .3) ? k : Math.max(0, k - 1);
-    if (reduce) { setPlay(false); jump(endOf(j)); } else { jump(START[j]); setPlay(true); }
+    if (reduce) { setPlay(false); jump(endOf(j)); } else goTo(START[j], function () { setPlay(true); });
   });
-  nextB.addEventListener('click', function () { if (k >= ST.length - 1) return; if (reduce) { setPlay(false); jump(endOf(k + 1)); } else { jump(START[k + 1]); setPlay(true); } });
+  nextB.addEventListener('click', function () { if (k >= ST.length - 1) return; if (reduce) { setPlay(false); jump(endOf(k + 1)); return; }
+    if (tt >= endOf(k) - 1e-6) { jump(START[k + 1]); setPlay(true); } else goTo(START[k + 1], function () { setPlay(true); }); });
   Array.prototype.forEach.call(chipB, function (b) { b.addEventListener('click', function () {
     SC = b.getAttribute('data-sc'); Array.prototype.forEach.call(chipB, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
-    shown = -1; if (reduce) { setPlay(false); jump(endOf(ST.length - 1)); } else { jump(0); setPlay(true); }
+    shown = -1; if (reduce) { setPlay(false); jump(endOf(ST.length - 1)); } else { takeSnap(); tw = null; jump(0); setPlay(true); }
   }); });
-  seek.addEventListener('input', function () { playing = false; started = true; jump(seek.value / 1000 * TOT); });
+  seek.addEventListener('input', function () { playing = false; tw = null; started = true; jump(seek.value / 1000 * TOT); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
     seen = es[0].isIntersecting; if (seen && !started && !reduce) setPlay(true); if (seen && playing) kick();
   }, { threshold: .35 }).observe(root);
   else { seen = true; if (!reduce) setPlay(true); }
   window.addEventListener('resize', draw);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-  root.p271 = { chips: chipB.length, jump: jump, draw: draw, setPlay: setPlay, parts: ST.length, endOf: endOf, start: function (j) { return START[j]; } };
+  root.p271 = { chips: chipB.length, jump: function (t) { tw = null; snap = null; jump(t); }, draw: draw, setPlay: setPlay, parts: ST.length, endOf: endOf, start: function (j) { return START[j]; },
+    state: function () { return { tt: tt, k: k, playing: playing, tween: !!tw }; } };
   if (reduce) { started = true; jump(endOf(ST.length - 1)); } else jump(0);
 """
 
@@ -243,7 +263,7 @@ def _wrap(i, block):
     return "<!--p271:%s-->\n%s\n<!--/p271:%s-->" % (i, block, i)
 
 
-def apply(src_path, out_path, items):
+def apply(src_path, out_path, items, fixes=()):
     """items: [(id, original source text it replaces or None, block, anchor)].
     With an original: that text (an <img>, or a run of them) is replaced by the block, and must reappear inside it.
     Without one: the block is inserted right after `anchor` (a paragraph or list end that occurs once)."""
@@ -265,5 +285,18 @@ def apply(src_path, out_path, items):
         assert back.count(w) == 1, i
         back = back.replace(w, orig) if orig is not None else back.replace("\n\n" + w, "")
     assert back == src, "page changed outside the inserted figures"
+    # mechanical prose fixes (BRIEF2.md 1), applied after the figures; the proof becomes: removing the figures
+    # gives back the source with the same fixes applied
+    fixed_src = src
+    for old, new, n in fixes:
+        assert t.count(old) == n, ("fix matched", t.count(old), "times, not", n, old[:70])
+        assert fixed_src.count(old) == n, ("fix in source", old[:70])
+        t = t.replace(old, new); fixed_src = fixed_src.replace(old, new)
+    back = t
+    for i, orig, block, anchor in items:
+        w = _wrap(i, block)
+        assert back.count(w) == 1, i
+        back = back.replace(w, orig) if orig is not None else back.replace("\n\n" + w, "")
+    assert back == fixed_src, "page changed outside the inserted figures and the listed fixes"
     open(out_path, "w", encoding="utf-8").write(t)
-    print("wrote", out_path, "-", len(items), "figures; source restored byte for byte with them removed")
+    print("wrote", out_path, "-", len(items), "figures,", len(fixes), "prose fixes; source (with the fixes) restored byte for byte with the figures removed")
