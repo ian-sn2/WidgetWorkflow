@@ -22,6 +22,12 @@
  *     data-timeline="0" suppresses the timeline drawing
  *     data-period     word used for periods, default "year" (e.g. "month")
  *     data-note       extra sentence appended to the final step's caption
+ *     data-disp="2"   opt-in display setting: places shown on the display, in the captions and for a solved
+ *                     register (default 4, the calculator's own default, so pages without it are unchanged)
+ *     data-brief="1"   opt-in: the C ALL and solve captions in their short forms (under 200 characters),
+ *                        the same keystrokes; the default wording is unchanged.
+ *     data-regs="typed"  opt-in: a register holding a typed value shows it as typed (5, 8, -1,000) rather
+ *                     than at display precision (5.0000); a solved register still shows the display setting
  *
  *   Cash-flow example:
  *   <div class="hp10bii-cf" data-cf="0,1000,2000,3000,6000" data-iyr="8" data-solve="NPV"></div>
@@ -105,8 +111,9 @@
   /* ------------------------------------------------------------------ */
   /* Number formatting                                                    */
   /* ------------------------------------------------------------------ */
+  var DP = 4;   /* the display setting of the widget being drawn; set from engine.dp before each draw (data-disp) */
   function fmt(x, d) {
-    if (d === undefined) d = 4;
+    if (d === undefined) d = DP;
     if (!isFinite(x)) return "Error";
     var r = Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
     if (Object.is(r, -0)) r = 0;
@@ -126,9 +133,9 @@
   /* ------------------------------------------------------------------ */
   /* Calculator engine (P/YR = 1; rates converted by hand as in the guide) */
   /* ------------------------------------------------------------------ */
-  function Engine() { this.pyr = 1; this.clearAll(); this.beg = false; }
+  function Engine() { this.pyr = 1; this.dp = 4; this.clearAll(); this.beg = false; }
   Engine.prototype.clearAll = function () {
-    this.R = { "N": 0, "I/YR": 0, "PV": 0, "PMT": 0, "FV": 0 }; this.touched = {};
+    this.R = { "N": 0, "I/YR": 0, "PV": 0, "PMT": 0, "FV": 0 }; this.touched = {}; this.solvedR = {};
     this.cfs = [];
     this.stat = [];
     this.inputVal = null; this.amort = null; this.amortLabel = ""; this.lcdText = null;
@@ -283,8 +290,8 @@
     }
     if (k in this.R) {
       this.amort = null; this.amortLabel = "";
-      if (this.hasEntry) { var sv = this.value(); this.R[k] = sv; this.touched[k] = true; this.disp = sv; this.entry = ""; this.hasEntry = false; ev.type = "store"; ev.reg = k; ev.value = sv; return ev; }
-      var sol = this.solveTVM(k); this.R[k] = isFinite(sol) ? sol : 0; this.touched[k] = true; this.disp = sol; this.entry = ""; ev.type = "solve"; ev.reg = k; ev.value = sol; return ev;
+      if (this.hasEntry) { var sv = this.value(); this.R[k] = sv; this.touched[k] = true; delete this.solvedR[k]; this.disp = sv; this.entry = ""; this.hasEntry = false; ev.type = "store"; ev.reg = k; ev.value = sv; return ev; }
+      var sol = this.solveTVM(k); this.R[k] = isFinite(sol) ? sol : 0; this.touched[k] = true; this.solvedR[k] = true; this.disp = sol; this.entry = ""; ev.type = "solve"; ev.reg = k; ev.value = sol; return ev;
     }
     if (k === "CFj") { var a = this.value(); this.cfs.push({ amt: a, n: 1 }); this.disp = a; this.entry = ""; this.hasEntry = false; ev.type = "cf"; ev.index = this.cfs.length - 1; ev.value = a; return ev; }
     ev.type = "unused"; return ev;
@@ -425,6 +432,7 @@
   function Player(root, engine, view, steps, side, onAfterStep) {
     this.root = root; this.engine = engine; this.view = view; this.steps = steps; this.side = side;
     this.pos = -1; this.timer = null; this.playing = false; this.animating = false; this.onAfterStep = onAfterStep;
+    root.hpPlayer = this;   /* lets a host page read the steps (e.g. to reserve the caption's height) */
     var self = this;
     this.strip = side.querySelector(".hp-strip");
     this.caption = side.querySelector(".hp-caption");
@@ -462,7 +470,7 @@
     this.timer = setTimeout(function () { self.timer = null; if (self.playing) self.next(); }, this.readingDelay(this.caption.innerHTML));
   };
   Player.prototype.restart = function () {
-    this.pos = -1; this.engine.reset(); this.view.render();
+    DP = this.engine.dp; this.pos = -1; this.engine.reset(); this.view.render();
     this.caption.innerHTML = this.steps.intro || "";
     this.prog.textContent = "";
     this.markStrip();
@@ -476,7 +484,7 @@
   Player.prototype.goTo = function (n) {
     var self = this;
     if (this.animating) return;
-    this.engine.reset();
+    DP = this.engine.dp; this.engine.reset();
     var i, j, last = null;
     for (i = 0; i < n; i++) for (j = 0; j < this.steps[i].keys.length; j++) last = this.engine.press(this.steps[i].keys[j]);
     this.pos = n; this.markStrip();
@@ -485,6 +493,7 @@
     this.animating = true;
     this.caption.innerHTML = "";
     var tick = function () {
+      DP = self.engine.dp;
       if (idx >= keys.length) {
         self.animating = false;
         self.caption.innerHTML = self.steps[n].text(evs);
@@ -502,7 +511,7 @@
     tick();
   };
   Player.prototype.userKey = function (k) {
-    var ev = this.engine.press(k);
+    DP = this.engine.dp; var ev = this.engine.press(k);
     this.view.flash(k, 200); this.view.render();
     this.pos = -1; this.markStrip(); this.prog.textContent = "";
     var msg;
@@ -552,7 +561,7 @@
     var pyr = d.pyr ? Math.max(1, Math.round(evalSpec(d.pyr))) : 0;   /* 0: no P/YR step is played */
     var eff = solve === "EFF%";
     if (eff) order = ["I/YR"];
-    var engine = new Engine();
+    var engine = new Engine(); if (d.disp) engine.dp = Math.max(0, Math.min(9, Math.round(+d.disp) || 0)); DP = engine.dp;
     root.classList.add("hp-widget");
     var view = buildCalc(root, engine, true);
 
@@ -589,6 +598,8 @@
     /* build steps */
     var steps = [];
     steps.push({ keys: ["SHIFT_O", "C"], text: function () {
+      if (d.brief) return "Press the orange shift key, then <b>C</b> for <b>C ALL</b>, which wipes every register left from the last problem. BEGIN/END is kept" +
+        (beg ? "; we'll set it next." : ": if <b>BEGIN</b> shows, press the orange shift key and <b>MAR</b> for END mode.");
       return "Press the orange shift key, then <b>C</b>. This runs <b>C ALL</b> and wipes every register (N, I/YR, PV, PMT, FV) left over from the previous problem. It does <i>not</i> change the BEGIN/END setting" +
         (beg ? ", which we'll set next." : ", so check that <b>BEGIN</b> is not showing on the display. If it is, press the orange shift key and <b>MAR</b> to get back to END mode.");
     } });
@@ -641,7 +652,8 @@
       if (solve === "I/YR") res = '<span class="hp-res">' + fmt(r) + "%</span>";
       else if (solve === "N") res = '<span class="hp-res">' + fmt(r) + "</span> " + periods;
       else res = '<span class="hp-res">' + fmt(r) + "</span>";
-      var t = "Press <b>" + solve + "</b> <i>without</i> typing a number first. With the other four values stored, the calculator solves for " + FULLNAME[solve] + ": " + res + ". ";
+      var t = d.brief ? "Press <b>" + solve + "</b> <i>without</i> typing a number first, and the calculator solves for " + FULLNAME[solve] + ": " + res + ". "
+        : "Press <b>" + solve + "</b> <i>without</i> typing a number first. With the other four values stored, the calculator solves for " + FULLNAME[solve] + ": " + res + ". ";
       if (solve === "PV" && r < 0) t += "It shows as a negative number because it is the amount you would pay out today.";
       else if (solve === "FV" && r > 0) t += "It is positive because it is money flowing back to you.";
       else if (solve === "FV" && r < 0) t += "It is negative because it is money you will owe at the end.";
@@ -691,7 +703,7 @@
           return;
         }
         var touched = !!engine.touched[k];
-        b.textContent = touched ? fmt(engine.R[k]) : "—";
+        b.textContent = touched ? (d.regs === "typed" && !engine.solvedR[k] ? plain(engine.R[k]) : fmt(engine.R[k])) : "—";
         cell.classList.toggle("hp-stored", !!(ev && ev.type === "store" && ev.reg === k));
         cell.classList.toggle("hp-solved", !!(ev && ev.type === "solve" && ev.reg === k));
       });

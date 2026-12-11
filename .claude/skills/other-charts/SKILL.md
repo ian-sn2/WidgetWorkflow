@@ -21,7 +21,7 @@ Pick the first route that fits.
 | Histogram, bar chart | rectangular `areas` |
 
 ## 2. An HP 10bII+ calculator widget (any calculator screenshot)
-- Engine: `engine/hp10bii.css`/`.js`. `apply_widgets.py` embeds them when a map entry carries `"hp"`. Kinds: `tvm`, `cf` (NPV, IRR, `PI`), `amort`, `stat`, `keys`; options `alt`, `then`, `occurrence`.
+- Engine: `engine/hp10bii.css`/`.js`. `apply_widgets.py` embeds them when a map entry carries `"hp"`. Kinds: `tvm`, `cf` (NPV, IRR, `PI`), `amort`, `stat`, `keys`; options `alt`, `then`, `occurrence`. Opt-in display attributes (2026-12-11, the REE3043 primer): `data-disp="2"` sets the decimals shown, `data-regs="typed"` shows typed registers as typed (5, not 5.0000), `data-brief="1"` shortens the C ALL and solve captions under 200 characters; unset, output is unchanged.
 - Follow the notes' convention: P/YR set, N in periods, I/YR annual. Amortization rounds to four places.
 - Verify with `python scripts/check_calc_widgets.py PAGE.html [--all-alts]` (compares `data-expect`; strip it from the delivery). Build: `scripts/fin3403/`.
 
