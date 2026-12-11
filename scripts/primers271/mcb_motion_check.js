@@ -65,7 +65,9 @@ const COLLIDE = (id) => {
 (async () => {
   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY } });
   const report = {};
-  for (const [mode, W] of [['raf', 1100], ['rec', 1100], ['col', 1100], ['col', 390]]) {
+  // MCB_PASSES=rec (or raf,col...) runs only those passes
+  const want = (process.env.MCB_PASSES || 'raf,rec,col').split(',');
+  for (const [mode, W] of [['raf', 1100], ['rec', 1100], ['col', 1100], ['col', 390]].filter(([m]) => want.includes(m))) {
     const ctx = await b.newContext({ viewport: { width: W, height: W > 700 ? 1250 : 844 }, deviceScaleFactor: 1 });
     const p = await ctx.newPage();
     p.on('pageerror', e => console.log('PAGE ERROR', e.message));

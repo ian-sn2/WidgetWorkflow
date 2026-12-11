@@ -196,6 +196,7 @@ def main():
     ap.add_argument("--widths", default="1100,390")
     ap.add_argument("--json")
     ap.add_argument("--no-pops", action="store_true")
+    ap.add_argument("--only", help="comma-separated widget numbers (1-based) to drive")
     a = ap.parse_args()
     widths = [int(w) for w in a.widths.split(",")]
     mj = os.environ.get("MATHJAX_DIR")
@@ -221,7 +222,10 @@ def main():
             pg.add_style_tag(content="#sticky-header{display:none!important}")
             rec = Recorder(ctx, pg) if (wi == 0 and not a.no_pops) else None
             n = pg.locator(".sdg").count()
+            only = {int(x) - 1 for x in a.only.split(",")} if a.only else None
             for i in range(n):
+                if only is not None and i not in only:
+                    continue
                 key = "w%02d" % (i + 1)
                 R = report.setdefault(key, {"collisions": {}, "pops": [], "heights": {}})
                 w = pg.locator(".sdg").nth(i)

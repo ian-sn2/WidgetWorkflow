@@ -465,13 +465,13 @@ w12 = {
 }
 
 # ---------------------------------------------------------------- W13 tariff (original 16)
-PW, PT = 25, 38
+PW, PT = 25, 35
 w13 = {
     "title": "A Tariff on an Imported Good",
     "lede": "Start from free trade, then add the tariff.",
     "axes": AX,
-    "curves": DS,
-    "hlines": [{"p": PW, "label": "P_{W}", "tag": "World Price", "color": "ink"},
+    "curves": [curve("D", "D", D0, ldx=0, ldy=16), DS[1]],     # D's name clear of the World Price tag
+    "hlines": [{"p": PW, "label": "P_{W}", "tag": "World Price", "tagdy": 14, "color": "ink"},
                {"p": PT, "tag": "World Price + Tariff", "tagdy": -8, "showP": False, "at": 1}],
     "points": [pt(50, 50, pl="P*", guides="p", showQ=False),
                dict(QD_, q=PW, p=PW, ql="Q_{S}", until=1), dict(QD_, q=100 - PW, p=PW, ql="Q_{D}", until=1),
@@ -479,15 +479,15 @@ w13 = {
     "areas": [{"pts": [[0, PW], [0, 100], [100 - PW, PW]], "label": "CS", "color": "teal", "until": 1},
               {"pts": [[0, PW], [0, 0], [PW, PW]], "label": "PS", "color": "orange", "until": 1},
               {"pts": [[0, PT], [0, 100], [100 - PT, PT]], "label": "CS", "color": "teal", "at": 2},
-              {"pts": [[0, PT], [0, 0], [PT, PT]], "label": "PS", "color": "orange", "lp": [13.15, 30.69], "at": 2},
+              {"pts": [[0, PT], [0, 0], [PT, PT]], "label": "PS", "color": "orange", "lp": [12.12, 18.85], "at": 2},
               {"pts": [[PT, PW], [100 - PT, PW], [100 - PT, PT], [PT, PT]], "label": "", "color": "navy", "opacity": 0.4, "at": 3},
               {"pts": [[PW, PW], [PT, PT], [PT, PW]], "label": "", "color": "red", "opacity": 0.4, "at": 3},
               {"pts": [[100 - PT, PT], [100 - PW, PW], [100 - PT, PW]], "label": "", "color": "red", "opacity": 0.4, "at": 3}],
     "braces": [{"p": PW, "q1": PW, "q2": 100 - PW, "label": "Imports", "below": "axis", "until": 1},
-               {"p": PT, "q1": PT, "q2": 100 - PT, "label": "Imports", "below": True, "at": 1}],
+               {"p": PT, "q1": PT, "q2": 100 - PT, "label": "Imports", "below": "axis", "at": 2}],
     "steps": ["Under free trade the price is the world price, and imports fill the gap between what buyers want and what home firms make.",
-              "The tariff lifts the price buyers pay. Home firms make more, buyers take less, and imports shrink.",
-              "Consumer surplus falls by a large strip, and producer surplus grows by a thinner one.",
+              "The tariff lifts the price buyers pay. Home firms make more and buyers take less.",
+              "Imports shrink to the gap between the new quantities. Consumer surplus falls by a large strip, and producer surplus grows by a thinner one.",
               "The navy rectangle is tariff revenue. The two red triangles are the deadweight loss: surplus that no one receives."],
 }
 
